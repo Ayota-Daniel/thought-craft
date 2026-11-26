@@ -1,0 +1,8 @@
+Renderer errors: []
+Error: Obsidian debugging endpoint did not start. [555:1126/201530.521946:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[555:1126/201530.564050:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[555:1126/201530.658301:FATAL:chrome/browser/process_singleton_posix.cc:319] Check failed: . socket() failed: Operation not permitted (1)
+
+    at launch (file:///tmp/thoughtcraft-m12c-git-hAbfQn/scripts/smoke-m10.mjs:101:11)
+    at async file:///tmp/thoughtcraft-m12c-git-hAbfQn/scripts/smoke-m10.mjs:373:3
+Diagnostics: /tmp/thoughtcraft-m12c-git-hAbfQn/.artifacts/m10-1795716930449

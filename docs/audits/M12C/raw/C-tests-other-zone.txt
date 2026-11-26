@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 /tmp/thoughtcraft-m12c-git-hAbfQn
+
+ ✓ tests/redesign-presentation.test.ts (13 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  13:14:57
+   Duration  299ms (transform 44ms, setup 0ms, collect 60ms, tests 6ms, environment 0ms, prepare 57ms)
+

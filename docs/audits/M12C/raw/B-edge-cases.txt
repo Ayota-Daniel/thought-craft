@@ -1,0 +1,3 @@
+Previous local calendar day after 25-hour Sunday: Previous 7 days
+Tomorrow: Today
+Foreign modal matches B rule: true

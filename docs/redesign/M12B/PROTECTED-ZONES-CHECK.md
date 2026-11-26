@@ -8,11 +8,13 @@ la racine du dépôt.
 
 ```
 $ git diff --stat ff23a7a -- src/domain src/application src/infrastructure \
-    src/settings/workspace-migration.ts src/settings/settings.ts \
+    src/settings/workspace-migration.ts \
     manifest.json versions.json package.json package-lock.json \
     esbuild.config.mjs tsconfig.json
 (sortie vide)
 ```
+
+Vérification M12C sur les commits ff23a7a et b6230b6. settings.ts et shared/note-path.ts ont bien un diff. Pour chacun, appliquer Prettier au fichier de la baseline reproduit exactement le fichier du redesign. La commande ci-dessus couvre les fichiers restés identiques.
 
 Aucun changement de : logique métier, cas d'usage, dépôts, écriture des notes,
 UUID, formats de persistance, modèle de données, migrations, clés Markdown,

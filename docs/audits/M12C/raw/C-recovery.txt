@@ -1,0 +1,3 @@
+Thought Craft: could not read Existing.md. [M12A injected temporary read failure]
+Read recovered; original Markdown available; saved board lost its (123,456) node.
+Two paths sharing one UUID resolve only to the most recent upsert.

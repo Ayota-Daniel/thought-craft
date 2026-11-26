@@ -1,0 +1,137 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 measure:story
+> node scripts/measure-story.mjs
+
+{
+  "node": "v26.13.0",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "platform": "linux",
+  "method": "10 warmups, 50 synchronous samples; synthetic 5 Sections, 10% Unplaced, 3 Related to memberships/Scene. No disk/UI timings.",
+  "cases": [
+    {
+      "sceneCount": 20,
+      "threadCount": 5,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 0.016,
+          "p95Ms": 0.079,
+          "maxMs": 0.581
+        },
+        "plot": {
+          "medianMs": 0.019,
+          "p95Ms": 0.034,
+          "maxMs": 0.269
+        },
+        "threads": {
+          "medianMs": 0.051,
+          "p95Ms": 0.091,
+          "maxMs": 0.226
+        },
+        "plotRenderQueries": {
+          "medianMs": 0.052,
+          "p95Ms": 0.121,
+          "maxMs": 0.33
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 0.026,
+          "p95Ms": 0.04,
+          "maxMs": 0.103
+        },
+        "searchPage": {
+          "medianMs": 0.001,
+          "p95Ms": 0.001,
+          "maxMs": 0.007
+        },
+        "reorderPlan": {
+          "medianMs": 0.013,
+          "p95Ms": 0.018,
+          "maxMs": 0.113
+        }
+      }
+    },
+    {
+      "sceneCount": 100,
+      "threadCount": 40,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 0.207,
+          "p95Ms": 0.465,
+          "maxMs": 0.574
+        },
+        "plot": {
+          "medianMs": 0.04,
+          "p95Ms": 0.069,
+          "maxMs": 0.325
+        },
+        "threads": {
+          "medianMs": 0.464,
+          "p95Ms": 0.647,
+          "maxMs": 0.691
+        },
+        "plotRenderQueries": {
+          "medianMs": 0.496,
+          "p95Ms": 0.682,
+          "maxMs": 0.723
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 0.226,
+          "p95Ms": 0.299,
+          "maxMs": 0.306
+        },
+        "searchPage": {
+          "medianMs": 0.002,
+          "p95Ms": 0.002,
+          "maxMs": 0.007
+        },
+        "reorderPlan": {
+          "medianMs": 0.042,
+          "p95Ms": 0.08,
+          "maxMs": 0.221
+        }
+      }
+    },
+    {
+      "sceneCount": 500,
+      "threadCount": 100,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 1.806,
+          "p95Ms": 3.175,
+          "maxMs": 3.415
+        },
+        "plot": {
+          "medianMs": 0.201,
+          "p95Ms": 0.289,
+          "maxMs": 0.602
+        },
+        "threads": {
+          "medianMs": 3.059,
+          "p95Ms": 3.866,
+          "maxMs": 4.073
+        },
+        "plotRenderQueries": {
+          "medianMs": 5.868,
+          "p95Ms": 6.702,
+          "maxMs": 12.349
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 3.14,
+          "p95Ms": 3.791,
+          "maxMs": 4.153
+        },
+        "searchPage": {
+          "medianMs": 0.01,
+          "p95Ms": 0.018,
+          "maxMs": 0.034
+        },
+        "reorderPlan": {
+          "medianMs": 0.172,
+          "p95Ms": 0.192,
+          "maxMs": 0.321
+        }
+      }
+    }
+  ]
+}
+Evidence: /tmp/thoughtcraft-m12c-git-hAbfQn/.artifacts/m10-performance-1795716902903

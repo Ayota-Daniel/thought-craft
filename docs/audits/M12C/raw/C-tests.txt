@@ -1,0 +1,35 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/thoughtcraft-m12c-git-hAbfQn
+
+ ✓ tests/entity-type-registry.test.ts (29 tests) 18ms
+ ✓ tests/inbox-pagination.test.ts (23 tests) 23ms
+ ✓ tests/create-from.test.ts (13 tests) 16ms
+ ✓ tests/brainstorm-context-groups.test.ts (29 tests) 48ms
+ ✓ tests/plot-threads.test.ts (25 tests) 46ms
+ ✓ tests/interaction-consolidation.test.ts (37 tests) 37ms
+ ✓ tests/plot.test.ts (36 tests) 39ms
+ ✓ tests/repository-hardening.test.ts (15 tests) 32ms
+ ✓ tests/story.test.ts (28 tests) 40ms
+ ✓ tests/workspaces.test.ts (28 tests) 43ms
+ ✓ tests/boards.test.ts (28 tests) 41ms
+ ✓ tests/entity-index.test.ts (9 tests) 17ms
+ ✓ tests/relation-index.test.ts (5 tests) 16ms
+ ✓ tests/entity-relations.test.ts (29 tests) 15ms
+ ✓ tests/release-package.test.mjs (19 tests) 8ms
+ ✓ tests/capture-idea.test.ts (2 tests) 8ms
+ ✓ tests/note-path.test.ts (17 tests) 9ms
+ ✓ tests/frontmatter-mapper.test.ts (22 tests) 6ms
+ ✓ tests/custom-properties.test.ts (43 tests) 17ms
+ ✓ tests/schema-values.test.ts (21 tests) 12ms
+ ✓ tests/redesign-presentation.test.ts (13 tests) 10ms
+
+ Test Files  21 passed (21)
+      Tests  471 passed (471)
+   Start at  20:14:56
+   Duration  1.00s (transform 1.35s, setup 0ms, collect 3.02s, tests 501ms, environment 8ms, prepare 1.91s)
+

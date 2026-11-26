@@ -1,0 +1,176 @@
+diff --git a/scripts/smoke-m6-5.mjs b/scripts/smoke-m6-5.mjs
+index b898b9d..2efb81d 100644
+--- a/scripts/smoke-m6-5.mjs
++++ b/scripts/smoke-m6-5.mjs
+@@ -218,9 +218,9 @@ async function restart() {
+ async function enterFocus(number) {
+   await action(`${plugin}.openEntityFocus('${idFor(number)}')`);
+   const focus = page.locator('.tc-focus:visible');
+-  await focus.getByRole('button', { name: 'Brainstorm around', exact: true }).focus();
++  await focus.getByRole('button', { name: 'Explore around', exact: true }).focus();
+   await page.keyboard.press('Enter');
+-  await board().getByRole('region', { name: 'Focus mode', exact: true }).waitFor();
++  await board().getByRole('region', { name: 'Explore around', exact: true }).waitFor();
+   await delay(200);
+ }
+ async function filter(name, value) {
+diff --git a/scripts/smoke-m6-6.mjs b/scripts/smoke-m6-6.mjs
+index b0451a8..de92598 100644
+--- a/scripts/smoke-m6-6.mjs
++++ b/scripts/smoke-m6-6.mjs
+@@ -566,9 +566,9 @@ try {
+   await action(`${plugin}.openEntityFocus('${idFor(4)}')`);
+   await page
+     .locator('.tc-focus:visible')
+-    .getByRole('button', { name: 'Brainstorm around', exact: true })
++    .getByRole('button', { name: 'Explore around', exact: true })
+     .click();
+-  await board().getByRole('region', { name: 'Focus mode', exact: true }).waitFor();
++  await board().getByRole('region', { name: 'Explore around', exact: true }).waitFor();
+   await node(idFor(4)).waitFor();
+   assert.equal(await node(idFor(24)).count(), 0);
+   await node(initial.groups[1].id).waitFor();
+diff --git a/scripts/smoke-m6.mjs b/scripts/smoke-m6.mjs
+index 2320602..c2c83d1 100644
+--- a/scripts/smoke-m6.mjs
++++ b/scripts/smoke-m6.mjs
+@@ -200,7 +200,7 @@ async function openFocus(id) {
+ }
+ async function around(id) {
+   await openFocus(id);
+-  await focus().getByRole('button', { name: 'Brainstorm around', exact: true }).focus();
++  await focus().getByRole('button', { name: 'Explore around', exact: true }).focus();
+   await page.keyboard.press('Enter');
+   await board().locator('.tc-board-context').waitFor();
+   await node(id).locator('.tc-entity-node').waitFor();
+@@ -414,7 +414,7 @@ try {
+ 
+   await fit();
+   await node(first.id).locator('h3').click();
+-  await board().getByRole('button', { name: 'Brainstorm around', exact: true }).focus();
++  await board().getByRole('button', { name: 'Explore around', exact: true }).focus();
+   await page.keyboard.press('Enter');
+   await board()
+     .getByRole('button', { name: `Remove focus ${first.title}`, exact: true })
+diff --git a/src/main.ts b/src/main.ts
+index 89aaa26..482e125 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -210,6 +210,7 @@ export default class ThoughtCraftPlugin extends Plugin {
+             void this.showInbox();
+           },
+           manageWorkspaces: () => this.openWorkspaceManager(),
++          capture: () => this.openCapture(),
+         },
+       );
+       this.register(() => view.disposeBoard());
+@@ -234,6 +235,7 @@ export default class ThoughtCraftPlugin extends Plugin {
+             void this.showBrainstorm();
+           },
+           manageWorkspaces: () => this.openWorkspaceManager(),
++          capture: () => this.openCapture(),
+           manageTypes: (id) => this.openTypeManager(id),
+           open: (id, origin) => {
+             void this.openEntityFocus(id, origin);
+@@ -325,7 +327,7 @@ export default class ThoughtCraftPlugin extends Plugin {
+         void this.showInbox();
+       },
+     });
+-    this.addRibbonIcon('inbox', 'Thought Craft inbox', () => {
++    this.addRibbonIcon('inbox', 'Thoughtcraft inbox', () => {
+       void this.showInbox();
+     });
+     this.addSettingTab(new ThoughtCraftSettingsTab(this.app, this));
+diff --git a/src/settings/settings.ts b/src/settings/settings.ts
+index 783bf80..436eed0 100644
+--- a/src/settings/settings.ts
++++ b/src/settings/settings.ts
+@@ -1,9 +1,13 @@
+ import { normalizePath } from 'obsidian';
+ import { validateFolderPath } from '../shared/note-path';
+ 
+-export interface BrainstormSettings { entitiesFolder: string; defaultWorkspace: string }
++export interface BrainstormSettings {
++  entitiesFolder: string;
++  defaultWorkspace: string;
++}
+ export const DEFAULT_SETTINGS: Readonly<BrainstormSettings> = Object.freeze({
+-  entitiesFolder: 'Brainstorm/Ideas', defaultWorkspace: 'default',
++  entitiesFolder: 'Brainstorm/Ideas',
++  defaultWorkspace: 'default',
+ });
+ 
+ export function validateSettings(settings: BrainstormSettings): BrainstormSettings {
+@@ -20,9 +24,18 @@ export function settingsFromData(data: unknown): BrainstormSettings {
+   if (!data || typeof data !== 'object') return { ...DEFAULT_SETTINGS };
+   const value = data as Record<string, unknown>;
+   const candidate = {
+-    entitiesFolder: typeof value.entitiesFolder === 'string' ? value.entitiesFolder : DEFAULT_SETTINGS.entitiesFolder,
+-    defaultWorkspace: typeof value.defaultWorkspace === 'string' ? value.defaultWorkspace : DEFAULT_SETTINGS.defaultWorkspace,
++    entitiesFolder:
++      typeof value.entitiesFolder === 'string'
++        ? value.entitiesFolder
++        : DEFAULT_SETTINGS.entitiesFolder,
++    defaultWorkspace:
++      typeof value.defaultWorkspace === 'string'
++        ? value.defaultWorkspace
++        : DEFAULT_SETTINGS.defaultWorkspace,
+   };
+-  try { return validateSettings(candidate); }
+-  catch { return { ...DEFAULT_SETTINGS }; }
++  try {
++    return validateSettings(candidate);
++  } catch {
++    return { ...DEFAULT_SETTINGS };
++  }
+ }
+diff --git a/src/shared/note-path.ts b/src/shared/note-path.ts
+index 7515725..4d86d4c 100644
+--- a/src/shared/note-path.ts
++++ b/src/shared/note-path.ts
+@@ -4,7 +4,10 @@ const RESERVED_FILENAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
+ 
+ export function deriveTitle(content: string): string {
+   const line = content.split(/\r?\n/).find((value) => value.trim().length > 0) ?? '';
+-  const title = line.trim().replace(/^(?:#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/, '').trim();
++  const title = line
++    .trim()
++    .replace(/^(?:#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/, '')
++    .trim();
+   return title || 'Untitled idea';
+ }
+ 
+@@ -29,12 +32,29 @@ export function notePath(folder: string, stem: string, attempt = 0): string {
+ 
+ /** Call before Obsidian normalizePath so absolute/traversal input is not hidden. */
+ export function validateFolderPath(input: string): string {
+-  const folder = input.trim().replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/\/$/, '');
++  const folder = input
++    .trim()
++    .replace(/\\/g, '/')
++    .replace(/\/{2,}/g, '/')
++    .replace(/\/$/, '');
+   // eslint-disable-next-line no-control-regex -- Reject control bytes in configurable vault paths.
+   const invalidPart = /[<>:"|?*\u0000-\u001f]/;
+-  if (!folder || folder.startsWith('/') || folder.split('/').some((part) =>
+-    part === '.' || part === '..' || !part || invalidPart.test(part) || /[. ]$/.test(part) || RESERVED_FILENAME.test(part),
+-  )) throw new Error('Choose a vault-relative folder, for example Brainstorm/Ideas.');
++  if (
++    !folder ||
++    folder.startsWith('/') ||
++    folder
++      .split('/')
++      .some(
++        (part) =>
++          part === '.' ||
++          part === '..' ||
++          !part ||
++          invalidPart.test(part) ||
++          /[. ]$/.test(part) ||
++          RESERVED_FILENAME.test(part),
++      )
++  )
++    throw new Error('Choose a vault-relative folder, for example Brainstorm/Ideas.');
+   return folder;
+ }
+ 

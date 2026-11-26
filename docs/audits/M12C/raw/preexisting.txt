@@ -1,0 +1,11 @@
+ README.md                       |  4 ++--
+ docs/m11-validation.md          | 38 +++++++++++++++++++++++++++++++++++++-
+ docs/story-v1-rc-readiness.md   |  5 +++++
+ scripts/smoke-m7.mjs            | 40 ++++++++++++++++++++++++++++++++++++++++
+ scripts/smoke-m8.mjs            |  5 ++++-
+ src/styles.css                  | 11 +++++++++--
+ src/ui/plot/plot-board.tsx      |  2 --
+ src/ui/story/story-app.tsx      | 15 ++++++++++++---
+ src/ui/story/story-overview.tsx |  4 ----
+ styles.css                      |  2 +-
+ 10 files changed, 110 insertions(+), 16 deletions(-)

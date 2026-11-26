@@ -1,0 +1,110 @@
+ docs/redesign/M12B/DEFERRED-FEATURES.md            |   34 +
+ docs/redesign/M12B/DESIGN-IMPLEMENTATION.md        |   80 ++
+ docs/redesign/M12B/FUNCTIONAL-MAPPING.md           |   81 ++
+ docs/redesign/M12B/HANDOFF.md                      |  124 +++
+ docs/redesign/M12B/PROTECTED-ZONES-CHECK.md        |  139 +++
+ docs/redesign/M12B/REPORT.md                       |   78 ++
+ docs/redesign/M12B/VALIDATION.md                   |  120 +++
+ .../screenshots/after/brainstorm-narrow-dark.png   |  Bin 0 -> 47338 bytes
+ .../screenshots/after/brainstorm-narrow-light.png  |  Bin 0 -> 48171 bytes
+ .../screenshots/after/brainstorm-wide-dark.png     |  Bin 0 -> 76437 bytes
+ .../screenshots/after/brainstorm-wide-light.png    |  Bin 0 -> 77931 bytes
+ .../M12B/screenshots/after/browse-no-write.json    |    5 +
+ .../M12B/screenshots/after/card-narrow-dark.png    |  Bin 0 -> 59527 bytes
+ .../M12B/screenshots/after/card-narrow-light.png   |  Bin 0 -> 60211 bytes
+ .../M12B/screenshots/after/card-wide-dark.png      |  Bin 0 -> 77409 bytes
+ .../M12B/screenshots/after/card-wide-light.png     |  Bin 0 -> 77890 bytes
+ .../M12B/screenshots/after/inbox-narrow-dark.png   |  Bin 0 -> 59805 bytes
+ .../M12B/screenshots/after/inbox-narrow-light.png  |  Bin 0 -> 60771 bytes
+ .../M12B/screenshots/after/inbox-wide-dark.png     |  Bin 0 -> 109173 bytes
+ .../M12B/screenshots/after/inbox-wide-light.png    |  Bin 0 -> 110828 bytes
+ .../after/story-characters-narrow-dark.png         |  Bin 0 -> 61130 bytes
+ .../after/story-characters-narrow-light.png        |  Bin 0 -> 61677 bytes
+ .../after/story-characters-wide-dark.png           |  Bin 0 -> 70456 bytes
+ .../after/story-characters-wide-light.png          |  Bin 0 -> 70901 bytes
+ .../after/story-overview-narrow-dark.png           |  Bin 0 -> 78580 bytes
+ .../after/story-overview-narrow-light.png          |  Bin 0 -> 79077 bytes
+ .../screenshots/after/story-overview-wide-dark.png |  Bin 0 -> 105388 bytes
+ .../after/story-overview-wide-light.png            |  Bin 0 -> 107796 bytes
+ .../screenshots/after/story-plot-narrow-dark.png   |  Bin 0 -> 70264 bytes
+ .../screenshots/after/story-plot-narrow-light.png  |  Bin 0 -> 70894 bytes
+ .../after/story-plot-sequence-narrow-dark.png      |  Bin 0 -> 47153 bytes
+ .../after/story-plot-sequence-narrow-light.png     |  Bin 0 -> 47533 bytes
+ .../after/story-plot-sequence-wide-dark.png        |  Bin 0 -> 57040 bytes
+ .../after/story-plot-sequence-wide-light.png       |  Bin 0 -> 57224 bytes
+ .../screenshots/after/story-plot-wide-dark.png     |  Bin 0 -> 95370 bytes
+ .../screenshots/after/story-plot-wide-light.png    |  Bin 0 -> 95767 bytes
+ .../screenshots/before/brainstorm-narrow-dark.png  |  Bin 0 -> 43561 bytes
+ .../screenshots/before/brainstorm-narrow-light.png |  Bin 0 -> 43678 bytes
+ .../screenshots/before/brainstorm-wide-dark.png    |  Bin 0 -> 70465 bytes
+ .../screenshots/before/brainstorm-wide-light.png   |  Bin 0 -> 70164 bytes
+ .../M12B/screenshots/before/browse-no-write.json   |    5 +
+ .../M12B/screenshots/before/card-narrow-dark.png   |  Bin 0 -> 55278 bytes
+ .../M12B/screenshots/before/card-narrow-light.png  |  Bin 0 -> 55493 bytes
+ .../M12B/screenshots/before/card-wide-dark.png     |  Bin 0 -> 75479 bytes
+ .../M12B/screenshots/before/card-wide-light.png    |  Bin 0 -> 75524 bytes
+ .../M12B/screenshots/before/inbox-narrow-dark.png  |  Bin 0 -> 67454 bytes
+ .../M12B/screenshots/before/inbox-narrow-light.png |  Bin 0 -> 67680 bytes
+ .../M12B/screenshots/before/inbox-wide-dark.png    |  Bin 0 -> 99947 bytes
+ .../M12B/screenshots/before/inbox-wide-light.png   |  Bin 0 -> 100691 bytes
+ .../before/story-characters-narrow-dark.png        |  Bin 0 -> 51596 bytes
+ .../before/story-characters-narrow-light.png       |  Bin 0 -> 51321 bytes
+ .../before/story-characters-wide-dark.png          |  Bin 0 -> 63885 bytes
+ .../before/story-characters-wide-light.png         |  Bin 0 -> 64064 bytes
+ .../before/story-overview-narrow-dark.png          |  Bin 0 -> 50930 bytes
+ .../before/story-overview-narrow-light.png         |  Bin 0 -> 50651 bytes
+ .../before/story-overview-wide-dark.png            |  Bin 0 -> 61387 bytes
+ .../before/story-overview-wide-light.png           |  Bin 0 -> 61185 bytes
+ .../screenshots/before/story-plot-narrow-dark.png  |  Bin 0 -> 59382 bytes
+ .../screenshots/before/story-plot-narrow-light.png |  Bin 0 -> 59374 bytes
+ .../before/story-plot-sequence-narrow-dark.png     |  Bin 0 -> 41229 bytes
+ .../before/story-plot-sequence-narrow-light.png    |  Bin 0 -> 41551 bytes
+ .../before/story-plot-sequence-wide-dark.png       |  Bin 0 -> 49608 bytes
+ .../before/story-plot-sequence-wide-light.png      |  Bin 0 -> 49836 bytes
+ .../screenshots/before/story-plot-wide-dark.png    |  Bin 0 -> 73823 bytes
+ .../screenshots/before/story-plot-wide-light.png   |  Bin 0 -> 73859 bytes
+ scripts/redesign-screenshots.mjs                   |  503 +++++++++
+ scripts/smoke-m6-5.mjs                             |    4 +-
+ scripts/smoke-m6-6.mjs                             |    4 +-
+ scripts/smoke-m6.mjs                               |    4 +-
+ src/main.ts                                        |    4 +-
+ src/settings/settings-tab.ts                       |   60 +-
+ src/settings/settings.ts                           |   25 +-
+ src/shared/note-path.ts                            |   30 +-
+ src/styles.css                                     | 1075 +++++++++++++++++++-
+ src/ui/brainstorm/board-services.ts                |    3 +
+ src/ui/brainstorm/brainstorm-app.tsx               |   31 +-
+ src/ui/brainstorm/brainstorm-context.tsx           |    4 +-
+ src/ui/brainstorm/brainstorm-toolbar.tsx           |    4 +-
+ src/ui/brainstorm/brainstorm-view.tsx              |    9 +-
+ src/ui/brainstorm/entity-node.tsx                  |    9 +-
+ src/ui/capture/quick-capture-modal.ts              |   92 +-
+ src/ui/focus/focus-view.tsx                        |   51 +-
+ src/ui/focus/property-inspector.tsx                |   34 +-
+ src/ui/focus/relationships.tsx                     |   19 +-
+ src/ui/guide/guide-content.ts                      |    8 +-
+ src/ui/inbox/inbox-groups.ts                       |   86 ++
+ src/ui/inbox/inbox-row.tsx                         |   44 +-
+ src/ui/inbox/inbox-view.tsx                        |    2 +-
+ src/ui/inbox/inbox.tsx                             |  301 ++++--
+ src/ui/plot/plot-board.tsx                         |   50 +
+ src/ui/plot/plot-loom.ts                           |   99 ++
+ src/ui/plot/plot-scene-card.tsx                    |   47 +-
+ src/ui/plot/plot-section.tsx                       |   14 +-
+ src/ui/plot/plot-thread-panel.tsx                  |   25 +-
+ src/ui/shared/design-tokens.css                    |  103 ++
+ src/ui/shared/icon.tsx                             |   22 +
+ src/ui/shared/type-presentation.ts                 |   80 ++
+ src/ui/shared/type-tile.tsx                        |   21 +
+ src/ui/shared/view-bar.tsx                         |   83 ++
+ src/ui/shared/workspace-tabs.tsx                   |   12 +-
+ src/ui/story/story-app.tsx                         |  185 ++--
+ src/ui/story/story-card.tsx                        |   84 ++
+ src/ui/story/story-collection.tsx                  |   19 +-
+ src/ui/story/story-navigation.tsx                  |    9 +
+ src/ui/story/story-overview.tsx                    |   27 +-
+ src/ui/story/story-view.tsx                        |    2 +-
+ src/ui/workspaces/workspace-switcher.tsx           |   42 +-
+ styles.css                                         |    2 +-
+ tests/redesign-presentation.test.ts                |  128 +++
+ 109 files changed, 3735 insertions(+), 391 deletions(-)

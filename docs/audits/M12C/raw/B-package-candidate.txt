@@ -1,0 +1,33 @@
+node:internal/child_process:1175
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync zip EPERM
+    at Object.spawnSync (node:internal/child_process:1175:20)
+    at spawnSync (node:child_process:976:24)
+    at execFileSync (node:child_process:1019:15)
+    at createCandidate (file:///tmp/thoughtcraft-M12C-kPEqC1/scripts/package-candidate.mjs:94:3)
+    at async file:///tmp/thoughtcraft-M12C-kPEqC1/scripts/package-candidate.mjs:126:18 {
+  errno: -1,
+  code: 'EPERM',
+  syscall: 'spawnSync zip',
+  path: 'zip',
+  spawnargs: [
+    '-X',
+    '-q',
+    '-FS',
+    '/tmp/thoughtcraft-M12C-kPEqC1/.artifacts/releases/story-v1-rc1-46b683f47d05/thought-craft-story-v1-rc1-local.zip',
+    'thought-craft/main.js',
+    'thought-craft/manifest.json',
+    'thought-craft/styles.css'
+  ],
+  error: [Circular *1],
+  status: 0,
+  signal: null,
+  output: [ null, Buffer(0) [Uint8Array] [], Buffer(0) [Uint8Array] [] ],
+  pid: 845,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(0) [Uint8Array] []
+}
+
+Node.js v26.13.0
