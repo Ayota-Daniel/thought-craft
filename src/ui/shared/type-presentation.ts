@@ -46,6 +46,31 @@ export function toneForIdentifier(identifier: string): Tone {
   return TONES[hashIdentifier(identifier) % TONES.length]!;
 }
 
+/**
+ * Tones for a set of threads shown together. Each starts from its own derived
+ * tone; when that tone is already taken it moves to the next free one, so two
+ * threads only share a colour once all colours are in use. The result depends
+ * only on the set of IDs, never on stored data or on selection order.
+ */
+export function distinctTones(identifiers: readonly string[]): Map<string, Tone> {
+  const tones = new Map<string, Tone>();
+  let used = new Set<Tone>();
+  const sorted = [...new Set(identifiers)].sort();
+
+  for (const identifier of sorted) {
+    if (used.size === TONES.length) {
+      used = new Set();
+    }
+    let index = hashIdentifier(identifier) % TONES.length;
+    while (used.has(TONES[index]!)) {
+      index = (index + 1) % TONES.length;
+    }
+    tones.set(identifier, TONES[index]!);
+    used.add(TONES[index]!);
+  }
+  return tones;
+}
+
 export function typeTone(typeId: string): Tone {
   return BUILT_IN_TONES[typeId] ?? toneForIdentifier(typeId);
 }

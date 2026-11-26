@@ -1,5 +1,5 @@
 import type { Entity } from '../../domain/entity';
-import { toneForIdentifier, type Tone } from '../shared/type-presentation';
+import type { Tone } from '../shared/type-presentation';
 
 /** The loom never shows more columns than this; extra selections are listed as a count. */
 export const MAX_LOOM_COLUMNS = 6;
@@ -31,13 +31,14 @@ export interface LoomCell {
 
 export function loomThread(
   entity: Entity,
+  tone: Tone,
   sceneIds: readonly string[],
   unplacedSceneIds: readonly string[] = [],
 ): LoomThread {
   return {
     id: entity.id,
     title: entity.title,
-    tone: toneForIdentifier(entity.id),
+    tone,
     sceneIds,
     unplacedSceneIds,
   };

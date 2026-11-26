@@ -11,6 +11,20 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const monthFormatter = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
 
+/** Month labels are reused: the Inbox regroups its page on every index change. */
+const monthLabels = new Map<string, string>();
+
+function monthLabel(timestamp: number): string {
+  const date = new Date(timestamp);
+  const key = `${date.getFullYear()}-${date.getMonth()}`;
+  let label = monthLabels.get(key);
+  if (label === undefined) {
+    label = monthFormatter.format(date);
+    monthLabels.set(key, label);
+  }
+  return label;
+}
+
 function startOfDay(timestamp: number): number {
   const date = new Date(timestamp);
   date.setHours(0, 0, 0, 0);
@@ -40,7 +54,7 @@ export function dayGroupLabel(isoDate: string, now: number): string {
   if (day >= today - 7 * DAY_IN_MS) {
     return 'Previous 7 days';
   }
-  return monthFormatter.format(new Date(timestamp));
+  return monthLabel(timestamp);
 }
 
 /**

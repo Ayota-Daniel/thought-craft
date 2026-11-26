@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { dayGroupLabel, groupInboxPage } from '../src/ui/inbox/inbox-groups';
 import { buildLoom, loomThread, unplacedLoomCells } from '../src/ui/plot/plot-loom';
-import { toneForIdentifier, typeIcon, typeTone } from '../src/ui/shared/type-presentation';
+import {
+  distinctTones,
+  TONES,
+  toneForIdentifier,
+  typeIcon,
+  typeTone,
+} from '../src/ui/shared/type-presentation';
 import { createTestEntity } from './entity-fixtures';
 
 /** Noon local time keeps day arithmetic away from midnight edge cases. */
@@ -72,12 +78,29 @@ describe('Type and thread presentation', () => {
   });
 });
 
+describe('Thread colours', () => {
+  const ids = Array.from({ length: 8 }, (_, index) => `thread-${index}`);
+
+  it('gives up to eight threads eight different colours', () => {
+    const tones = distinctTones(ids);
+
+    expect(new Set(tones.values()).size).toBe(TONES.length);
+  });
+
+  it('does not depend on the order in which threads are listed', () => {
+    const forward = distinctTones(ids);
+    const backward = distinctTones([...ids].reverse());
+
+    expect([...backward.entries()].sort()).toEqual([...forward.entries()].sort());
+  });
+});
+
 describe('Plot loom', () => {
   const order = ['s1', 's2', 's3', 's4'].map(scene);
   const thread = createTestEntity({ id: 't1', type: 'plot-thread', title: 'Mystery' });
 
   it('draws knots on associated scenes and lines only between them', () => {
-    const loom = buildLoom(order, [loomThread(thread, ['s2', 's4'])]);
+    const loom = buildLoom(order, [loomThread(thread, 'orange', ['s2', 's4'])]);
     const cell = (id: string) => loom.get(id)?.[0];
 
     expect(cell('s1')).toMatchObject({ knot: false, lineAbove: false, lineBelow: false });
@@ -87,13 +110,13 @@ describe('Plot loom', () => {
   });
 
   it('never reorders the narrative sequence', () => {
-    const loom = buildLoom(order, [loomThread(thread, ['s4', 's1'])]);
+    const loom = buildLoom(order, [loomThread(thread, 'orange', ['s4', 's1'])]);
 
     expect([...loom.keys()]).toEqual(['s1', 's2', 's3', 's4']);
   });
 
   it('gives unplaced scenes knots without lines', () => {
-    const threads = [loomThread(thread, [], ['loose'])];
+    const threads = [loomThread(thread, 'orange', [], ['loose'])];
 
     expect(unplacedLoomCells('loose', threads)[0]).toMatchObject({
       knot: true,

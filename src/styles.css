@@ -2405,11 +2405,6 @@ button.tc-property-remove:hover {
 .tc-focus-identity .tc-focus-workspace {
   margin: 0;
 }
-.tc-focus-identity .tc-focus-workspace::before {
-  content: '·';
-  margin-inline-end: 8px;
-  color: var(--tc-text-faint);
-}
 .tc-focus-main h1 {
   margin: 10px 0 14px;
   font-weight: var(--font-bold, 700);
@@ -2459,6 +2454,7 @@ button.tc-property-remove:hover {
 .tc-relation-heading > .tc-type-tile + * {
   flex: 1;
   min-width: 0;
+  justify-content: flex-start;
 }
 .tc-relation-row {
   padding: 10px 0;
@@ -2478,12 +2474,15 @@ button.tc-property-remove:hover {
   color: var(--tc-text-faint);
   cursor: grab;
 }
-.tc-plot-handle .tc-icon {
-  width: 14px;
-  height: 14px;
+.tc-plot-handle::before {
+  content: '⋮⋮';
+  letter-spacing: -0.3em;
+  font-size: 14px;
+  line-height: 1;
 }
-.tc-plot-scene:not(:hover, :focus-within, .is-selected) .tc-plot-handle {
-  opacity: 0.5;
+/* Colour, not opacity: opacity would give every row its own paint layer. */
+.tc-plot-scene:is(:hover, :focus-within, .is-selected) .tc-plot-handle {
+  color: var(--tc-text-muted);
 }
 .tc-plot-section-header {
   gap: var(--tc-space-2);
@@ -2508,10 +2507,6 @@ button.tc-property-remove:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.tc-plot-write .tc-icon {
-  width: 13px;
-  height: 13px;
 }
 .tc-plot-scene.is-selected {
   background: var(--tc-accent-softer);
@@ -2554,8 +2549,7 @@ button.tc-property-remove:hover {
   position: absolute;
   left: 6px;
   width: 2px;
-  background: var(--tc-tone);
-  opacity: 0.55;
+  background: rgba(var(--tc-tone-rgb), 0.55);
 }
 .tc-loom-cell.has-line-above::before {
   top: 0;

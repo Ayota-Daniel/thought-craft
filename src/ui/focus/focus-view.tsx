@@ -280,8 +280,9 @@ export class FocusView extends ItemView {
       return;
     }
 
+    const retired = this.workspaces.get(entity.workspaceId)?.retired;
     this.workspaceLabelEl?.setText(
-      `${this.workspaces.label(entity.workspaceId)}${this.workspaces.get(entity.workspaceId)?.retired ? ' · Retired' : ''}`,
+      `Workspace · ${this.workspaces.label(entity.workspaceId)}${retired ? ' · Retired' : ''}`,
     );
     if (this.boardButtonEl) {
       const workspace = this.workspaces.get(entity.workspaceId);

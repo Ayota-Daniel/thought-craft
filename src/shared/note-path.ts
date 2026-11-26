@@ -4,7 +4,10 @@ const RESERVED_FILENAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 
 export function deriveTitle(content: string): string {
   const line = content.split(/\r?\n/).find((value) => value.trim().length > 0) ?? '';
-  const title = line.trim().replace(/^(?:#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/, '').trim();
+  const title = line
+    .trim()
+    .replace(/^(?:#{1,6}\s+|>\s*|[-*+]\s+|\d+[.)]\s+)/, '')
+    .trim();
   return title || 'Untitled idea';
 }
 
@@ -29,12 +32,29 @@ export function notePath(folder: string, stem: string, attempt = 0): string {
 
 /** Call before Obsidian normalizePath so absolute/traversal input is not hidden. */
 export function validateFolderPath(input: string): string {
-  const folder = input.trim().replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/\/$/, '');
+  const folder = input
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/\/{2,}/g, '/')
+    .replace(/\/$/, '');
   // eslint-disable-next-line no-control-regex -- Reject control bytes in configurable vault paths.
   const invalidPart = /[<>:"|?*\u0000-\u001f]/;
-  if (!folder || folder.startsWith('/') || folder.split('/').some((part) =>
-    part === '.' || part === '..' || !part || invalidPart.test(part) || /[. ]$/.test(part) || RESERVED_FILENAME.test(part),
-  )) throw new Error('Choose a vault-relative folder, for example Brainstorm/Ideas.');
+  if (
+    !folder ||
+    folder.startsWith('/') ||
+    folder
+      .split('/')
+      .some(
+        (part) =>
+          part === '.' ||
+          part === '..' ||
+          !part ||
+          invalidPart.test(part) ||
+          /[. ]$/.test(part) ||
+          RESERVED_FILENAME.test(part),
+      )
+  )
+    throw new Error('Choose a vault-relative folder, for example Brainstorm/Ideas.');
   return folder;
 }
 

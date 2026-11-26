@@ -17,6 +17,7 @@ import { PlotSection } from './plot-section';
 import { usePlotDrag } from './use-plot-drag';
 import { buildLoom, loomThread, MAX_LOOM_COLUMNS, unplacedLoomCells } from './plot-loom';
 import { Icon } from '../shared/icon';
+import { distinctTones, type Tone } from '../shared/type-presentation';
 import { showSceneMenu, showSectionMenu } from './plot-menus';
 
 export interface PlotCommands {
@@ -66,11 +67,14 @@ export function PlotBoard({
   const activeThreads = threads.filter(({ entity }) => threadIds.includes(entity.id));
   const activeIds = activeThreads.map(({ entity }) => entity.id);
   const filtering = threadMode === 'filter' && activeIds.length > 0;
+  const tones = distinctTones(threads.map(({ entity }) => entity.id));
+  const threadTone = (id: string): Tone => tones.get(id) ?? 'orange';
   const loomThreads = activeThreads
     .slice(0, MAX_LOOM_COLUMNS)
     .map(({ entity, sequence, unplaced }) =>
       loomThread(
         entity,
+        threadTone(entity.id),
         sequence.map(({ scene }) => scene.id),
         unplaced.map(({ entity: scene }) => scene.id),
       ),
@@ -160,6 +164,7 @@ export function PlotBoard({
       )}
       <PlotThreadPanel
         threads={threads}
+        threadTone={threadTone}
         selected={activeIds}
         select={setThreadIds}
         mode={threadMode}
@@ -264,6 +269,7 @@ export function PlotBoard({
               entity={entity}
               issue={issue}
               threads={memberships(entity)}
+              threadTone={threadTone}
               loom={unplacedLoomCells(entity.id, loomThreads)}
               highlighted={highlighted(entity)}
               relationshipIssue={
@@ -315,6 +321,7 @@ export function PlotBoard({
             visible={visible}
             highlighted={highlighted}
             memberships={memberships}
+            threadTone={threadTone}
             loomCells={(entity) => loom.get(entity.id) ?? []}
             relationshipIssue={(entity) =>
               entity.relationIssues.length > 0 ||

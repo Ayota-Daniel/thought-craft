@@ -4,14 +4,15 @@ import type { ProjectedThread } from '../../application/plot-threads';
 import { threadAssociations } from '../../application/plot-threads';
 import { paginateInbox, type InboxPageSize } from '../../application/inbox-pagination';
 import { InboxPagination } from '../inbox/inbox-pagination';
-import { toneForIdentifier } from '../shared/type-presentation';
+import type { Tone } from '../shared/type-presentation';
 
-function ThreadDot({ id }: { id: string }) {
-  return <span className="tc-thread-dot" data-tc-tone={toneForIdentifier(id)} aria-hidden="true" />;
+function ThreadDot({ tone }: { tone: Tone }) {
+  return <span className="tc-thread-dot" data-tc-tone={tone} aria-hidden="true" />;
 }
 
 export function PlotThreadPanel({
   threads,
+  threadTone,
   selected,
   select,
   mode,
@@ -29,6 +30,7 @@ export function PlotThreadPanel({
   expand,
 }: {
   threads: ProjectedThread[];
+  threadTone: (threadId: string) => Tone;
   selected: readonly string[];
   select: (ids: string[]) => void;
   mode: 'highlight' | 'filter';
@@ -151,7 +153,7 @@ export function PlotThreadPanel({
                     );
                   }}
                 />
-                <ThreadDot id={entity.id} />
+                <ThreadDot tone={threadTone(entity.id)} />
                 <span>{entity.title}</span>
                 <span className="tc-count">{sequence.length + unplaced.length}</span>
               </label>
@@ -187,7 +189,13 @@ export function PlotThreadPanel({
       {threads
         .filter(({ entity }) => selected.includes(entity.id))
         .map((thread) => (
-          <ThreadProgression key={thread.entity.id} thread={thread} focus={focus} write={write} />
+          <ThreadProgression
+            key={thread.entity.id}
+            thread={thread}
+            tone={threadTone(thread.entity.id)}
+            focus={focus}
+            write={write}
+          />
         ))}
     </details>
   );
@@ -195,17 +203,19 @@ export function PlotThreadPanel({
 
 function ThreadProgression({
   thread,
+  tone,
   focus,
   write,
 }: {
   thread: ProjectedThread;
+  tone: Tone;
   focus: (id: string) => void;
   write: (id: string) => void;
 }) {
   return (
     <section className="tc-thread-progression" aria-label={`Progression of ${thread.entity.title}`}>
       <h3>
-        <ThreadDot id={thread.entity.id} />
+        <ThreadDot tone={tone} />
         {thread.entity.title} · narrative sequence
       </h3>
       {!thread.sequence.length && (

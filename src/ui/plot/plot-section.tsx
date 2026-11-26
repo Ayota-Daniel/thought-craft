@@ -7,6 +7,7 @@ import type { PlotDrag } from './use-plot-drag';
 import type { Entity } from '../../domain/entity';
 import type { LoomCell } from './plot-loom';
 import { Icon } from '../shared/icon';
+import type { Tone } from '../shared/type-presentation';
 
 export function PlotSection({
   section,
@@ -15,6 +16,7 @@ export function PlotSection({
   visible,
   highlighted,
   memberships,
+  threadTone,
   loomCells,
   relationshipIssue,
   selected,
@@ -32,6 +34,7 @@ export function PlotSection({
   visible: (entity: Entity) => boolean;
   highlighted: (entity: Entity) => boolean;
   memberships: (entity: Entity) => Entity[];
+  threadTone: (threadId: string) => Tone;
   loomCells: (entity: Entity) => LoomCell[];
   relationshipIssue: (entity: Entity) => boolean;
   selected: string | null;
@@ -66,9 +69,7 @@ export function PlotSection({
         {...drag.source({ kind: 'section', id: section.entity.id })}
         {...drag.target(sectionTarget)}
       >
-        <span className="tc-plot-handle" aria-hidden="true">
-          <Icon name="grip-vertical" />
-        </span>
+        <span className="tc-plot-handle" aria-hidden="true" />
         <h3>{section.entity.title}</h3>
         <span className="tc-inspector-hint">
           {section.scenes.length} {section.scenes.length === 1 ? 'scene' : 'scenes'}
@@ -90,6 +91,7 @@ export function PlotSection({
             key={entity.id}
             entity={entity}
             threads={memberships(entity)}
+            threadTone={threadTone}
             loom={loomCells(entity)}
             highlighted={highlighted(entity)}
             relationshipIssue={relationshipIssue(entity)}
