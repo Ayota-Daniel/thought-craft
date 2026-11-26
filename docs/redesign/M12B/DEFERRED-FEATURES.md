@@ -25,3 +25,10 @@ dans M12B. Aucun bouton factice ne les représente dans l'interface.
 | 16 | Brainstorm : barre de sélection flottante au-dessus du canevas | Elle masquerait des cartes et changerait la zone cliquable du canevas ; M12B garde les actions dans la barre d'outils, mises en évidence. | Tester l'occlusion avec des boards denses. |
 | 17 | Police Inter | Non présente localement dans Obsidian ; aucun chargement externe autorisé. La police d'interface de l'utilisateur est conservée. | Embarquer la police (licence, poids du paquet). |
 | 18 | Nom du plugin dans manifest.json (« Thought Craft » → « Thoughtcraft ») | manifest.json est une zone protégée et le préfixe des commandes en dépend. | À faire avec la release, pas dans M12B. |
+| 19 | Point de vue narratif | Nouvelle propriété ou relation spécialisée Story. | Générique ou propre à Story ? |
+| 20 | Import de dossiers | Écriture en masse dans le coffre. | Garanties d'identité (P1) d'abord. |
+| 21 | Traduction complète | Hors périmètre ; l'interface reste en anglais comme avant. | Infrastructure i18n. |
+| 22 | Templates partageables | Moteur de modèles. | Format, stockage, sécurité. |
+
+Ces propositions ne sont pas rejetées : elles sont à réexaminer dans des milestones
+ultérieurs selon leur pertinence et leur caractère générique ou spécialisé.

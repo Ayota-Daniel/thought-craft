@@ -2645,27 +2645,38 @@ button.tc-property-remove:hover {
 .tc-board-selection-actions:not(:empty) button {
   border-color: transparent;
 }
+/*
+ * Card geometry must stay identical to the previous design: node size drives
+ * handle positions, edge routes, group fitting and centring. The type colour
+ * is therefore an inset shadow, not a thicker border.
+ */
 .tc-entity-node {
   border-radius: var(--tc-radius-m);
-  border-top: 3px solid var(--tc-tone, var(--tc-border));
   background: var(--tc-surface-raised);
-  box-shadow: var(--tc-shadow-raised);
+  box-shadow:
+    inset 0 3px 0 var(--tc-tone, transparent),
+    var(--tc-shadow-raised);
 }
 .tc-brainstorm .react-flow__node.selected .tc-entity-node {
   border-color: var(--tc-accent);
   box-shadow:
+    inset 0 3px 0 var(--tc-tone, transparent),
     0 0 0 2px var(--tc-accent-soft),
     var(--tc-shadow-raised);
 }
 .tc-board-card-type {
   font-weight: var(--font-medium, 500);
 }
-.tc-board-card-type .tc-type-tile > svg {
-  width: 13px;
-  height: 13px;
+.tc-board-card-type .tc-type-tile {
+  width: 18px;
+  height: 18px;
+  /* Negative margins keep the row as tall as the former 14px icon row. */
+  margin-block: -3px;
+  border-radius: 4px;
 }
-.tc-entity-node h3 {
-  margin: 10px 0;
+.tc-board-card-type .tc-type-tile > svg {
+  width: 12px;
+  height: 12px;
 }
 .tc-board-empty {
   border: 1px solid var(--tc-border);
