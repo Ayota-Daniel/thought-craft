@@ -25,10 +25,9 @@ function monthLabel(timestamp: number): string {
   return label;
 }
 
-function startOfDay(timestamp: number): number {
+function calendarDay(timestamp: number): number {
   const date = new Date(timestamp);
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_IN_MS;
 }
 
 function dateUsedBySort(entity: Entity, sort: InboxSort): string {
@@ -42,18 +41,11 @@ export function dayGroupLabel(isoDate: string, now: number): string {
     return 'Unknown date';
   }
 
-  const today = startOfDay(now);
-  const day = startOfDay(timestamp);
-
-  if (day >= today) {
-    return 'Today';
-  }
-  if (day >= today - DAY_IN_MS) {
-    return 'Yesterday';
-  }
-  if (day >= today - 7 * DAY_IN_MS) {
-    return 'Previous 7 days';
-  }
+  const daysAgo = calendarDay(now) - calendarDay(timestamp);
+  if (daysAgo < 0) return 'Upcoming';
+  if (daysAgo === 0) return 'Today';
+  if (daysAgo === 1) return 'Yesterday';
+  if (daysAgo <= 7) return 'Previous 7 days';
   return monthLabel(timestamp);
 }
 

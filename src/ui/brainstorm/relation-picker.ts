@@ -22,7 +22,7 @@ export class BoardRelationPicker extends Modal {
     this.titleEl.setText(
       `Connect ${index.getById(this.sourceId)?.title ?? 'entity'} → ${index.getById(this.targetId)?.title ?? 'entity'}`,
     );
-    this.modalEl.addClass('tc-board-relation-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-board-relation-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     addRelationHelp(form, this.app);
     const label = form.createEl('label', { text: 'Relationship' });

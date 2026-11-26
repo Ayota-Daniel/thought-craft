@@ -27,7 +27,7 @@ export class AddEntityDialog extends Modal {
 
   onOpen(): void {
     this.titleEl.setText(this.focusPicker ? 'Add focus' : 'Add to Brainstorm');
-    this.modalEl.addClass('tc-board-add-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-board-add-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     const label = form.createEl('label', { text: 'Search entities' });
     const search = label.createEl('input', {

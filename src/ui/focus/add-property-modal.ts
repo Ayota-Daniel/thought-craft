@@ -22,7 +22,7 @@ export class AddPropertyModal extends Modal {
 
   onOpen(): void {
     this.titleEl.setText('Add property');
-    this.modalEl.addClass('tc-add-property-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-add-property-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
 
     const nameLabel = form.createEl('label', { text: 'Property name' });

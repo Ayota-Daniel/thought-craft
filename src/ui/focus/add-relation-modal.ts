@@ -26,7 +26,7 @@ export class AddRelationModal extends Modal {
 
   onOpen(): void {
     this.titleEl.setText('Add relation');
-    this.modalEl.addClass('tc-add-relation-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-add-relation-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     addRelationHelp(form, this.app);
     const typeLabel = form.createEl('label', { text: 'Relation type' });

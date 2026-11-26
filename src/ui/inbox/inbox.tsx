@@ -36,7 +36,7 @@ export interface InboxProps {
 
 export function Inbox(props: InboxProps) {
   const { index, workspaces, types, boards } = props;
-  const [version, refresh] = useState(0);
+  const [, refresh] = useState(0);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<InboxFilters>(EMPTY_INBOX_FILTERS);
   const [sort, setSort] = useState<InboxSort>('newest');
@@ -94,8 +94,11 @@ export function Inbox(props: InboxProps) {
     resultsRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
   useEffect(() => {
-    setSelected((current) => visibleSelection(current, selectionKey.split(',')));
-  }, [selectionKey, active.id, version]);
+    setSelected((current) => {
+      const remaining = visibleSelection(current, selectionKey.split(','));
+      return remaining.length === current.length ? current : remaining;
+    });
+  }, [selectionKey, active.id]);
   const canCapture = workspaces
     .getAvailableEntityTypes(active.id, types)
     .some((type) => type.id === 'idea');

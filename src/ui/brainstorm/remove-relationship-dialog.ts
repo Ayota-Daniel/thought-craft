@@ -12,7 +12,7 @@ export class RemoveRelationshipDialog extends Modal {
   }
   onOpen(): void {
     this.titleEl.setText('Remove relationship');
-    this.modalEl.addClass('tc-board-remove-relation-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-board-remove-relation-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     form.createEl('p', {
       text: `Remove “${this.label}” from the source Markdown note? The entities stay intact.`,

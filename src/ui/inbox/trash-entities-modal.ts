@@ -20,7 +20,7 @@ export class TrashEntitiesModal extends Modal {
     this.titleEl.setText(
       `Move ${this.ids.length} ${this.ids.length === 1 ? 'entity' : 'entities'} to trash?`,
     );
-    this.modalEl.addClass('tc-trash-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-trash-modal');
     this.contentEl.createEl('p', {
       text: 'Notes will move to your vault’s .trash folder, where you can recover them. Cards and group memberships will be removed. Links from other notes stay as unavailable targets.',
     });

@@ -19,7 +19,7 @@ export class StoryCreateDialog extends Modal {
   }
   onOpen(): void {
     this.titleEl.setText(`New ${this.label}`);
-    this.modalEl.addClass('tc-story-create-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-story-create-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     const titleLabel = form.createEl('label', {
       text: ['character', 'story-section'].includes(this.type) ? 'Name' : 'Title',

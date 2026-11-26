@@ -1,6 +1,6 @@
 import { Menu } from 'obsidian';
 import type { Entity } from '../../domain/entity';
-import type { MouseEvent } from 'react';
+import { memo, type MouseEvent } from 'react';
 import { TypeTile } from '../shared/type-tile';
 import { Icon } from '../shared/icon';
 
@@ -28,8 +28,6 @@ export function InboxRow({
   add: () => void;
   trash: () => void;
 }) {
-  const outgoingLinks = entity.relations.length;
-
   function rowClick(event: MouseEvent): void {
     const extendsSelection = event.ctrlKey || event.metaKey || event.shiftKey;
     if (selectable && extendsSelection) {
@@ -63,31 +61,7 @@ export function InboxRow({
         />
       )}
       <button className="tc-inbox-row" onClick={rowClick}>
-        <TypeTile typeId={entity.type} />
-        <span className="tc-row-main">
-          <span className="tc-row-title">{entity.title}</span>
-          <span className="tc-row-meta">
-            <span className="tc-row-type">{typeLabel}</span>
-            {onBoard && (
-              <span className="tc-row-badge">
-                <Icon name="layout-dashboard" />
-                On Brainstorm
-              </span>
-            )}
-            {outgoingLinks > 0 && (
-              <span className="tc-row-badge" title="Relations stored in this note">
-                <Icon name="link" />
-                {outgoingLinks} outgoing {outgoingLinks === 1 ? 'link' : 'links'}
-              </span>
-            )}
-          </span>
-        </span>
-        <time
-          dateTime={entity.updatedAt}
-          title={`Created: ${entity.createdAt}\nUpdated: ${entity.updatedAt}`}
-        >
-          {formatter.format(new Date(entity.updatedAt))}
-        </time>
+        <RowContent entity={entity} typeLabel={typeLabel} onBoard={onBoard} />
       </button>
       <button
         className="tc-row-menu tc-icon-button"
@@ -99,3 +73,45 @@ export function InboxRow({
     </li>
   );
 }
+
+// Actions and selection change independently from the immutable entity snapshot.
+const RowContent = memo(function RowContent({
+  entity,
+  typeLabel,
+  onBoard,
+}: {
+  entity: Entity;
+  typeLabel: string;
+  onBoard: boolean;
+}) {
+  const outgoingLinks = entity.relations.length;
+  return (
+    <>
+      <TypeTile typeId={entity.type} />
+      <span className="tc-row-main">
+        <span className="tc-row-title">{entity.title}</span>
+        <span className="tc-row-meta">
+          <span className="tc-row-type">{typeLabel}</span>
+          {onBoard && (
+            <span className="tc-row-badge">
+              <Icon name="layout-dashboard" />
+              On Brainstorm
+            </span>
+          )}
+          {outgoingLinks > 0 && (
+            <span className="tc-row-badge" title="Relations stored in this note">
+              <Icon name="link" />
+              {outgoingLinks} outgoing {outgoingLinks === 1 ? 'link' : 'links'}
+            </span>
+          )}
+        </span>
+      </span>
+      <time
+        dateTime={entity.updatedAt}
+        title={`Created: ${entity.createdAt}\nUpdated: ${entity.updatedAt}`}
+      >
+        {formatter.format(new Date(entity.updatedAt))}
+      </time>
+    </>
+  );
+});

@@ -22,7 +22,7 @@ export class CreateFromModal extends Modal {
 
   onOpen(): void {
     this.titleEl.setText(`Create from this ${this.registry.label(this.source.type).toLowerCase()}`);
-    this.modalEl.addClass('tc-create-from-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-create-from-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     const typeLabel = form.createEl('label', { text: 'Entity type' });
     const typeInput = typeLabel.createEl('select', { attr: { 'aria-label': 'Entity type' } });

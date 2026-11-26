@@ -1869,7 +1869,7 @@ button.tc-property-remove:hover {
 
 /* Buttons that carry an icon keep it aligned with their text. */
 :is(.tc-inbox-container, .tc-brainstorm-container, .tc-focus, .tc-settings) button:has(> .tc-icon),
-.modal:is([class^='tc-'], [class*=' tc-']) button:has(> .tc-icon) {
+.modal.thoughtcraft-modal button:has(> .tc-icon) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2692,7 +2692,7 @@ button.tc-property-remove:hover {
 }
 
 /* --- Dialogs and quick capture ------------------------------------------- */
-.modal:is([class^='tc-'], [class*=' tc-'], .thought-craft-capture) {
+.modal.thoughtcraft-modal {
   border-radius: var(--tc-radius-l);
 }
 .tc-property-form-footer {

@@ -20,7 +20,7 @@ export class WorkspaceManagerModal extends Modal {
   }
   onOpen(): void {
     this.titleEl.setText('Workspaces');
-    this.modalEl.addClass('tc-workspace-manager');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-workspace-manager');
     this.root = createRoot(this.contentEl);
     this.root.render(<WorkspaceManager workspaces={this.workspaces} types={this.types} />);
   }

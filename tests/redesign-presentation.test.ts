@@ -31,6 +31,19 @@ describe('Inbox date groups', () => {
     expect(dayGroupLabel('not a date', NOW)).toBe('Unknown date');
   });
 
+  it('uses calendar days across the autumn clock change', () => {
+    const monday = new Date(2026, 9, 26, 0, 5).getTime();
+    const sunday = new Date(2026, 9, 25, 12).toISOString();
+    expect(dayGroupLabel(sunday, monday)).toBe('Yesterday');
+  });
+
+  it('separates tomorrow from today even across midnight', () => {
+    const beforeMidnight = new Date(2026, 5, 1, 23, 59).getTime();
+    const tomorrow = new Date(2026, 5, 2, 0, 1).toISOString();
+    expect(dayGroupLabel(tomorrow, beforeMidnight)).toBe('Upcoming');
+    expect(dayGroupLabel(tomorrow, Date.parse(tomorrow))).toBe('Today');
+  });
+
   it('groups consecutive entities without reordering them', () => {
     const entities = [
       createTestEntity({ id: 'a', createdAt: isoDaysAgo(0) }),

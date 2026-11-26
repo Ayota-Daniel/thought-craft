@@ -27,7 +27,7 @@ export class ContextualCreateDialog extends Modal {
   onOpen(): void {
     const root = this.services.index.getById(this.rootId);
     this.titleEl.setText(`New idea around ${root?.title ?? 'entity'}`);
-    this.modalEl.addClass('tc-connected-idea-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-connected-idea-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     addRelationHelp(form, this.app);
     if (this.roots && this.roots.length > 1) {

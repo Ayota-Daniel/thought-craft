@@ -10,7 +10,7 @@ export class CanvasControlsModal extends Modal {
   }
   onOpen(): void {
     this.titleEl.setText('Brainstorm controls');
-    this.modalEl.addClass('tc-canvas-controls-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-canvas-controls-modal');
     renderCanvasControls(this.contentEl);
     const close = this.contentEl.createEl('button', { text: 'Close', attr: { type: 'button' } });
     close.addEventListener('click', () => this.close());

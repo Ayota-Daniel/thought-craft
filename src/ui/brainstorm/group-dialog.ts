@@ -17,7 +17,7 @@ export class GroupDialog extends Modal {
 
   onOpen(): void {
     this.titleEl.setText(this.heading);
-    this.modalEl.addClass('tc-group-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-group-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     const label = form.createEl('label', { text: this.options ? 'Group' : 'Name' });
     let input: HTMLSelectElement | HTMLInputElement;

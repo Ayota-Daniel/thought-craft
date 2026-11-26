@@ -15,7 +15,7 @@ export class PlotDialog extends Modal {
   }
   onOpen(): void {
     this.titleEl.setText(this.heading);
-    this.modalEl.addClass('tc-plot-dialog');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-plot-dialog');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     const label = form.createEl('label', { text: this.sections ? 'Story Section' : 'Name' });
     const input = this.sections

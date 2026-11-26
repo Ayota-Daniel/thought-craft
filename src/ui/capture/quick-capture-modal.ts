@@ -21,7 +21,7 @@ export class QuickCaptureModal extends Modal {
 
   onOpen(): void {
     this.titleEl.setText('Capture idea');
-    this.modalEl.addClass('thought-craft-capture');
+    this.modalEl.addClass('thoughtcraft-modal', 'thought-craft-capture');
 
     const label = this.contentEl.createEl('label', {
       cls: 'tc-capture-label',

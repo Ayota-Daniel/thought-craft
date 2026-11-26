@@ -11,7 +11,7 @@ export class ThoughtcraftGuide extends Modal {
   }
   onOpen(): void {
     this.titleEl.setText('Thoughtcraft Guide');
-    this.modalEl.addClass('tc-guide-modal');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-guide-modal');
     const nav = this.contentEl.createEl('nav', { attr: { 'aria-label': 'Guide topics' } });
     const body = this.contentEl.createEl('section', { attr: { 'aria-live': 'polite' } });
     const render = (topic: GuideTopic) => {

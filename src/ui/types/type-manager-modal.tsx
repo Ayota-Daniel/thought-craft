@@ -21,7 +21,7 @@ export class TypeManagerModal extends Modal {
   }
   onOpen(): void {
     this.titleEl.setText('Entity types');
-    this.modalEl.addClass('tc-type-manager');
+    this.modalEl.addClass('thoughtcraft-modal', 'tc-type-manager');
     this.root = createRoot(this.contentEl);
     this.root.render(<TypeManager registry={this.registry} initialId={this.selectedId} />);
   }
