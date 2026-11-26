@@ -111,8 +111,8 @@ export function BrainstormContext({
   exit: () => void;
 }) {
   return (
-    <div className="tc-board-context" role="region" aria-label="Focus mode">
-      <strong>Focus</strong>
+    <div className="tc-board-context" role="region" aria-label="Explore around">
+      <strong>Explore around</strong>
       <div className="tc-focus-roots">
         {roots.map((root) => (
           <button

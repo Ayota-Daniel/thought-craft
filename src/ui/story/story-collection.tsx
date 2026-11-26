@@ -8,12 +8,12 @@ import {
 } from '../../application/story-query';
 import { paginateInbox, type InboxPageSize } from '../../application/inbox-pagination';
 import { InboxPagination } from '../inbox/inbox-pagination';
-import { InboxRow } from '../inbox/inbox-row';
+import { StoryCard } from './story-card';
+import { Icon } from '../shared/icon';
 
 export function StoryCollection({
   entities,
   workspaceId,
-  workspaceLabel,
   type,
   typeLabel,
   available,
@@ -23,10 +23,10 @@ export function StoryCollection({
   add,
   trash,
   manageTypes,
+  isOnBoard,
 }: {
   entities: readonly Entity[];
   workspaceId: string;
-  workspaceLabel: string;
   type: StoryType;
   typeLabel: string;
   available: boolean;
@@ -36,6 +36,7 @@ export function StoryCollection({
   add: (id: string) => void;
   trash: (id: string) => void;
   manageTypes: () => void;
+  isOnBoard: (id: string) => boolean;
 }) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<StorySort>('updated');
@@ -70,7 +71,8 @@ export function StoryCollection({
         </p>
       )}
       <div className="tc-story-search">
-        <label>
+        <label className="tc-search-field">
+          <Icon name="search" />
           <span className="tc-visually-hidden">Search {collection.label.toLowerCase()}</span>
           <input
             type="search"
@@ -101,16 +103,13 @@ export function StoryCollection({
       </div>
       <div ref={resultsRef} />
       {pagination.total ? (
-        <ul className="tc-inbox-list tc-story-list">
+        <ul className="tc-story-list tc-story-cards">
           {pagination.items.map((entity) => (
-            <InboxRow
+            <StoryCard
               key={entity.id}
               entity={entity}
               typeLabel={typeLabel}
-              workspaceLabel={workspaceLabel}
-              selected={false}
-              selectable={false}
-              select={() => undefined}
+              onBoard={isOnBoard(entity.id)}
               open={() => open(entity.id)}
               add={() => add(entity.id)}
               trash={() => trash(entity.id)}

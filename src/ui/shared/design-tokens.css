@@ -1,0 +1,103 @@
+/*
+ * Thoughtcraft design tokens (M12B).
+ *
+ * Every value derives from Obsidian's theme variables, so light, dark and
+ * community themes keep working. Tokens are declared only on Thoughtcraft
+ * surfaces: nothing here changes Obsidian's own interface.
+ *
+ * The accent is the vault's accent (violet by default in Obsidian). No font
+ * is loaded: the interface font stays the user's Obsidian interface font.
+ */
+.tc-inbox-container,
+.tc-brainstorm-container,
+.tc-focus,
+.tc-floating-popover,
+.tc-settings,
+.modal:is(.thought-craft-capture, [class^='tc-'], [class*=' tc-']) {
+  --tc-accent: var(--interactive-accent);
+  --tc-accent-hover: var(--interactive-accent-hover);
+  --tc-accent-soft: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  --tc-accent-softer: color-mix(in srgb, var(--interactive-accent) 7%, transparent);
+  --tc-accent-ink: var(--text-accent);
+
+  --tc-surface: var(--background-primary);
+  --tc-surface-raised: var(--background-primary);
+  --tc-surface-sunken: var(--background-secondary);
+  --tc-surface-hover: var(--background-modifier-hover);
+  --tc-border: var(--background-modifier-border);
+  --tc-border-strong: var(--background-modifier-border-hover);
+
+  --tc-text: var(--text-normal);
+  --tc-text-muted: var(--text-muted);
+  --tc-text-faint: var(--text-faint);
+
+  --tc-radius-s: 6px;
+  --tc-radius-m: 10px;
+  --tc-radius-l: 14px;
+  --tc-radius-pill: 999px;
+
+  --tc-space-1: 4px;
+  --tc-space-2: 8px;
+  --tc-space-3: 12px;
+  --tc-space-4: 16px;
+  --tc-space-5: 24px;
+  --tc-space-6: 32px;
+
+  --tc-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.05);
+  --tc-shadow-floating: 0 4px 12px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.1);
+
+  --tc-page-width: 1040px;
+  --tc-duration: 140ms;
+}
+
+.theme-dark
+  :is(.tc-inbox-container, .tc-brainstorm-container, .tc-focus, .tc-floating-popover, .tc-settings),
+.theme-dark .modal:is(.thought-craft-capture, [class^='tc-'], [class*=' tc-']) {
+  --tc-surface-raised: var(--background-secondary);
+  --tc-surface-sunken: var(--background-primary-alt);
+  --tc-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --tc-shadow-floating: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+/*
+ * Type and thread tones. The tone is derived from a stable identifier in
+ * type-presentation.ts and is never persisted. It is always paired with an
+ * icon or a text label, so colour is never the only cue.
+ */
+[data-tc-tone] {
+  --tc-tone-rgb: var(--mono-rgb-100, 128, 128, 128);
+}
+[data-tc-tone='yellow'] {
+  --tc-tone-rgb: var(--color-yellow-rgb, 224, 172, 0);
+}
+[data-tc-tone='pink'] {
+  --tc-tone-rgb: var(--color-pink-rgb, 213, 57, 132);
+}
+[data-tc-tone='blue'] {
+  --tc-tone-rgb: var(--color-blue-rgb, 8, 109, 221);
+}
+[data-tc-tone='green'] {
+  --tc-tone-rgb: var(--color-green-rgb, 8, 185, 78);
+}
+[data-tc-tone='orange'] {
+  --tc-tone-rgb: var(--color-orange-rgb, 236, 117, 0);
+}
+[data-tc-tone='purple'] {
+  --tc-tone-rgb: var(--color-purple-rgb, 120, 82, 238);
+}
+[data-tc-tone='cyan'] {
+  --tc-tone-rgb: var(--color-cyan-rgb, 0, 191, 188);
+}
+[data-tc-tone='red'] {
+  --tc-tone-rgb: var(--color-red-rgb, 233, 49, 71);
+}
+[data-tc-tone] {
+  --tc-tone: rgb(var(--tc-tone-rgb));
+  --tc-tone-soft: rgba(var(--tc-tone-rgb), 0.16);
+  --tc-tone-faint: rgba(var(--tc-tone-rgb), 0.08);
+  /* Light themes need a darker ink for icons drawn on the soft tint. */
+  --tc-tone-ink: color-mix(in srgb, var(--tc-tone) 68%, black);
+}
+.theme-dark [data-tc-tone] {
+  --tc-tone-ink: color-mix(in srgb, var(--tc-tone) 80%, white);
+}

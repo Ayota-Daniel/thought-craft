@@ -23,7 +23,7 @@ export class StoryView extends ItemView {
     return STORY_VIEW_TYPE;
   }
   getDisplayText(): string {
-    return 'Thought Craft story';
+    return 'Thoughtcraft story';
   }
   getIcon(): string {
     return 'book-open';

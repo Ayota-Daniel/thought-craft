@@ -1,0 +1,72 @@
+import type { Entity } from '../../domain/entity';
+import type { InboxSort } from '../../application/inbox-query';
+
+export interface InboxGroup {
+  /** Visible heading; empty when the list is shown without headings. */
+  label: string;
+  entities: Entity[];
+}
+
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+const monthFormatter = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+
+function startOfDay(timestamp: number): number {
+  const date = new Date(timestamp);
+  date.setHours(0, 0, 0, 0);
+  return date.getTime();
+}
+
+function dateUsedBySort(entity: Entity, sort: InboxSort): string {
+  return sort === 'updated' ? entity.updatedAt : entity.createdAt;
+}
+
+/** Human label for a date relative to today, coarse enough to keep groups short. */
+export function dayGroupLabel(isoDate: string, now: number): string {
+  const timestamp = Date.parse(isoDate);
+  if (Number.isNaN(timestamp)) {
+    return 'Unknown date';
+  }
+
+  const today = startOfDay(now);
+  const day = startOfDay(timestamp);
+
+  if (day >= today) {
+    return 'Today';
+  }
+  if (day >= today - DAY_IN_MS) {
+    return 'Yesterday';
+  }
+  if (day >= today - 7 * DAY_IN_MS) {
+    return 'Previous 7 days';
+  }
+  return monthFormatter.format(new Date(timestamp));
+}
+
+/**
+ * Splits an already sorted page into consecutive date groups. Only date sorts
+ * are grouped; alphabetical sorts keep a single list. Order is never changed.
+ */
+export function groupInboxPage(
+  entities: readonly Entity[],
+  sort: InboxSort,
+  now = Date.now(),
+): InboxGroup[] {
+  const groupsByDate = sort === 'newest' || sort === 'oldest' || sort === 'updated';
+  if (!groupsByDate) {
+    return [{ label: '', entities: [...entities] }];
+  }
+
+  const groups: InboxGroup[] = [];
+  for (const entity of entities) {
+    const label = dayGroupLabel(dateUsedBySort(entity, sort), now);
+    const current = groups[groups.length - 1];
+
+    if (current && current.label === label) {
+      current.entities.push(entity);
+    } else {
+      groups.push({ label, entities: [entity] });
+    }
+  }
+  return groups;
+}

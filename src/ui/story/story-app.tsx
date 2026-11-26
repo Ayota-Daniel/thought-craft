@@ -9,8 +9,8 @@ import {
   type StoryType,
 } from '../../application/story-query';
 import type { BoardServices } from '../brainstorm/board-services';
-import { WorkspaceSwitcher } from '../workspaces/workspace-switcher';
-import { WorkspaceTabs } from '../shared/workspace-tabs';
+import { ViewBar } from '../shared/view-bar';
+import { Icon } from '../shared/icon';
 import { StoryNavigation } from './story-navigation';
 import { StoryOverview } from './story-overview';
 import { StoryCollection } from './story-collection';
@@ -37,6 +37,7 @@ export interface StoryCommands {
   ) => void;
   renameSection: (id: string) => void;
   chooseSection: (id: string) => void;
+  capture: () => void;
 }
 
 export function StoryApp({
@@ -64,6 +65,8 @@ export function StoryApp({
   const entities = services.index.getAll();
   const origin = { workspaceId: workspace.id, section };
   const available = services.workspaces.getAvailableEntityTypes(workspace.id, services.types);
+  const canCapture = available.some((type) => type.id === 'idea');
+  const board = services.boards.getBoard(workspace.id);
   function openGuide(): void {
     if (section === 'plot') {
       commands.plotGuide();
@@ -80,94 +83,104 @@ export function StoryApp({
       role={enabled ? 'tabpanel' : undefined}
       aria-labelledby={enabled ? 'tc-story-story-tab' : undefined}
     >
-      <WorkspaceSwitcher workspaces={services.workspaces} manage={commands.manageWorkspaces} />
-      <WorkspaceTabs
+      <ViewBar
         active="Story"
-        inbox={commands.inbox}
-        brainstorm={commands.brainstorm}
-        story={enabled ? () => undefined : undefined}
+        workspaces={services.workspaces}
+        manageWorkspaces={commands.manageWorkspaces}
+        navigation={{
+          inbox: commands.inbox,
+          brainstorm: commands.brainstorm,
+          story: enabled ? () => undefined : undefined,
+        }}
+        guide={enabled ? openGuide : undefined}
+        guideTitle="Open the Guide for this Story view"
+        capture={commands.capture}
+        canCapture={canCapture}
       />
-      {enabled ? (
-        <>
-          <header className="tc-story-header">
-            <div>
-              <span className="tc-eyebrow">Story</span>
-              <h1>{workspace.label}</h1>
-            </div>
-            <button title="Open the Guide for this Story view" onClick={openGuide}>
-              Guide
-            </button>
-          </header>
-          <StoryNavigation section={section} navigate={navigate} />
-          {section === 'overview' ? (
-            <StoryOverview
-              entities={entities}
+      <div className="tc-page">
+        {enabled ? (
+          <>
+            <header className="tc-page-header tc-story-header">
+              <div>
+                <span className="tc-eyebrow">
+                  <Icon name="book-open" />
+                  Story
+                </span>
+                <h1>{workspace.label}</h1>
+              </div>
+            </header>
+            <StoryNavigation section={section} navigate={navigate} />
+            {section === 'overview' ? (
+              <StoryOverview
+                entities={entities}
+                workspaceId={workspace.id}
+                canCreateScene={available.some((type) => type.id === 'scene')}
+                createScene={() =>
+                  commands.create('scene', { workspaceId: workspace.id, section: 'scene' })
+                }
+                write={commands.write}
+                modifiedAt={commands.modifiedAt}
+                navigate={navigate}
+              />
+            ) : section === 'plot' ? (
+              <PlotBoard
+                key={`plot:${workspace.id}`}
+                index={services.index}
+                workspaceId={workspace.id}
+                service={plotService}
+                writer={services.writer}
+                canCreateThread={available.some((type) => type.id === 'plot-thread')}
+                canCreateScene={available.some((type) => type.id === 'scene')}
+                canCreateSection={available.some((type) => type.id === 'story-section')}
+                commands={{
+                  create: (type, sectionId) => commands.createPlot(type, origin, sectionId),
+                  focus: (id) => commands.open(id, origin),
+                  write: commands.write,
+                  rename: commands.renameSection,
+                  chooseSection: commands.chooseSection,
+                  threadGuide: commands.threadGuide,
+                  createThread: () => commands.create('plot-thread', origin),
+                }}
+              />
+            ) : (
+              <StoryCollection
+                key={`${workspace.id}:${section}`}
+                entities={entities}
+                workspaceId={workspace.id}
+                type={section}
+                typeLabel={services.types.label(section)}
+                available={Boolean(
+                  services.types.get(section) && !services.types.get(section)?.retired,
+                )}
+                enabled={workspace.enabledEntityTypeIds.includes(section)}
+                create={() => commands.create(section, origin)}
+                open={(id) => commands.open(id, origin)}
+                add={commands.add}
+                trash={commands.trash}
+                manageTypes={() => commands.manageTypes(section)}
+                isOnBoard={(id) => Boolean(board.nodes[id])}
+              />
+            )}
+            <StorySetupNotice
+              key={workspace.id}
               workspaceId={workspace.id}
-              canCreateScene={available.some((type) => type.id === 'scene')}
-              createScene={() =>
-                commands.create('scene', { workspaceId: workspace.id, section: 'scene' })
-              }
-              write={commands.write}
-              modifiedAt={commands.modifiedAt}
-              navigate={navigate}
+              workspaces={services.workspaces}
+              types={services.types}
+              manageTypes={commands.manageTypes}
             />
-          ) : section === 'plot' ? (
-            <PlotBoard
-              key={`plot:${workspace.id}`}
-              index={services.index}
-              workspaceId={workspace.id}
-              service={plotService}
-              writer={services.writer}
-              canCreateThread={available.some((type) => type.id === 'plot-thread')}
-              canCreateScene={available.some((type) => type.id === 'scene')}
-              canCreateSection={available.some((type) => type.id === 'story-section')}
-              commands={{
-                create: (type, sectionId) => commands.createPlot(type, origin, sectionId),
-                focus: (id) => commands.open(id, origin),
-                write: commands.write,
-                rename: commands.renameSection,
-                chooseSection: commands.chooseSection,
-                threadGuide: commands.threadGuide,
-                createThread: () => commands.create('plot-thread', origin),
-              }}
-            />
-          ) : (
-            <StoryCollection
-              key={`${workspace.id}:${section}`}
-              entities={entities}
-              workspaceId={workspace.id}
-              workspaceLabel={workspace.label}
-              type={section}
-              typeLabel={services.types.label(section)}
-              available={Boolean(
-                services.types.get(section) && !services.types.get(section)?.retired,
-              )}
-              enabled={workspace.enabledEntityTypeIds.includes(section)}
-              create={() => commands.create(section, origin)}
-              open={(id) => commands.open(id, origin)}
-              add={commands.add}
-              trash={commands.trash}
-              manageTypes={() => commands.manageTypes(section)}
-            />
-          )}
-          <StorySetupNotice
-            key={workspace.id}
-            workspaceId={workspace.id}
-            workspaces={services.workspaces}
-            types={services.types}
-            manageTypes={commands.manageTypes}
-          />
-        </>
-      ) : (
-        <section className="tc-empty">
-          <h1>Story is not enabled in {workspace.label}.</h1>
-          <p>
-            Enable Story in Manage workspaces. Your notes and board stay available in Inbox and
-            Brainstorm.
-          </p>
-          <button onClick={commands.manageWorkspaces}>Manage workspaces</button>
-        </section>
-      )}
+          </>
+        ) : (
+          <section className="tc-empty">
+            <Icon name="book-open" className="tc-empty-icon" />
+            <h1>Story is not enabled in {workspace.label}.</h1>
+            <p>
+              Enable Story in Manage workspaces. Your notes and board stay available in Inbox and
+              Brainstorm.
+            </p>
+            <button onClick={commands.manageWorkspaces}>Manage workspaces</button>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

@@ -54,8 +54,8 @@ export function BrainstormToolbar(props: BoardToolbarProps) {
       <div className="tc-board-selection-actions" aria-live="polite">
         {props.selected?.kind === 'node' && (
           <>
-            <button onClick={props.openSelected}>Open entity</button>
-            <button onClick={props.brainstormAround}>Brainstorm around</button>
+            <button onClick={props.openSelected}>Open card</button>
+            <button onClick={props.brainstormAround}>Explore around</button>
             <button onClick={props.connectSelected}>Connect…</button>
             <button onClick={props.removeSelected}>Remove from board</button>
           </>

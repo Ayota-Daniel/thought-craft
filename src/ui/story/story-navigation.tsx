@@ -1,4 +1,12 @@
 import { STORY_COLLECTIONS, type StorySection } from '../../application/story-query';
+import { Icon } from '../shared/icon';
+import { typeIcon } from '../shared/type-presentation';
+
+function sectionIcon(section: StorySection): string {
+  if (section === 'overview') return 'layout-grid';
+  if (section === 'plot') return 'list-ordered';
+  return typeIcon(section);
+}
 
 export function StoryNavigation({
   section,
@@ -21,6 +29,7 @@ export function StoryNavigation({
           aria-current={section === item.id ? 'page' : undefined}
           onClick={() => navigate(item.id)}
         >
+          <Icon name={sectionIcon(item.id)} />
           {item.label}
         </button>
       ))}

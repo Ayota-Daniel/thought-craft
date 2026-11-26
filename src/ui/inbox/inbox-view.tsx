@@ -32,7 +32,7 @@ export class InboxView extends ItemView {
     return INBOX_VIEW_TYPE;
   }
   getDisplayText(): string {
-    return 'Thought Craft inbox';
+    return 'Thoughtcraft inbox';
   }
   getIcon(): string {
     return 'inbox';

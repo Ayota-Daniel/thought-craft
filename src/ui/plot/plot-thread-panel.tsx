@@ -4,6 +4,11 @@ import type { ProjectedThread } from '../../application/plot-threads';
 import { threadAssociations } from '../../application/plot-threads';
 import { paginateInbox, type InboxPageSize } from '../../application/inbox-pagination';
 import { InboxPagination } from '../inbox/inbox-pagination';
+import { toneForIdentifier } from '../shared/type-presentation';
+
+function ThreadDot({ id }: { id: string }) {
+  return <span className="tc-thread-dot" data-tc-tone={toneForIdentifier(id)} aria-hidden="true" />;
+}
 
 export function PlotThreadPanel({
   threads,
@@ -70,7 +75,7 @@ export function PlotThreadPanel({
         any selected thread are included.
       </p>
       <div className="tc-thread-controls">
-        <button disabled={!canCreate || pending} onClick={create}>
+        <button className="tc-button" disabled={!canCreate || pending} onClick={create}>
           + Plot Thread
         </button>
         <button onClick={guide}>Understanding Plot Threads</button>
@@ -146,6 +151,7 @@ export function PlotThreadPanel({
                     );
                   }}
                 />
+                <ThreadDot id={entity.id} />
                 <span>{entity.title}</span>
                 <span className="tc-count">{sequence.length + unplaced.length}</span>
               </label>
@@ -198,7 +204,10 @@ function ThreadProgression({
 }) {
   return (
     <section className="tc-thread-progression" aria-label={`Progression of ${thread.entity.title}`}>
-      <h3>{thread.entity.title} · narrative sequence</h3>
+      <h3>
+        <ThreadDot id={thread.entity.id} />
+        {thread.entity.title} · narrative sequence
+      </h3>
       {!thread.sequence.length && (
         <p className="tc-inspector-hint">No placed scenes in this thread.</p>
       )}

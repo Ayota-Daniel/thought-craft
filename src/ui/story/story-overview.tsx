@@ -5,6 +5,8 @@ import {
   storyEditedAt,
   type StorySection,
 } from '../../application/story-query';
+import { TypeTile } from '../shared/type-tile';
+import { Icon } from '../shared/icon';
 
 export function StoryOverview({
   entities,
@@ -30,23 +32,27 @@ export function StoryOverview({
       <section className="tc-story-continue" aria-label="Continue writing">
         <h2>Continue writing</h2>
         {scene ? (
-          <>
-            <h3>{scene.title}</h3>
-            <p className="tc-inspector-hint">
-              Scene{editedAt > 0 ? ` · Last edited ${new Date(editedAt).toLocaleString()}` : ''}
-            </p>
+          <div className="tc-story-continue-body">
+            <TypeTile typeId="scene" size="large" />
+            <div className="tc-story-continue-text">
+              <h3>{scene.title}</h3>
+              <p className="tc-inspector-hint">
+                Scene{editedAt > 0 ? ` · Last edited ${new Date(editedAt).toLocaleString()}` : ''}
+              </p>
+            </div>
             <button
-              className="mod-cta"
+              className="mod-cta tc-button"
               aria-label={`Continue writing: ${scene.title}`}
               onClick={() => write(scene.id)}
             >
+              <Icon name="pen-line" />
               Continue writing
             </button>
-          </>
+          </div>
         ) : (
           <>
             <p>No scenes yet.</p>
-            <button className="mod-cta" disabled={!canCreateScene} onClick={createScene}>
+            <button className="mod-cta tc-button" disabled={!canCreateScene} onClick={createScene}>
               Create your first scene
             </button>
             {!canCreateScene && (
@@ -60,8 +66,9 @@ export function StoryOverview({
         <ul>
           {storyCounts(entities, workspaceId).map((item) => (
             <li key={item.id}>
-              <button onClick={() => navigate(item.id)}>
-                <span>{item.label}</span>
+              <button className="tc-story-material-tile" onClick={() => navigate(item.id)}>
+                <TypeTile typeId={item.id} />
+                <span className="tc-story-material-label">{item.label}</span>
                 <span className="tc-count">
                   {item.count} <span aria-hidden="true">→</span>
                 </span>

@@ -1,6 +1,14 @@
 import { type KeyboardEvent } from 'react';
+import { Icon } from './icon';
 
-type WorkspaceView = 'Inbox' | 'Brainstorm' | 'Story';
+export type WorkspaceView = 'Inbox' | 'Brainstorm' | 'Story';
+
+const VIEW_ICONS: Readonly<Record<WorkspaceView, string>> = {
+  Inbox: 'inbox',
+  Brainstorm: 'layout-dashboard',
+  Story: 'book-open',
+};
+
 export function WorkspaceTabs({
   active,
   inbox,
@@ -64,6 +72,8 @@ export function WorkspaceTabs({
           tabIndex={view === active ? 0 : -1}
           onClick={() => navigate(view)}
         >
+          {/* The icon adds no text, so textContent still equals the view label. */}
+          <Icon name={VIEW_ICONS[view]} />
           {view}
         </button>
       ))}

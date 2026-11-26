@@ -1,4 +1,5 @@
 @import '@xyflow/react/dist/base.css';
+@import './ui/shared/design-tokens.css';
 
 /* Scoped styles inherit Obsidian's theme, including dark and high-contrast themes. */
 .tc-inbox-container {
@@ -79,7 +80,6 @@ button.tc-inbox-row:focus-visible {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
-.tc-row-workspace,
 .tc-inbox-row time {
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
@@ -710,33 +710,6 @@ button.tc-property-remove:hover {
   height: 100%;
   min-height: 320px;
 }
-.tc-board-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 18px 24px 12px;
-}
-.tc-board-header .tc-workspace-switcher {
-  margin-bottom: 0;
-}
-.tc-view-switcher {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 20px;
-}
-.tc-board-header .tc-view-switcher {
-  margin-bottom: 0;
-}
-.tc-view-switcher button {
-  box-shadow: none;
-}
-.tc-view-switcher button[aria-current='page'] {
-  border: 1px solid var(--interactive-accent);
-  color: var(--text-normal);
-  background: var(--background-secondary);
-}
 .tc-board-toolbar {
   display: flex;
   align-items: center;
@@ -924,9 +897,6 @@ button.tc-property-remove:hover {
   }
 }
 @media (max-width: 650px) {
-  .tc-board-header {
-    padding: 14px 16px 10px;
-  }
   .tc-board-toolbar {
     padding: 0 16px 12px;
   }
@@ -939,7 +909,6 @@ button.tc-property-remove:hover {
 }
 
 .tc-board-toolbar button,
-.tc-board-header button,
 .tc-focus-workspace-row button {
   border: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
@@ -951,7 +920,6 @@ button.tc-property-remove:hover {
   background: var(--interactive-accent);
 }
 .tc-board-toolbar button:not(:disabled):hover,
-.tc-board-header button:not(:disabled):hover,
 .tc-focus-workspace-row button:not(:disabled):hover {
   background: var(--background-modifier-hover);
   border-color: var(--background-modifier-border-hover);
@@ -1095,7 +1063,6 @@ button.tc-property-remove:hover {
 .tc-inbox-header {
   margin-bottom: 20px;
 }
-.tc-inbox-header-actions,
 .tc-inbox-controls,
 .tc-inbox-batch {
   display: flex;
@@ -1803,4 +1770,1039 @@ button.tc-property-remove:hover {
   height: auto;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+ * M12B design layer
+ *
+ * Presentation only. It restyles the existing views with the tokens from
+ * ui/shared/design-tokens.css and does not change what any control does.
+ * Rules sit last so that, at equal specificity, they win over older layers.
+ * ========================================================================== */
+
+/* --- Shared primitives ---------------------------------------------------- */
+.tc-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.tc-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.tc-type-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--tc-radius-s, 6px);
+  color: var(--tc-tone-ink);
+  background: var(--tc-tone-soft);
+}
+.tc-type-tile > svg,
+.tc-type-tile .tc-icon {
+  width: 16px;
+  height: 16px;
+}
+.tc-type-tile-small {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+.tc-type-tile-small > svg,
+.tc-type-tile-small .tc-icon {
+  width: 13px;
+  height: 13px;
+}
+.tc-type-tile-large {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--tc-radius-m, 10px);
+}
+.tc-type-tile-large > svg,
+.tc-type-tile-large .tc-icon {
+  width: 20px;
+  height: 20px;
+}
+.tc-thread-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tc-tone);
+  box-shadow: 0 0 0 2px var(--tc-tone-soft);
+}
+.tc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--font-semibold, 600);
+}
+.tc-eyebrow .tc-icon {
+  width: 14px;
+  height: 14px;
+}
+.tc-count {
+  font-variant-numeric: tabular-nums;
+}
+.tc-row-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--tc-radius-pill, 999px);
+  color: var(--tc-text-muted);
+  background: var(--tc-surface-sunken);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+.tc-row-badge .tc-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Buttons that carry an icon keep it aligned with their text. */
+:is(.tc-inbox-container, .tc-brainstorm-container, .tc-focus, .tc-settings) button:has(> .tc-icon),
+.modal:is([class^='tc-'], [class*=' tc-']) button:has(> .tc-icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:is(.tc-inbox-container, .tc-brainstorm-container) button.tc-button-quiet {
+  color: var(--tc-text-muted);
+  background: transparent;
+  box-shadow: none;
+}
+:is(.tc-inbox-container, .tc-brainstorm-container) button.tc-button-quiet:not(:disabled):hover {
+  color: var(--tc-text);
+  background: var(--tc-surface-hover);
+}
+:is(.tc-inbox-container, .tc-brainstorm-container) button.tc-button-danger {
+  color: var(--text-error);
+}
+:is(.tc-inbox-container, .tc-brainstorm-container, .tc-focus) button.tc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tc-radius-s);
+  color: var(--tc-text-muted);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+:is(.tc-inbox-container, .tc-brainstorm-container, .tc-focus) button.tc-icon-button:hover {
+  color: var(--tc-text);
+  background: var(--tc-surface-hover);
+}
+:is(.tc-inbox-container, .tc-brainstorm-container)
+  :is(button, select, input, summary):focus-visible {
+  outline: 2px solid var(--tc-accent);
+  outline-offset: 2px;
+}
+
+/* --- Common view bar: Workspace · views · Guide and Capture -------------- */
+.tc-view-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tc-space-2) var(--tc-space-3);
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--tc-border);
+  background: var(--tc-surface);
+}
+.tc-view-bar-start,
+.tc-view-bar-end {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  gap: var(--tc-space-2);
+  min-width: 0;
+}
+.tc-view-bar-end {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.tc-view-bar .tc-view-tabs {
+  flex: none;
+  margin: 0;
+  padding: 3px;
+  border-radius: var(--tc-radius-m);
+  background: var(--tc-surface-sunken);
+}
+.tc-view-bar .tc-view-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: 7px;
+  font-weight: var(--font-medium, 500);
+}
+.tc-view-bar .tc-view-tabs button .tc-icon {
+  width: 14px;
+  height: 14px;
+}
+.tc-view-bar .tc-view-tabs button[aria-selected='true'] {
+  color: var(--tc-text);
+  background: var(--tc-surface);
+  outline: 0;
+  box-shadow: var(--tc-shadow-raised);
+}
+.tc-view-bar .tc-view-tabs button[aria-selected='true'] .tc-icon {
+  color: var(--tc-accent-ink);
+}
+.tc-view-bar button.tc-capture-button {
+  font-weight: var(--font-semibold, 600);
+}
+.tc-view-bar button:not(.tc-view-tabs button) {
+  min-height: 30px;
+}
+
+/* Workspace pill: the native select stays the control, styled as a pill. */
+.tc-workspace-switcher {
+  flex-wrap: nowrap;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+.tc-workspace-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding-inline: 10px 8px;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-pill);
+  color: var(--tc-text);
+  background: var(--tc-surface-sunken);
+  cursor: pointer;
+}
+.tc-workspace-pill:hover {
+  border-color: var(--tc-border-strong);
+}
+.tc-workspace-pill:focus-within {
+  outline: 2px solid var(--tc-accent);
+  outline-offset: 2px;
+}
+.tc-workspace-pill > .tc-icon:first-child {
+  color: var(--tc-accent-ink);
+}
+.tc-workspace-switcher .tc-workspace-pill select {
+  min-width: 0;
+  max-width: min(240px, 40vw);
+  height: 30px;
+  padding: 0 4px 0 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  font-weight: var(--font-semibold, 600);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  appearance: none;
+}
+.tc-workspace-switcher .tc-workspace-pill select:focus-visible {
+  outline: 0;
+}
+.tc-workspace-pill-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--tc-text-muted);
+  pointer-events: none;
+}
+
+/* --- Page shell (Inbox and Story) ---------------------------------------- */
+.tc-inbox {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+.tc-page {
+  max-width: var(--tc-page-width);
+  margin: 0 auto;
+  padding: 28px 40px 48px;
+}
+.tc-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--tc-space-3) var(--tc-space-5);
+  margin: 0 0 var(--tc-space-5);
+}
+.tc-page-header h1 {
+  margin: 6px 0 4px;
+  font-size: 28px;
+  font-weight: var(--font-bold, 700);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.tc-page-header .tc-eyebrow {
+  color: var(--tc-accent-ink);
+}
+
+/* --- Inbox ---------------------------------------------------------------- */
+.tc-inbox-controls {
+  gap: var(--tc-space-2);
+}
+.tc-inbox-search input,
+.tc-story-search input,
+.tc-plot-search input {
+  height: 34px;
+  border-radius: var(--tc-radius-m);
+}
+.tc-inbox-list {
+  display: grid;
+  gap: var(--tc-space-4);
+  border-top: 0;
+}
+.tc-inbox-group > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-l);
+  overflow: hidden;
+  background: var(--tc-surface-raised);
+}
+.tc-inbox-group-label {
+  margin: 0 0 var(--tc-space-2);
+  padding-inline: 4px;
+  color: var(--tc-text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold, 600);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tc-inbox-list li.tc-inbox-item {
+  gap: var(--tc-space-3);
+  padding-inline: var(--tc-space-3) var(--tc-space-1);
+  border-bottom: 1px solid var(--tc-border);
+}
+.tc-inbox-list li.tc-inbox-item:last-child {
+  border-bottom: 0;
+}
+.tc-inbox-item:focus-within {
+  outline: 0;
+  box-shadow: inset 0 0 0 1px var(--tc-accent);
+}
+.tc-inbox-item.is-selected {
+  background: var(--tc-accent-softer);
+  box-shadow: inset 3px 0 var(--tc-accent);
+}
+.tc-inbox-item.is-selected:is(:hover, :focus-within) {
+  background: var(--tc-accent-soft);
+}
+.tc-inbox-item button.tc-inbox-row {
+  gap: var(--tc-space-3);
+  padding: 12px 0;
+}
+.tc-inbox-item .tc-row-main {
+  flex: 1;
+  gap: 4px;
+}
+.tc-inbox-item .tc-row-title {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-medium, 500);
+}
+.tc-row-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--tc-text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.tc-inbox-item .tc-row-menu {
+  font-size: inherit;
+}
+.tc-inbox-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tc-inbox-footer .tc-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The selection bar floats at the bottom of the pane while items are selected. */
+.tc-inbox .tc-selection-bar {
+  position: sticky;
+  top: auto;
+  bottom: var(--tc-space-4);
+  z-index: 4;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto var(--tc-space-4);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-pill);
+  background: var(--tc-surface-raised);
+  box-shadow: var(--tc-shadow-floating);
+}
+.tc-inbox .tc-selection-bar > span {
+  margin-inline-end: var(--tc-space-3);
+  color: var(--tc-text);
+  font-weight: var(--font-semibold, 600);
+}
+
+/* Empty and welcome states. */
+.tc-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--tc-space-2);
+  padding: 40px 32px;
+  border: 1px dashed var(--tc-border-strong);
+  border-top-style: dashed;
+  border-radius: var(--tc-radius-l);
+  background: var(--tc-surface-sunken);
+}
+.tc-empty h2 {
+  margin: 0;
+}
+.tc-empty button {
+  margin-top: var(--tc-space-2);
+}
+.tc-empty-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--tc-accent-ink);
+}
+.tc-welcome {
+  gap: var(--tc-space-3);
+  padding: 40px;
+  border-style: solid;
+  background:
+    radial-gradient(circle at 100% 0%, var(--tc-accent-soft), transparent 55%),
+    var(--tc-surface-raised);
+}
+.tc-welcome h2 {
+  font-size: 22px;
+  font-weight: var(--font-bold, 700);
+  letter-spacing: -0.01em;
+}
+.tc-welcome .tc-welcome-slogan {
+  color: var(--tc-text);
+  font-size: var(--font-ui-medium);
+  font-style: italic;
+}
+.tc-welcome-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--tc-space-3);
+  width: 100%;
+  margin: var(--tc-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tc-step;
+}
+.tc-welcome-steps > li {
+  display: grid;
+  align-content: space-between;
+  gap: var(--tc-space-2);
+  padding: var(--tc-space-4);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-m);
+  background: var(--tc-surface);
+  counter-increment: tc-step;
+}
+.tc-welcome-steps > li::before {
+  content: counter(tc-step);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--tc-accent-ink);
+  background: var(--tc-accent-soft);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-bold, 700);
+}
+.tc-welcome-steps button {
+  justify-self: start;
+  margin: 0;
+}
+
+/* --- Story ---------------------------------------------------------------- */
+.tc-story-header {
+  margin: 0 0 var(--tc-space-4);
+}
+.tc-story-navigation {
+  gap: 2px;
+  margin-bottom: var(--tc-space-5);
+  padding: 0 0 8px;
+}
+.tc-story-navigation button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--tc-radius-s);
+}
+.tc-story-navigation button .tc-icon {
+  width: 14px;
+  height: 14px;
+}
+.tc-story-navigation button[aria-current='page'] {
+  color: var(--tc-accent-ink);
+  background: var(--tc-accent-soft);
+  text-decoration: none;
+}
+.tc-story-continue {
+  margin-bottom: var(--tc-space-5);
+  padding: var(--tc-space-5);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-l);
+  background:
+    linear-gradient(135deg, var(--tc-accent-softer), transparent 60%), var(--tc-surface-raised);
+}
+.tc-story-continue-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tc-space-4);
+}
+.tc-story-continue-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.tc-story-continue h3 {
+  margin: 0 0 4px;
+}
+.tc-story-continue-text .tc-inspector-hint {
+  margin: 0;
+}
+.tc-story-material {
+  border-top: 0;
+  padding-top: 0;
+}
+.tc-story-material ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--tc-space-3);
+}
+.tc-story-material li button.tc-story-material-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-3);
+  padding: var(--tc-space-3) var(--tc-space-4);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-m);
+  background: var(--tc-surface-raised);
+}
+.tc-story-material li button.tc-story-material-tile:hover {
+  border-color: var(--tc-border-strong);
+  background: var(--tc-surface-hover);
+}
+.tc-story-material-label {
+  flex: 1;
+  font-weight: var(--font-medium, 500);
+}
+.tc-story-material .tc-count {
+  margin: 0;
+  font-size: var(--font-ui-small);
+}
+.tc-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tc-search-field > .tc-icon {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--tc-text-faint);
+  pointer-events: none;
+}
+.tc-search-field input {
+  padding-left: 30px;
+}
+.tc-story-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--tc-space-3);
+  margin: var(--tc-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tc-story-card {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-l);
+  background: var(--tc-surface-raised);
+}
+.tc-story-card:is(:hover, :focus-within) {
+  border-color: var(--tc-border-strong);
+  box-shadow: var(--tc-shadow-raised);
+}
+.tc-story-card button.tc-story-card-main {
+  display: grid;
+  align-content: start;
+  gap: var(--tc-space-3);
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: var(--tc-space-4);
+  padding-inline-end: 40px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+  white-space: normal;
+}
+.tc-story-card-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-3);
+  min-width: 0;
+}
+.tc-story-card-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tc-story-card-title .tc-row-type {
+  color: var(--tc-text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.tc-story-card .tc-row-menu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* --- Focus, presented as a Card ------------------------------------------ */
+.tc-focus-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tc-focus-identity .tc-focus-type {
+  color: var(--tc-tone-ink, var(--tc-text-muted));
+}
+.tc-focus-identity .tc-focus-workspace {
+  margin: 0;
+}
+.tc-focus-identity .tc-focus-workspace::before {
+  content: '·';
+  margin-inline-end: 8px;
+  color: var(--tc-text-faint);
+}
+.tc-focus-main h1 {
+  margin: 10px 0 14px;
+  font-weight: var(--font-bold, 700);
+}
+.tc-focus-workspace-row {
+  margin-bottom: var(--tc-space-5);
+}
+.tc-focus-workspace-row button {
+  border-radius: var(--tc-radius-pill);
+}
+.tc-focus-workspace-row button.tc-focus-context {
+  color: var(--text-on-accent);
+  background: var(--tc-accent);
+}
+.tc-focus-workspace-row button.tc-focus-context:not(:disabled):hover {
+  background: var(--tc-accent-hover);
+}
+.tc-focus-inspector {
+  padding: var(--tc-space-4);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-l);
+  background: var(--tc-surface-sunken);
+  align-self: start;
+}
+.tc-inspector-content > section + section {
+  margin-top: var(--tc-space-5);
+  padding-top: var(--tc-space-4);
+  border-top: 1px solid var(--tc-border);
+}
+.tc-relationships h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--tc-text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold, 600);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tc-relationships h3 .tc-count {
+  font-size: inherit;
+  margin-left: 2px;
+}
+.tc-relation-heading {
+  align-items: center;
+}
+.tc-relation-heading > .tc-type-tile + * {
+  flex: 1;
+  min-width: 0;
+}
+.tc-relation-row {
+  padding: 10px 0;
+}
+.tc-relation-type {
+  padding-left: 30px;
+}
+
+/* --- Plot: rows, handles and the thread loom ----------------------------- */
+.tc-plot-scene {
+  gap: var(--tc-space-2);
+  min-height: 44px;
+  padding: 3px 6px;
+}
+.tc-plot-handle {
+  display: inline-flex;
+  color: var(--tc-text-faint);
+  cursor: grab;
+}
+.tc-plot-handle .tc-icon {
+  width: 14px;
+  height: 14px;
+}
+.tc-plot-scene:not(:hover, :focus-within, .is-selected) .tc-plot-handle {
+  opacity: 0.5;
+}
+.tc-plot-section-header {
+  gap: var(--tc-space-2);
+}
+.tc-plot-section {
+  padding: 0 var(--tc-space-3) var(--tc-space-2);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-l);
+  background: var(--tc-surface-raised);
+}
+.tc-plot-unplaced {
+  margin-top: var(--tc-space-3);
+  padding: var(--tc-space-3);
+  border: 1px dashed var(--tc-border-strong);
+  border-radius: var(--tc-radius-l);
+  background: var(--tc-surface-sunken);
+}
+.tc-plot .tc-row-menu {
+  font-size: inherit;
+}
+.tc-plot-write {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tc-plot-write .tc-icon {
+  width: 13px;
+  height: 13px;
+}
+.tc-plot-scene.is-selected {
+  background: var(--tc-accent-softer);
+  box-shadow: inset 3px 0 var(--tc-accent);
+}
+.tc-plot-scene.is-thread-highlighted {
+  border-inline-start: 0;
+  background: var(--tc-accent-softer);
+}
+.tc-scene-threads > span:not(.tc-visually-hidden) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--tc-radius-pill);
+  padding-inline: 6px;
+}
+.tc-scene-threads .tc-thread-dot {
+  width: 7px;
+  height: 7px;
+  box-shadow: none;
+}
+
+/*
+ * The loom draws one narrow column per selected thread beside each scene.
+ * A knot is a real association; a line only joins two associated scenes.
+ */
+.tc-loom {
+  display: inline-flex;
+  align-self: stretch;
+  flex: none;
+  margin-block: -3px;
+}
+.tc-loom-cell {
+  position: relative;
+  width: 14px;
+}
+.tc-loom-cell::before,
+.tc-loom-cell::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  width: 2px;
+  background: var(--tc-tone);
+  opacity: 0.55;
+}
+.tc-loom-cell.has-line-above::before {
+  top: 0;
+  height: 50%;
+}
+.tc-loom-cell.has-line-below::after {
+  bottom: 0;
+  height: 50%;
+}
+.tc-loom-knot {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--tc-surface);
+  border-radius: 50%;
+  background: var(--tc-tone);
+  transform: translateY(-50%);
+}
+.tc-loom-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: var(--tc-space-2) 0;
+  padding: var(--tc-space-2) var(--tc-space-3);
+  border-radius: var(--tc-radius-m);
+  background: var(--tc-surface-sunken);
+  font-size: var(--font-ui-smaller);
+  color: var(--tc-text-muted);
+}
+.tc-loom-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tc-loom-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  color: var(--tc-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tc-loom-legend-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--font-semibold, 600);
+}
+.tc-loom-legend-label .tc-icon {
+  width: 14px;
+  height: 14px;
+}
+.tc-loom-legend-hint {
+  flex-basis: 100%;
+}
+.tc-thread-list label .tc-thread-dot,
+.tc-thread-progression h3 .tc-thread-dot {
+  margin-inline-end: 2px;
+}
+.tc-thread-progression h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- Brainstorm ----------------------------------------------------------- */
+.tc-brainstorm {
+  container-type: inline-size;
+}
+.tc-board-toolbar {
+  padding: 10px 20px;
+  gap: var(--tc-space-2);
+}
+.tc-board-toolbar button,
+.tc-focus-workspace-row button {
+  border-radius: var(--tc-radius-s);
+}
+.tc-board-selection-actions:not(:empty) {
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--tc-accent) 35%, transparent);
+  border-radius: var(--tc-radius-m);
+  background: var(--tc-accent-softer);
+}
+.tc-board-selection-actions:not(:empty) button {
+  border-color: transparent;
+}
+.tc-entity-node {
+  border-radius: var(--tc-radius-m);
+  border-top: 3px solid var(--tc-tone, var(--tc-border));
+  background: var(--tc-surface-raised);
+  box-shadow: var(--tc-shadow-raised);
+}
+.tc-brainstorm .react-flow__node.selected .tc-entity-node {
+  border-color: var(--tc-accent);
+  box-shadow:
+    0 0 0 2px var(--tc-accent-soft),
+    var(--tc-shadow-raised);
+}
+.tc-board-card-type {
+  font-weight: var(--font-medium, 500);
+}
+.tc-board-card-type .tc-type-tile > svg {
+  width: 13px;
+  height: 13px;
+}
+.tc-entity-node h3 {
+  margin: 10px 0;
+}
+.tc-board-empty {
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-l);
+  background: var(--tc-surface-raised);
+  box-shadow: var(--tc-shadow-floating);
+}
+.tc-board-context {
+  background: var(--tc-accent-softer);
+}
+.tc-board-group {
+  border-radius: var(--tc-radius-l);
+}
+
+/* --- Dialogs and quick capture ------------------------------------------- */
+.modal:is([class^='tc-'], [class*=' tc-'], .thought-craft-capture) {
+  border-radius: var(--tc-radius-l);
+}
+.tc-property-form-footer {
+  gap: var(--tc-space-2);
+}
+.thought-craft-capture .tc-capture-input {
+  border-radius: var(--tc-radius-m);
+}
+.tc-capture-workspace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-pill);
+  background: var(--tc-surface-sunken);
+}
+.tc-capture-workspace .tc-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--tc-accent-ink);
+}
+.tc-keyboard-hint kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--tc-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.95em;
+  background: var(--tc-surface-sunken);
+}
+.tc-guide-modal nav button[aria-current='page'] {
+  color: var(--tc-accent-ink);
+  background: var(--tc-accent-soft);
+}
+
+/* --- Narrow panes --------------------------------------------------------- */
+@container (max-width: 720px) {
+  .tc-view-bar {
+    padding: 8px 12px;
+  }
+  .tc-view-bar .tc-view-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .tc-view-bar .tc-view-tabs button {
+    flex: 1;
+    justify-content: center;
+  }
+  .tc-page {
+    padding: 20px 16px 40px;
+  }
+  .tc-welcome {
+    padding: 24px 20px;
+  }
+  .tc-board-toolbar {
+    padding: 8px 12px;
+  }
+}
+@container (max-width: 480px) {
+  .tc-view-bar-start,
+  .tc-view-bar-end {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .tc-inbox-item time {
+    display: none;
+  }
+  .tc-story-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Motion --------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tc-story-card,
+  .tc-story-material-tile,
+  .tc-inbox-item,
+  .tc-view-tabs button,
+  .tc-workspace-pill {
+    transition:
+      background-color var(--tc-duration, 140ms) ease,
+      border-color var(--tc-duration, 140ms) ease,
+      box-shadow var(--tc-duration, 140ms) ease;
+  }
+  .tc-selection-bar {
+    animation: tc-rise 160ms ease-out;
+  }
+}
+@keyframes tc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Settings ------------------------------------------------------------- */
+.tc-settings-intro {
+  margin-bottom: var(--tc-space-3);
+  padding: var(--tc-space-4) var(--tc-space-5);
+  border-radius: var(--tc-radius-l);
+  background:
+    radial-gradient(circle at 100% 0%, var(--tc-accent-soft), transparent 60%),
+    var(--background-secondary);
+}
+.tc-settings-intro h2 {
+  margin: 0 0 4px;
+}
+.tc-settings-slogan {
+  margin: 0;
+  color: var(--text-muted);
+  font-style: italic;
 }

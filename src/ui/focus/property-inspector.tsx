@@ -91,23 +91,25 @@ export function PropertyInspector({
           </details>
         )}
       </section>
-      <h2>Local properties</h2>
-      {entity.properties.length === 0 && (
-        <p className="tc-inspector-hint">Add the details that matter to this entity.</p>
-      )}
+      <section aria-label="This card only" className="tc-card-properties">
+        <h2>This card only</h2>
+        {entity.properties.length === 0 && (
+          <p className="tc-inspector-hint">Add the details that matter to this card.</p>
+        )}
 
-      {entity.properties.map((property) => (
-        <PropertyEditor
-          key={property.key}
-          property={property}
-          update={(expected, value) => writer.updateProperty(entity.id, expected, value)}
-          remove={(expected) => writer.removeProperty(entity.id, expected)}
-        />
-      ))}
+        {entity.properties.map((property) => (
+          <PropertyEditor
+            key={property.key}
+            property={property}
+            update={(expected, value) => writer.updateProperty(entity.id, expected, value)}
+            remove={(expected) => writer.removeProperty(entity.id, expected)}
+          />
+        ))}
 
-      <button className="tc-add-property" aria-label="+ Add property" onClick={addProperty}>
-        + Add local property
-      </button>
+        <button className="tc-add-property" aria-label="+ Add property" onClick={addProperty}>
+          + Add property to this card
+        </button>
+      </section>
 
       {entity.propertyIssues.length > 0 && (
         <div className="tc-property-issues" role="status">
@@ -123,7 +125,7 @@ export function PropertyInspector({
       {children}
 
       <details className="tc-entity-metadata">
-        <summary>Thought Craft metadata</summary>
+        <summary>Thoughtcraft metadata</summary>
         <dl>
           <dt>Type</dt>
           <dd>{entity.type}</dd>

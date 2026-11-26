@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { setIcon } from 'obsidian';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import type { Entity } from '../../domain/entity';
+import { typeTone } from '../shared/type-presentation';
 
 export interface EntityNodeData extends Record<string, unknown> {
   entity: Entity;
@@ -19,7 +20,11 @@ export function EntityNode({ data }: NodeProps<EntityFlowNode>) {
     }
   }, [data.icon]);
   return (
-    <article className="tc-entity-node" data-entity-id={data.entity.id}>
+    <article
+      className="tc-entity-node"
+      data-entity-id={data.entity.id}
+      data-tc-tone={typeTone(data.entity.type)}
+    >
       <Handle
         type="target"
         position={Position.Left}
@@ -27,7 +32,7 @@ export function EntityNode({ data }: NodeProps<EntityFlowNode>) {
         aria-label={`Connect to ${data.entity.title}`}
       />
       <div className="tc-board-card-type">
-        <span ref={icon} aria-hidden="true" />
+        <span ref={icon} className="tc-type-tile tc-type-tile-small" aria-hidden="true" />
         {data.typeLabel}
       </div>
       <h3 title={data.entity.title}>{data.entity.title}</h3>

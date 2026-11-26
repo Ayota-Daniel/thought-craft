@@ -1,11 +1,16 @@
 import type { Entity } from '../../domain/entity';
 import type { PlotDrag } from './use-plot-drag';
+import type { LoomCell } from './plot-loom';
+import { TypeTile } from '../shared/type-tile';
+import { Icon } from '../shared/icon';
+import { toneForIdentifier } from '../shared/type-presentation';
 
 export function PlotSceneCard({
   entity,
   number,
   issue,
   threads = [],
+  loom = [],
   highlighted = false,
   relationshipIssue = false,
   sectionId,
@@ -19,6 +24,8 @@ export function PlotSceneCard({
   number?: number;
   issue?: string;
   threads?: readonly Entity[];
+  /** Cells for the selected threads' columns; empty when no thread is selected. */
+  loom?: readonly LoomCell[];
   highlighted?: boolean;
   relationshipIssue?: boolean;
   sectionId: string | null;
@@ -36,11 +43,15 @@ export function PlotSceneCard({
       {...drag.source({ kind: 'scene', id: entity.id })}
       {...(sectionId === null ? {} : drag.target(target))}
     >
+      <span className="tc-plot-handle" aria-hidden="true">
+        <Icon name="grip-vertical" />
+      </span>
       {number !== undefined && (
         <span className="tc-plot-number" aria-hidden="true">
           {number}
         </span>
       )}
+      <TypeTile typeId="scene" size="small" />
       <button
         className="tc-plot-title"
         aria-pressed={selected}
@@ -58,6 +69,7 @@ export function PlotSceneCard({
             </span>
             {threads.slice(0, 2).map((thread) => (
               <span key={thread.id} aria-hidden="true">
+                <span className="tc-thread-dot" data-tc-tone={toneForIdentifier(thread.id)} />
                 {thread.title}
               </span>
             ))}
@@ -72,15 +84,47 @@ export function PlotSceneCard({
         {issue && <span className="tc-plot-issue">Unresolved placement · {issue}</span>}
       </button>
       <button className="tc-plot-write" aria-label={`Write ${entity.title}`} onClick={write}>
+        <Icon name="pen-line" />
         Write
       </button>
+      {loom.length > 0 && <PlotLoomCells cells={loom} />}
       <button
-        className="tc-row-menu"
+        className="tc-row-menu tc-icon-button"
         aria-label={`Actions for ${entity.title}`}
         onClick={(event) => menu(event.currentTarget)}
       >
-        ⋯
+        <Icon name="more-horizontal" />
       </button>
     </li>
+  );
+}
+
+/**
+ * Decorative columns for the selected threads. Membership is already announced
+ * by the hidden "Plot Threads:" text in the title, so this stays aria-hidden.
+ */
+function PlotLoomCells({ cells }: { cells: readonly LoomCell[] }) {
+  return (
+    <span className="tc-loom" aria-hidden="true">
+      {cells.map((cell) => {
+        const classes = [
+          'tc-loom-cell',
+          cell.lineAbove ? 'has-line-above' : '',
+          cell.lineBelow ? 'has-line-below' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+        return (
+          <span
+            key={cell.threadId}
+            className={classes}
+            data-tc-tone={cell.tone}
+            title={cell.knot ? cell.title : undefined}
+          >
+            {cell.knot && <span className="tc-loom-knot" />}
+          </span>
+        );
+      })}
+    </span>
   );
 }

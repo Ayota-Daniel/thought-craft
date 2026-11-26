@@ -19,10 +19,13 @@ export interface BoardServices {
 
 export interface BoardCommands {
   showControls: () => void;
+  showGuide: () => void;
   openFocus: (entityId: string) => void;
   showInbox: () => void;
   showStory: () => void;
   manageWorkspaces: () => void;
+  /** Opens the shared Quick Capture used by every view bar. */
+  capture: () => void;
   createIdea: (workspaceId: string, position: BoardPosition) => void;
   addExisting: (workspaceId: string, position: BoardPosition) => void;
   connect: (workspaceId: string, sourceId: string, targetId: string) => void;

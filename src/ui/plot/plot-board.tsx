@@ -15,6 +15,8 @@ import { InboxPagination } from '../inbox/inbox-pagination';
 import { PlotSceneCard } from './plot-scene-card';
 import { PlotSection } from './plot-section';
 import { usePlotDrag } from './use-plot-drag';
+import { buildLoom, loomThread, MAX_LOOM_COLUMNS, unplacedLoomCells } from './plot-loom';
+import { Icon } from '../shared/icon';
 import { showSceneMenu, showSectionMenu } from './plot-menus';
 
 export interface PlotCommands {
@@ -64,6 +66,17 @@ export function PlotBoard({
   const activeThreads = threads.filter(({ entity }) => threadIds.includes(entity.id));
   const activeIds = activeThreads.map(({ entity }) => entity.id);
   const filtering = threadMode === 'filter' && activeIds.length > 0;
+  const loomThreads = activeThreads
+    .slice(0, MAX_LOOM_COLUMNS)
+    .map(({ entity, sequence, unplaced }) =>
+      loomThread(
+        entity,
+        sequence.map(({ scene }) => scene.id),
+        unplaced.map(({ entity: scene }) => scene.id),
+      ),
+    );
+  const loom = buildLoom(plot.sequence, loomThreads);
+  const hiddenLoomThreads = activeThreads.length - loomThreads.length;
   const memberships = (scene: Entity) =>
     threads
       .filter(({ entity }) => threadAssociations(scene, entity).length)
@@ -126,6 +139,7 @@ export function PlotBoard({
       <header className="tc-plot-toolbar">
         <h2>Plot</h2>
         <button
+          className="tc-button"
           disabled={!canCreateSection || pending}
           onClick={() => commands.create('story-section', null)}
         >
@@ -188,6 +202,32 @@ export function PlotBoard({
           <button onClick={() => setThreadIds([])}>Show full Plot</button>
         </p>
       )}
+      {loomThreads.length > 0 && (
+        <div className="tc-loom-legend" aria-label="Thread columns">
+          <span className="tc-loom-legend-label">
+            <Icon name="waypoints" />
+            Thread columns
+          </span>
+          <ul>
+            {loomThreads.map((thread) => (
+              <li key={thread.id}>
+                <span className="tc-thread-dot" data-tc-tone={thread.tone} aria-hidden="true" />
+                {thread.title}
+              </li>
+            ))}
+          </ul>
+          {hiddenLoomThreads > 0 && (
+            <span className="tc-loom-legend-more">
+              +{hiddenLoomThreads} more {hiddenLoomThreads === 1 ? 'thread' : 'threads'} without a
+              column
+            </span>
+          )}
+          <span className="tc-loom-legend-hint">
+            A knot marks a scene linked to the thread. Lines only join linked scenes; a gap is not a
+            problem.
+          </span>
+        </div>
+      )}
       <label className="tc-plot-search">
         <span className="tc-visually-hidden">Search Plot scenes</span>
         <input
@@ -210,6 +250,7 @@ export function PlotBoard({
             Unplaced <span className="tc-count">{plot.unplaced.length}</span>
           </h3>
           <button
+            className="tc-button"
             disabled={!canCreateScene || pending}
             onClick={() => commands.create('scene', null)}
           >
@@ -223,6 +264,7 @@ export function PlotBoard({
               entity={entity}
               issue={issue}
               threads={memberships(entity)}
+              loom={unplacedLoomCells(entity.id, loomThreads)}
               highlighted={highlighted(entity)}
               relationshipIssue={
                 entity.relationIssues.length > 0 ||
@@ -273,6 +315,7 @@ export function PlotBoard({
             visible={visible}
             highlighted={highlighted}
             memberships={memberships}
+            loomCells={(entity) => loom.get(entity.id) ?? []}
             relationshipIssue={(entity) =>
               entity.relationIssues.length > 0 ||
               entity.relations.some(

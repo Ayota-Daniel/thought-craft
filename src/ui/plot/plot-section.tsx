@@ -5,6 +5,8 @@ import { InboxPagination } from '../inbox/inbox-pagination';
 import { PlotSceneCard } from './plot-scene-card';
 import type { PlotDrag } from './use-plot-drag';
 import type { Entity } from '../../domain/entity';
+import type { LoomCell } from './plot-loom';
+import { Icon } from '../shared/icon';
 
 export function PlotSection({
   section,
@@ -13,6 +15,7 @@ export function PlotSection({
   visible,
   highlighted,
   memberships,
+  loomCells,
   relationshipIssue,
   selected,
   select,
@@ -29,6 +32,7 @@ export function PlotSection({
   visible: (entity: Entity) => boolean;
   highlighted: (entity: Entity) => boolean;
   memberships: (entity: Entity) => Entity[];
+  loomCells: (entity: Entity) => LoomCell[];
   relationshipIssue: (entity: Entity) => boolean;
   selected: string | null;
   select: (id: string) => void;
@@ -62,16 +66,19 @@ export function PlotSection({
         {...drag.source({ kind: 'section', id: section.entity.id })}
         {...drag.target(sectionTarget)}
       >
+        <span className="tc-plot-handle" aria-hidden="true">
+          <Icon name="grip-vertical" />
+        </span>
         <h3>{section.entity.title}</h3>
         <span className="tc-inspector-hint">
           {section.scenes.length} {section.scenes.length === 1 ? 'scene' : 'scenes'}
         </span>
         <button
-          className="tc-row-menu"
+          className="tc-row-menu tc-icon-button"
           aria-label={`Section actions for ${section.entity.title}`}
           onClick={(event) => sectionMenu(section.entity, event.currentTarget)}
         >
-          ⋯
+          <Icon name="more-horizontal" />
         </button>
       </header>
       {section.entity.story?.issues.length ? (
@@ -83,6 +90,7 @@ export function PlotSection({
             key={entity.id}
             entity={entity}
             threads={memberships(entity)}
+            loom={loomCells(entity)}
             highlighted={highlighted(entity)}
             relationshipIssue={relationshipIssue(entity)}
             number={section.scenes.findIndex((scene) => scene.id === entity.id) + 1}

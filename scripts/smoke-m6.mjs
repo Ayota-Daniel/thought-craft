@@ -200,7 +200,7 @@ async function openFocus(id) {
 }
 async function around(id) {
   await openFocus(id);
-  await focus().getByRole('button', { name: 'Brainstorm around', exact: true }).focus();
+  await focus().getByRole('button', { name: 'Explore around', exact: true }).focus();
   await page.keyboard.press('Enter');
   await board().locator('.tc-board-context').waitFor();
   await node(id).locator('.tc-entity-node').waitFor();
@@ -414,7 +414,7 @@ try {
 
   await fit();
   await node(first.id).locator('h3').click();
-  await board().getByRole('button', { name: 'Brainstorm around', exact: true }).focus();
+  await board().getByRole('button', { name: 'Explore around', exact: true }).focus();
   await page.keyboard.press('Enter');
   await board()
     .getByRole('button', { name: `Remove focus ${first.title}`, exact: true })

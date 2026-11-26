@@ -20,6 +20,7 @@ import { isRecord } from '../../shared/record';
 import { AddPropertyModal } from './add-property-modal';
 import { PropertyInspector } from './property-inspector';
 import { ENTITY_TYPES } from '../../domain/entity-type';
+import { typeIcon, typeTone } from '../shared/type-presentation';
 import type { EntityTypeRegistry } from '../../application/entity-type-registry';
 import type { EntitySchemaValueWriter } from '../../application/entity-schema-values';
 import type { EntityRelationWriter } from '../../application/entity-relations';
@@ -49,6 +50,7 @@ export class FocusView extends ItemView {
   private propertyModal: AddPropertyModal | null = null;
   private renderVersion = 0;
   private typeLabelEl: HTMLElement | null = null;
+  private typeIconEl: HTMLElement | null = null;
   private relationModal: AddRelationModal | null = null;
   private createModal: CreateFromModal | null = null;
 
@@ -100,7 +102,7 @@ export class FocusView extends ItemView {
   }
 
   getDisplayText(): string {
-    return 'Thought Craft focus';
+    return 'Thoughtcraft card';
   }
 
   getIcon(): string {
@@ -155,9 +157,29 @@ export class FocusView extends ItemView {
 
     const layout = this.contentEl.createDiv({ cls: 'tc-focus-layout' });
     const content = layout.createEl('article', { cls: 'tc-focus-main' });
-    this.typeLabelEl = content.createSpan({ cls: 'tc-eyebrow' });
+
+    // Type and Workspace come first, then the title, then the card actions.
+    const identityRow = content.createDiv({ cls: 'tc-focus-identity' });
+    this.typeIconEl = identityRow.createSpan({
+      cls: 'tc-type-tile tc-type-tile-small',
+      attr: { 'aria-hidden': 'true' },
+    });
+    this.typeLabelEl = identityRow.createSpan({ cls: 'tc-eyebrow tc-focus-type' });
+    this.workspaceLabelEl = identityRow.createSpan({ cls: 'tc-focus-workspace' });
+
+    this.headingEl = content.createEl('h1');
+
     const workspaceRow = content.createDiv({ cls: 'tc-focus-workspace-row' });
-    this.workspaceLabelEl = workspaceRow.createDiv({ cls: 'tc-focus-workspace' });
+    this.contextButtonEl = workspaceRow.createEl('button', {
+      text: 'Explore around',
+      cls: 'tc-focus-context mod-cta',
+      attr: { type: 'button' },
+    });
+    this.contextButtonEl.addEventListener('click', () => {
+      if (this.entityId) {
+        this.brainstormAround(this.entityId);
+      }
+    });
     this.boardButtonEl = workspaceRow.createEl('button', {
       text: 'Add to Brainstorm',
       attr: { type: 'button' },
@@ -167,17 +189,6 @@ export class FocusView extends ItemView {
         this.openInBoard(this.entityId);
       }
     });
-    this.contextButtonEl = workspaceRow.createEl('button', {
-      text: 'Brainstorm around',
-      cls: 'tc-focus-context',
-      attr: { type: 'button' },
-    });
-    this.contextButtonEl.addEventListener('click', () => {
-      if (this.entityId) {
-        this.brainstormAround(this.entityId);
-      }
-    });
-    this.headingEl = content.createEl('h1');
     this.bodyEl = content.createDiv({ cls: 'tc-focus-markdown' });
 
     const inspector = layout.createEl('aside', {
@@ -237,6 +248,7 @@ export class FocusView extends ItemView {
     this.bodyEl = null;
     this.headingEl = null;
     this.typeLabelEl = null;
+    this.typeIconEl = null;
   }
 
   private async refreshEntity(): Promise<void> {
@@ -252,7 +264,7 @@ export class FocusView extends ItemView {
       this.headingEl.setText(this.index.isReady() ? 'Entity unavailable' : 'Reading your vault…');
       this.bodyEl.setText(
         this.index.isReady()
-          ? 'The note may have been deleted, or its Thought Craft metadata is no longer valid.'
+          ? 'The note may have been deleted, or its Thoughtcraft metadata is no longer valid.'
           : 'Your entity will appear once the Markdown index is ready.',
       );
       this.workspaceLabelEl?.setText('');
@@ -269,7 +281,7 @@ export class FocusView extends ItemView {
     }
 
     this.workspaceLabelEl?.setText(
-      `Workspace · ${this.workspaces.label(entity.workspaceId)}${this.workspaces.get(entity.workspaceId)?.retired ? ' · Retired' : ''}`,
+      `${this.workspaces.label(entity.workspaceId)}${this.workspaces.get(entity.workspaceId)?.retired ? ' · Retired' : ''}`,
     );
     if (this.boardButtonEl) {
       const workspace = this.workspaces.get(entity.workspaceId);
@@ -285,7 +297,11 @@ export class FocusView extends ItemView {
       this.boardButtonEl.title = `Open the Brainstorm board for ${this.workspaces.label(entity.workspaceId)}`;
     }
     this.headingEl.setText(entity.title);
-    this.typeLabelEl?.setText(`Thought Craft · ${this.registry.label(entity.type)}`);
+    this.typeLabelEl?.setText(this.registry.label(entity.type));
+    if (this.typeIconEl) {
+      this.typeIconEl.dataset.tcTone = typeTone(entity.type);
+      setIcon(this.typeIconEl, typeIcon(entity.type));
+    }
     this.inspectorRoot.render(
       <PropertyInspector
         key={entity.id}

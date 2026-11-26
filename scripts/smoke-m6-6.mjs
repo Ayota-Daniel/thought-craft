@@ -566,9 +566,9 @@ try {
   await action(`${plugin}.openEntityFocus('${idFor(4)}')`);
   await page
     .locator('.tc-focus:visible')
-    .getByRole('button', { name: 'Brainstorm around', exact: true })
+    .getByRole('button', { name: 'Explore around', exact: true })
     .click();
-  await board().getByRole('region', { name: 'Focus mode', exact: true }).waitFor();
+  await board().getByRole('region', { name: 'Explore around', exact: true }).waitFor();
   await node(idFor(4)).waitFor();
   assert.equal(await node(idFor(24)).count(), 0);
   await node(initial.groups[1].id).waitFor();

@@ -4,6 +4,7 @@ import type { EntityTypeRegistry } from '../../application/entity-type-registry'
 import type { RelationTypeRegistry } from '../../application/relation-type-registry';
 import type { EntityRelationWriter } from '../../application/entity-relations';
 import type { IncomingRelation, OutgoingRelation } from '../../infrastructure/entity-index';
+import { TypeTile } from '../shared/type-tile';
 
 interface RelationshipsProps {
   entity: Entity;
@@ -62,6 +63,7 @@ function OutgoingRelationRow({
   return (
     <li className="tc-relation-row" data-relation-id={edge.relation.id}>
       <div className="tc-relation-heading">
+        {edge.target && <TypeTile typeId={edge.target.type} size="small" />}
         {edge.target ? (
           <button
             className="tc-entity-link"
@@ -134,7 +136,9 @@ export function Relationships({
   return (
     <section className="tc-relationships" aria-label="Relationships">
       <h2>Relationships</h2>
-      <h3>Outgoing</h3>
+      <h3>
+        Outgoing <span className="tc-count">{outgoing.length}</span>
+      </h3>
       {outgoing.length === 0 && <p className="tc-inspector-hint">No outgoing relations.</p>}
       <ul className="tc-relation-list tc-outgoing-relations">
         {outgoing.map((edge) => (
@@ -152,14 +156,19 @@ export function Relationships({
       <button className="tc-add-property" onClick={addRelation}>
         + Add relation
       </button>
-      <h3>Incoming</h3>
+      <h3>
+        Incoming <span className="tc-count">{incoming.length}</span>
+      </h3>
       {incoming.length === 0 && <p className="tc-inspector-hint">No incoming relations.</p>}
       <ul className="tc-relation-list tc-incoming-relations">
         {incoming.map(({ relation, source }) => (
           <li key={`${source.id}:${relation.id}`} className="tc-relation-row">
-            <button className="tc-entity-link" onClick={() => openEntity(source.id)}>
-              {source.title}
-            </button>
+            <div className="tc-relation-heading">
+              <TypeTile typeId={source.type} size="small" />
+              <button className="tc-entity-link" onClick={() => openEntity(source.id)}>
+                {source.title}
+              </button>
+            </div>
             <span className="tc-relation-type">
               {relationTypes.label(source.workspaceId, relation.type)} ·{' '}
               {registry.label(source.type)}

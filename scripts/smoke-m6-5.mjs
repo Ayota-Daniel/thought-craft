@@ -218,9 +218,9 @@ async function restart() {
 async function enterFocus(number) {
   await action(`${plugin}.openEntityFocus('${idFor(number)}')`);
   const focus = page.locator('.tc-focus:visible');
-  await focus.getByRole('button', { name: 'Brainstorm around', exact: true }).focus();
+  await focus.getByRole('button', { name: 'Explore around', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await board().getByRole('region', { name: 'Focus mode', exact: true }).waitFor();
+  await board().getByRole('region', { name: 'Explore around', exact: true }).waitFor();
   await delay(200);
 }
 async function filter(name, value) {

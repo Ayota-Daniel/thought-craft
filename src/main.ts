@@ -210,6 +210,7 @@ export default class ThoughtCraftPlugin extends Plugin {
             void this.showInbox();
           },
           manageWorkspaces: () => this.openWorkspaceManager(),
+          capture: () => this.openCapture(),
         },
       );
       this.register(() => view.disposeBoard());
@@ -234,6 +235,7 @@ export default class ThoughtCraftPlugin extends Plugin {
             void this.showBrainstorm();
           },
           manageWorkspaces: () => this.openWorkspaceManager(),
+          capture: () => this.openCapture(),
           manageTypes: (id) => this.openTypeManager(id),
           open: (id, origin) => {
             void this.openEntityFocus(id, origin);
@@ -325,7 +327,7 @@ export default class ThoughtCraftPlugin extends Plugin {
         void this.showInbox();
       },
     });
-    this.addRibbonIcon('inbox', 'Thought Craft inbox', () => {
+    this.addRibbonIcon('inbox', 'Thoughtcraft inbox', () => {
       void this.showInbox();
     });
     this.addSettingTab(new ThoughtCraftSettingsTab(this.app, this));

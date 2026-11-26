@@ -1,4 +1,5 @@
 import { CanvasControlsModal } from '../guide/canvas-controls-modal';
+import { ThoughtcraftGuide } from '../guide/guide-modal';
 import { ContextualCreateDialog } from './contextual-create-dialog';
 import { GroupDialog } from './group-dialog';
 import { ItemView, Modal, type WorkspaceLeaf } from 'obsidian';
@@ -26,13 +27,17 @@ export class BrainstormView extends ItemView {
   constructor(
     leaf: WorkspaceLeaf,
     private services: BoardServices,
-    navigation: Pick<BoardCommands, 'openFocus' | 'showInbox' | 'showStory' | 'manageWorkspaces'>,
+    navigation: Pick<
+      BoardCommands,
+      'openFocus' | 'showInbox' | 'showStory' | 'manageWorkspaces' | 'capture'
+    >,
   ) {
     super(leaf);
     this.commands = {
       ...navigation,
       showControls: () =>
         this.showDialog(new CanvasControlsModal(this.app, () => this.clearDialog())),
+      showGuide: () => new ThoughtcraftGuide(this.app, 'Brainstorm').open(),
       createIdea: (workspaceId, position) => this.createIdea(workspaceId, position),
       addExisting: (workspaceId, position) =>
         this.showDialog(
@@ -106,7 +111,7 @@ export class BrainstormView extends ItemView {
     return BRAINSTORM_VIEW_TYPE;
   }
   getDisplayText(): string {
-    return 'Thought Craft brainstorm';
+    return 'Thoughtcraft brainstorm';
   }
   getIcon(): string {
     return 'layout-dashboard';

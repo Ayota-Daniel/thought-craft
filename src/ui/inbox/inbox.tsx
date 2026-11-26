@@ -3,8 +3,9 @@ import { InboxPagination } from './inbox-pagination';
 import type { WorkspaceRegistry } from '../../application/workspace-registry';
 import type { EntityTypeRegistry } from '../../application/entity-type-registry';
 import type { WorkspaceBoardStore } from '../../application/workspace-board-store';
-import { WorkspaceSwitcher } from '../workspaces/workspace-switcher';
-import { WorkspaceTabs } from '../shared/workspace-tabs';
+import { ViewBar } from '../shared/view-bar';
+import { Icon } from '../shared/icon';
+import { groupInboxPage } from './inbox-groups';
 import { useEffect, useRef, useState } from 'react';
 import type { EntityIndex } from '../../infrastructure/entity-index';
 import {
@@ -127,131 +128,219 @@ export function Inbox(props: InboxProps) {
   const availableTypes = [
     ...new Set(inboxCandidates(all, active.id).map((entity) => entity.type)),
   ].map((id) => ({ id, label: types.label(id) }));
+  const board = boards.getBoard(active.id);
+  const hasCandidates = totalCandidates > 0;
+  const groups = groupInboxPage(entities, sort);
   return (
     <div
-      className="tc-inbox"
+      className="tc-inbox tc-surface"
       id="tc-inbox-panel"
       role="tabpanel"
       aria-labelledby="tc-inbox-inbox-tab"
     >
-      <WorkspaceSwitcher workspaces={workspaces} manage={props.manageWorkspaces} />
-      <WorkspaceTabs
+      <ViewBar
         active="Inbox"
-        inbox={() => undefined}
-        brainstorm={props.showBrainstorm}
-        story={active.enabledExperiences.includes('story') ? props.showStory : undefined}
+        workspaces={workspaces}
+        manageWorkspaces={props.manageWorkspaces}
+        navigation={{
+          inbox: () => undefined,
+          brainstorm: props.showBrainstorm,
+          story: active.enabledExperiences.includes('story') ? props.showStory : undefined,
+        }}
+        guide={props.guide}
+        capture={props.capture}
+        canCapture={canCapture}
       />
-      <header className="tc-inbox-header">
-        <div>
-          <span className="tc-eyebrow">Thought Craft</span>
-          <h1>
-            Inbox <span className="tc-count">{totalCandidates}</span>
-          </h1>
-          <p>A place for thoughts before their next step.</p>
+      <div className="tc-page">
+        <header className="tc-page-header tc-inbox-header">
+          <div>
+            <span className="tc-eyebrow">Thoughtcraft</span>
+            <h1>
+              Inbox <span className="tc-count">{totalCandidates}</span>
+            </h1>
+            <p>A place for thoughts before their next step.</p>
+          </div>
+        </header>
+        <InboxControls
+          search={search}
+          setSearch={(value) => changeQuery(() => setSearch(value))}
+          filters={filters}
+          setFilters={(value) => changeQuery(() => setFilters(value))}
+          sort={sort}
+          setSort={(value) => changeQuery(() => setSort(value))}
+          types={availableTypes}
+          clear={clear}
+          empty={entities.length === 0}
+        />
+        <div className="tc-inbox-result-summary" ref={resultsRef}>
+          {pagination.total > 0 && (
+            <label>
+              <input
+                type="checkbox"
+                aria-label="Select this page"
+                checked={safeSelection.length === ids.length}
+                onChange={(event) => {
+                  setSelected(event.target.checked ? [...ids] : []);
+                  anchor.current = null;
+                }}
+              />
+              Select this page
+            </label>
+          )}
+          {pagination.total !== totalCandidates && (
+            <span role="status">{pagination.total} results</span>
+          )}
         </div>
-        <div className="tc-inbox-header-actions">
-          <button onClick={props.guide}>Guide</button>
-          <button className="mod-cta" disabled={!canCapture} onClick={props.capture}>
-            Capture idea
-          </button>
-        </div>
-      </header>
-      <InboxControls
-        search={search}
-        setSearch={(value) => changeQuery(() => setSearch(value))}
-        filters={filters}
-        setFilters={(value) => changeQuery(() => setFilters(value))}
-        sort={sort}
-        setSort={(value) => changeQuery(() => setSort(value))}
-        types={availableTypes}
-        clear={clear}
-        empty={entities.length === 0}
-      />
-      <div className="tc-inbox-result-summary" ref={resultsRef}>
-        {pagination.total > 0 && (
-          <label>
-            <input
-              type="checkbox"
-              aria-label="Select this page"
-              checked={safeSelection.length === ids.length}
-              onChange={(event) => {
-                setSelected(event.target.checked ? [...ids] : []);
-                anchor.current = null;
-              }}
+        {error && (
+          <p className="tc-error" role="alert">
+            {error}
+          </p>
+        )}
+        {entities.length === 0 ? (
+          hasCandidates ? (
+            <section className="tc-empty">
+              <Icon name="search-x" className="tc-empty-icon" />
+              <h2>No entities match these filters.</h2>
+              <p>Clear your search or filters to see every card again.</p>
+              <button onClick={clear}>Clear filters</button>
+            </section>
+          ) : (
+            <InboxWelcome
+              workspaceLabel={active.label}
+              canCapture={canCapture}
+              capture={props.capture}
+              showBrainstorm={props.showBrainstorm}
+              manageWorkspaces={props.manageWorkspaces}
             />
-            Select this page
-          </label>
+          )
+        ) : (
+          <div className="tc-inbox-list">
+            {groups.map((group) => (
+              <section
+                key={group.label || 'all'}
+                className="tc-inbox-group"
+                aria-label={group.label || undefined}
+              >
+                {group.label && <h2 className="tc-inbox-group-label">{group.label}</h2>}
+                <ul>
+                  {group.entities.map((entity) => (
+                    <InboxRow
+                      key={entity.id}
+                      entity={entity}
+                      selected={safeSelection.includes(entity.id)}
+                      typeLabel={types.label(entity.type)}
+                      onBoard={Boolean(board.nodes[entity.id])}
+                      select={(range) => select(entity.id, range)}
+                      open={() => props.open(entity.id)}
+                      add={() => add([entity.id])}
+                      trash={() => props.trash([entity.id])}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
-        {pagination.total !== totalCandidates && (
-          <span role="status">{pagination.total} results</span>
-        )}
+        <InboxPagination
+          {...pagination}
+          pageSize={pageSize}
+          changePage={changePage}
+          changeSize={(size) => {
+            setPageSize(size);
+            setRequestedPage(1);
+            clearSelection();
+          }}
+        />
+        <footer className="tc-inbox-footer">
+          <Icon name="file-text" />
+          Entities stay in your vault as ordinary Markdown notes.
+        </footer>
       </div>
       {safeSelection.length > 0 && (
-        <div className="tc-inbox-batch" role="region" aria-label="Selected entity actions">
+        <div
+          className="tc-inbox-batch tc-selection-bar"
+          role="region"
+          aria-label="Selected entity actions"
+        >
           <span role="status">{safeSelection.length} selected</span>
           <button disabled={pending} onClick={() => add(safeSelection)}>
+            <Icon name="layout-dashboard" />
             Add to Brainstorm
           </button>
-          <button disabled={pending} onClick={() => props.trash(safeSelection)}>
+          <button
+            className="tc-button-danger"
+            disabled={pending}
+            onClick={() => props.trash(safeSelection)}
+          >
+            <Icon name="trash-2" />
             Move to trash
           </button>
-          <button onClick={clearSelection}>Clear selection</button>
+          <button className="tc-button-quiet" onClick={clearSelection}>
+            Clear selection
+          </button>
         </div>
       )}
-      {error && (
-        <p className="tc-error" role="alert">
-          {error}
-        </p>
-      )}
-      {entities.length === 0 ? (
-        <section className="tc-empty">
-          <h2>
-            {inboxCandidates(all, active.id).length
-              ? 'No entities match these filters.'
-              : `No ideas in ${active.label} yet.`}
-          </h2>
-          <p>
-            {canCapture
-              ? 'Capture a thought or clear your filters to continue.'
-              : 'Idea is disabled in this workspace. Enable it in Manage workspaces to capture here.'}
-          </p>
-          <button onClick={clear}>Clear filters</button>
-          {inboxCandidates(all, active.id).length === 0 && (
-            <button disabled={!canCapture} onClick={props.capture}>
+    </div>
+  );
+}
+
+/**
+ * Shown when the active Workspace has no cards yet. It is computed from the
+ * existing index each time and stores nothing; every button is an existing
+ * action, so it can never offer something the plugin cannot do.
+ */
+function InboxWelcome({
+  workspaceLabel,
+  canCapture,
+  capture,
+  showBrainstorm,
+  manageWorkspaces,
+}: {
+  workspaceLabel: string;
+  canCapture: boolean;
+  capture: () => void;
+  showBrainstorm: () => void;
+  manageWorkspaces: () => void;
+}) {
+  return (
+    <section className="tc-empty tc-welcome" aria-labelledby="tc-welcome-title">
+      <h2 id="tc-welcome-title">No ideas in {workspaceLabel} yet.</h2>
+      <p className="tc-welcome-slogan">
+        Give shape to ideas, whatever they may be, with complete freedom.
+      </p>
+      <p>
+        {canCapture
+          ? 'Capture freely. Explore connections. Add structure whenever you need it.'
+          : 'Idea is disabled in this workspace. Enable it in Manage workspaces to capture here.'}
+      </p>
+      <ol className="tc-welcome-steps">
+        <li>
+          <Icon name="plus" />
+          <div>
+            <strong>Capture freely</strong>
+            <span>Write a thought as it comes. No type, property or structure is required.</span>
+            <button className="mod-cta" disabled={!canCapture} onClick={capture}>
               Capture your first idea
             </button>
-          )}
-        </section>
-      ) : (
-        <ul className="tc-inbox-list">
-          {entities.map((entity) => (
-            <InboxRow
-              key={entity.id}
-              entity={entity}
-              selected={safeSelection.includes(entity.id)}
-              typeLabel={types.label(entity.type)}
-              workspaceLabel={active.label}
-              select={(range) => select(entity.id, range)}
-              open={() => props.open(entity.id)}
-              add={() => add([entity.id])}
-              trash={() => props.trash([entity.id])}
-            />
-          ))}
-        </ul>
-      )}
-      <InboxPagination
-        {...pagination}
-        pageSize={pageSize}
-        changePage={changePage}
-        changeSize={(size) => {
-          setPageSize(size);
-          setRequestedPage(1);
-          clearSelection();
-        }}
-      />
-      <footer className="tc-inbox-footer">
-        Entities stay in your vault as ordinary Markdown notes.
-      </footer>
-    </div>
+          </div>
+        </li>
+        <li>
+          <Icon name="layout-dashboard" />
+          <div>
+            <strong>Explore connections</strong>
+            <span>Place cards on Brainstorm and link them when a relation appears.</span>
+            <button onClick={showBrainstorm}>Open Brainstorm</button>
+          </div>
+        </li>
+        <li>
+          <Icon name="settings-2" />
+          <div>
+            <strong>Add structure when you need it</strong>
+            <span>Enable card types or Story for this Workspace, only if they help.</span>
+            <button onClick={manageWorkspaces}>Set up this Workspace</button>
+          </div>
+        </li>
+      </ol>
+    </section>
   );
 }
