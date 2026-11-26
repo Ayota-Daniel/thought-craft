@@ -1,0 +1,13 @@
+# Transmission à Claude, au développeur et à M12C
+
+**Référence utilisable** : main à 16a577d76ffa504b3d5288f79d7e9eb316e21663 plus [les dix changements locaux](evidence/preexisting.patch). Dans le checkout actuel ils sont déjà présents. Pour reproduire ailleurs, partir d’une copie propre du commit puis appliquer le patch avec git apply. Construire avec les versions verrouillées et comparer les trois [SHA-256](evidence/build-sha256.json). La référence a été vérifiée sur les 185 fichiers suivis.
+
+**Vision.** « Donner forme aux idées, quelles qu’elles soient, en toute liberté. » La capture libre précède la structure. Inbox, Focus, types et relations personnalisables, workspaces et Brainstorm servent le moteur généraliste. Story est le premier environnement spécialisé, avec collections, sections, scènes, Plot et fils. Conserver React Flow. Les futurs templates dépassent la narration. Le mobile commence par la capture et l’Inbox.
+
+**M12B.** Travailler la présentation, le clavier, les menus et la hiérarchie visuelle dans [les limites détaillées](REDESIGN-BOUNDARIES.md). Maintenir l’activation explicite de Story, un Guide contextuel, le retour de Focus, la sélection sur la page et la reprise après erreur. Les UUID, bs_, notes, data.json, ordre et transactions métier restent la référence. Protéger aussi le sens des relations et la différence entre retirer du tableau et mettre à la corbeille.
+
+**P0 ouvert.** Le scan peut faire disparaître une position Brainstorm après une lecture ratée. Utiliser exclusivement des coffres jetables pour la comparaison. Le [registre](FINDINGS.md) contient reproduction, récupération et options. Traiter ce défaut dans un changement indépendant du redesign.
+
+**M12C.** Refaire typecheck, build, lint, tests et les deux mesures décrites dans [Performance](PERFORMANCE-BASELINE.md). Rejouer les scripts natifs M0–M11 sur un hôte compatible et vérifier fresh + upgrades M7/v8 à partir d’une distribution épinglée. Comparer les corps, frontmatters non concernés, positions, membres, rangs, relations et paramètres après redémarrage. Comparer les captures [état par état](UI-BASELINE.md) sur les mêmes tailles et panneaux ; compléter les écrans historiquement manquants sur la version de référence avant comparaison. Une régression préexistante doit être marquée comme telle. Faire accepter séparément la découvrabilité et l’accessibilité par un humain.
+
+**Décision.** Prêt sous conditions pour le redesign en isolation. Baseline native fraîche incomplète ; aucune revendication de validation mobile, Windows/macOS, Dataview ou bêta humaine. [Rapport général](REPORT.md).

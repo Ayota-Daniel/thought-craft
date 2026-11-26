@@ -1,0 +1,136 @@
+
+> thought-craft@0.1.0 measure:story
+> node scripts/measure-story.mjs
+
+{
+  "node": "v26.13.0",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "platform": "linux",
+  "method": "10 warmups, 50 synchronous samples; synthetic 5 Sections, 10% Unplaced, 3 Related to memberships/Scene. No disk/UI timings.",
+  "cases": [
+    {
+      "sceneCount": 20,
+      "threadCount": 5,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 0.029,
+          "p95Ms": 0.072,
+          "maxMs": 0.516
+        },
+        "plot": {
+          "medianMs": 0.021,
+          "p95Ms": 0.045,
+          "maxMs": 0.052
+        },
+        "threads": {
+          "medianMs": 0.027,
+          "p95Ms": 0.046,
+          "maxMs": 0.143
+        },
+        "plotRenderQueries": {
+          "medianMs": 0.052,
+          "p95Ms": 0.125,
+          "maxMs": 0.134
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 0.026,
+          "p95Ms": 0.035,
+          "maxMs": 0.106
+        },
+        "searchPage": {
+          "medianMs": 0.001,
+          "p95Ms": 0.001,
+          "maxMs": 0.007
+        },
+        "reorderPlan": {
+          "medianMs": 0.013,
+          "p95Ms": 0.018,
+          "maxMs": 0.02
+        }
+      }
+    },
+    {
+      "sceneCount": 100,
+      "threadCount": 40,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 0.214,
+          "p95Ms": 0.558,
+          "maxMs": 0.7
+        },
+        "plot": {
+          "medianMs": 0.041,
+          "p95Ms": 0.073,
+          "maxMs": 0.104
+        },
+        "threads": {
+          "medianMs": 0.451,
+          "p95Ms": 0.576,
+          "maxMs": 1.076
+        },
+        "plotRenderQueries": {
+          "medianMs": 0.473,
+          "p95Ms": 1.091,
+          "maxMs": 1.832
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 0.233,
+          "p95Ms": 0.323,
+          "maxMs": 0.346
+        },
+        "searchPage": {
+          "medianMs": 0.002,
+          "p95Ms": 0.002,
+          "maxMs": 0.002
+        },
+        "reorderPlan": {
+          "medianMs": 0.041,
+          "p95Ms": 0.054,
+          "maxMs": 0.062
+        }
+      }
+    },
+    {
+      "sceneCount": 500,
+      "threadCount": 100,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 1.789,
+          "p95Ms": 3.108,
+          "maxMs": 4.748
+        },
+        "plot": {
+          "medianMs": 0.199,
+          "p95Ms": 0.496,
+          "maxMs": 0.821
+        },
+        "threads": {
+          "medianMs": 3.211,
+          "p95Ms": 3.654,
+          "maxMs": 3.722
+        },
+        "plotRenderQueries": {
+          "medianMs": 5.579,
+          "p95Ms": 6.476,
+          "maxMs": 12.779
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 3.176,
+          "p95Ms": 3.703,
+          "maxMs": 3.93
+        },
+        "searchPage": {
+          "medianMs": 0.01,
+          "p95Ms": 0.015,
+          "maxMs": 0.043
+        },
+        "reorderPlan": {
+          "medianMs": 0.169,
+          "p95Ms": 0.195,
+          "maxMs": 0.321
+        }
+      }
+    }
+  ]
+}
+Evidence: /tmp/thoughtcraft-m12a-CEIhPM/.artifacts/m10-performance-1795701702404

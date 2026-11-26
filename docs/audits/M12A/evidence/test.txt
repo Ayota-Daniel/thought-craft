@@ -1,0 +1,33 @@
+
+> thought-craft@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /tmp/thoughtcraft-m12a-CEIhPM
+
+ ✓ tests/custom-properties.test.ts (43 tests) 18ms
+ ✓ tests/inbox-pagination.test.ts (23 tests) 22ms
+ ✓ tests/create-from.test.ts (13 tests) 18ms
+ ✓ tests/plot-threads.test.ts (25 tests) 37ms
+ ✓ tests/story.test.ts (28 tests) 35ms
+ ✓ tests/workspaces.test.ts (28 tests) 39ms
+ ✓ tests/plot.test.ts (36 tests) 36ms
+ ✓ tests/repository-hardening.test.ts (15 tests) 35ms
+ ✓ tests/brainstorm-context-groups.test.ts (29 tests) 44ms
+ ✓ tests/interaction-consolidation.test.ts (37 tests) 35ms
+ ✓ tests/boards.test.ts (28 tests) 40ms
+ ✓ tests/note-path.test.ts (17 tests) 7ms
+ ✓ tests/relation-index.test.ts (5 tests) 14ms
+ ✓ tests/entity-index.test.ts (9 tests) 19ms
+ ✓ tests/entity-type-registry.test.ts (29 tests) 20ms
+ ✓ tests/entity-relations.test.ts (29 tests) 11ms
+ ✓ tests/release-package.test.mjs (19 tests) 8ms
+ ✓ tests/schema-values.test.ts (21 tests) 9ms
+ ✓ tests/frontmatter-mapper.test.ts (22 tests) 7ms
+ ✓ tests/capture-idea.test.ts (2 tests) 8ms
+
+ Test Files  20 passed (20)
+      Tests  458 passed (458)
+   Start at  16:01:41
+   Duration  877ms (transform 1.26s, setup 0ms, collect 2.82s, tests 464ms, environment 4ms, prepare 1.80s)
+

@@ -1,0 +1,123 @@
+src/application/create-entity.ts -> ,
+    targetEntityId: source.id,
+    createdAt,
+  };
+  validateRelation(origin);
+
+  return writer.createEntity({
+    id: globalThis.crypto.randomUUID(),
+    type: input.type,
+    title: input.title.trim(),
+    content: input.content,
+    workspaceId: source.workspaceId,
+    createdAt,
+    relations: [origin],
+  });
+}
+
+/** Generic creation without a provenance source, used by specialized views. */
+export async function createEntity(
+  input: CreateFromInput,
+  workspaceId: string,
+  writer: EntityWriter,
+  registry: EntityTypeRegistry,
+  workspaces: WorkspaceRegistry,
+): Promise<Entity> {
+  workspaces.validateCreation(workspaceId, input.type, registry);
+  if (!input.title.trim()) {
+    throw new Error(
+src/domain/entity-relation.ts -> ,
+};
+
+export interface EntityRelation {
+  readonly id: string;
+  readonly type: RelationType;
+  readonly targetEntityId: string;
+  readonly createdAt: string;
+}
+
+export interface NewRelation {
+  type: RelationType;
+  targetEntityId: string;
+}
+
+/** Syntax only: missing Workspace configuration must not hide stored relation IDs. */
+export function isRelationType(value: unknown): value is RelationType {
+  return isEntityType(value);
+}
+
+export function validateRelation(relation: EntityRelation): void {
+  if (!isUuid(relation.id) || !isUuid(relation.targetEntityId)) {
+    throw new Error(
+src/domain/entity-relation.ts -> : 
+src/infrastructure/obsidian-entity-repository.ts -> obsidian
+src/main.ts -> obsidian
+src/settings/settings-tab.ts -> obsidian
+src/settings/settings.ts -> obsidian
+src/ui/brainstorm/add-entity-dialog.ts -> obsidian
+src/ui/brainstorm/board-group.tsx -> @xyflow/react
+src/ui/brainstorm/brainstorm-app.tsx -> @xyflow/react
+src/ui/brainstorm/brainstorm-app.tsx -> react
+src/ui/brainstorm/brainstorm-canvas.tsx -> @xyflow/react
+src/ui/brainstorm/brainstorm-canvas.tsx -> react
+src/ui/brainstorm/brainstorm-context.tsx -> @xyflow/react
+src/ui/brainstorm/brainstorm-context.tsx -> react
+src/ui/brainstorm/brainstorm-view.tsx -> obsidian
+src/ui/brainstorm/brainstorm-view.tsx -> react-dom/client
+src/ui/brainstorm/contextual-create-dialog.ts -> obsidian
+src/ui/brainstorm/entity-node.tsx -> @xyflow/react
+src/ui/brainstorm/entity-node.tsx -> obsidian
+src/ui/brainstorm/entity-node.tsx -> react
+src/ui/brainstorm/flow-adapter.ts -> @xyflow/react
+src/ui/brainstorm/group-dialog.ts -> obsidian
+src/ui/brainstorm/relation-edge.tsx -> @xyflow/react
+src/ui/brainstorm/relation-picker.ts -> obsidian
+src/ui/brainstorm/remove-relationship-dialog.ts -> obsidian
+src/ui/brainstorm/use-board-nodes.ts -> @xyflow/react
+src/ui/brainstorm/use-board-nodes.ts -> react
+src/ui/brainstorm/use-board-subscriptions.ts -> react
+src/ui/capture/quick-capture-modal.ts -> obsidian
+src/ui/focus/add-property-modal.ts -> obsidian
+src/ui/focus/add-relation-modal.ts -> obsidian
+src/ui/focus/create-from-modal.ts -> obsidian
+src/ui/focus/focus-view.tsx -> obsidian
+src/ui/focus/focus-view.tsx -> react-dom/client
+src/ui/focus/property-editor.tsx -> react
+src/ui/focus/property-inspector.tsx -> react
+src/ui/focus/relationships.tsx -> react
+src/ui/guide/canvas-controls-modal.ts -> obsidian
+src/ui/guide/guide-content.ts -> ,
+    meaning: 
+src/ui/guide/guide-modal.ts -> obsidian
+src/ui/inbox/inbox-row.tsx -> obsidian
+src/ui/inbox/inbox-row.tsx -> react
+src/ui/inbox/inbox-view.tsx -> obsidian
+src/ui/inbox/inbox-view.tsx -> react-dom/client
+src/ui/inbox/inbox.tsx -> react
+src/ui/inbox/trash-entities-modal.ts -> obsidian
+src/ui/plot/plot-board.tsx -> react
+src/ui/plot/plot-dialog.ts -> obsidian
+src/ui/plot/plot-menus.ts -> obsidian
+src/ui/plot/plot-section.tsx -> react
+src/ui/plot/plot-thread-panel.tsx ->  : 
+src/ui/plot/plot-thread-panel.tsx -> react
+src/ui/plot/use-plot-drag.ts -> react
+src/ui/shared/floating-popover.tsx -> react
+src/ui/shared/workspace-tabs.tsx -> react
+src/ui/story/story-app.tsx -> react
+src/ui/story/story-collection.tsx -> react
+src/ui/story/story-create-dialog.ts -> obsidian
+src/ui/story/story-setup-notice.tsx -> react
+src/ui/story/story-view.tsx -> obsidian
+src/ui/story/story-view.tsx -> react-dom/client
+src/ui/types/type-manager-modal.tsx -> obsidian
+src/ui/types/type-manager-modal.tsx -> react
+src/ui/types/type-manager-modal.tsx -> react-dom/client
+src/ui/workspaces/workspace-manager-modal.tsx -> obsidian
+src/ui/workspaces/workspace-manager-modal.tsx -> react
+src/ui/workspaces/workspace-manager-modal.tsx -> react-dom/client
+src/ui/workspaces/workspace-switcher.tsx -> react
+src/domain/board.ts -> src/domain/board-group.ts -> src/domain/board.ts
+src/domain/board.ts -> src/domain/board-group.ts -> src/domain/board.ts
+src/main.ts -> src/settings/settings-tab.ts -> src/main.ts
+105 sources. 3 retours sur pile DFS, y compris imports de types.
