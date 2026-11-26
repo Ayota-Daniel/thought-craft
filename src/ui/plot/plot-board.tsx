@@ -23,7 +23,6 @@ export interface PlotCommands {
   write: (id: string) => void;
   rename: (id: string) => void;
   chooseSection: (sceneId: string) => void;
-  guide: () => void;
   threadGuide: () => void;
   createThread: () => void;
 }
@@ -126,7 +125,6 @@ export function PlotBoard({
     <section className="tc-plot" aria-label="Plot Board" aria-busy={pending}>
       <header className="tc-plot-toolbar">
         <h2>Plot</h2>
-        <button onClick={commands.guide}>Plot guide</button>
         <button
           disabled={!canCreateSection || pending}
           onClick={() => commands.create('story-section', null)}

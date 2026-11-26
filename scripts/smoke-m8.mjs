@@ -632,7 +632,10 @@ try {
   await section(actII.id).locator('.tc-plot-section-header').scrollIntoViewIfNeeded();
   await shot('plot-narrow-sequence-light.png');
   assert.equal(await plot().evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true);
-  await plot().getByRole('button', { name: 'Plot guide', exact: true }).click();
+  assert.equal(await story().getByRole('button', { name: 'Guide', exact: true }).count(), 1);
+  assert.equal(await plot().getByRole('button', { name: 'Plot guide', exact: true }).count(), 0);
+  await story().getByRole('button', { name: 'Guide', exact: true }).focus();
+  await page.keyboard.press('Enter');
   await page
     .locator('.tc-guide-modal')
     .getByRole('heading', { name: 'Plot', exact: true })

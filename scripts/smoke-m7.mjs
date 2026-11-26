@@ -601,6 +601,46 @@ try {
   await story().getByRole('button', { name: '+ Character', exact: true }).click();
   await shot('story-create-character-light.png');
   await page.keyboard.press('Escape');
+  // M11 polish: one contextual Guide, with navigation kept in the existing tabs.
+  await section('Overview');
+  assert.equal(await story().getByRole('button', { name: 'Guide', exact: true }).count(), 1);
+  assert.equal(await story().getByRole('button', { name: 'Open Plot', exact: true }).count(), 0);
+  assert.equal(
+    await story().getByRole('button', { name: 'Open Brainstorm', exact: true }).count(),
+    0,
+  );
+  const guideButton = story().getByRole('button', { name: 'Guide', exact: true });
+  await guideButton.focus();
+  await page.keyboard.press('Enter');
+  await page
+    .locator('.tc-guide-modal')
+    .getByRole('heading', { name: 'Story', exact: true })
+    .waitFor();
+  await page.locator('.tc-guide-modal').getByRole('button', { name: 'Plot', exact: true }).click();
+  await page
+    .locator('.tc-guide-modal')
+    .getByRole('heading', { name: 'Plot', exact: true })
+    .waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await guideButton.evaluate((el) => el === document.activeElement), true);
+  await section('Plot');
+  await guideButton.focus();
+  await page.keyboard.press('Enter');
+  await page
+    .locator('.tc-guide-modal')
+    .getByRole('heading', { name: 'Plot', exact: true })
+    .waitFor();
+  await page.keyboard.press('Escape');
+  await section('Plot Threads');
+  await guideButton.click();
+  await page
+    .locator('.tc-guide-modal')
+    .getByRole('heading', { name: 'Plot Threads', exact: true })
+    .waitFor();
+  await page.keyboard.press('Escape');
+  checks.push(
+    'M11 UI polish: Overview has no redundant Open Plot/Brainstorm buttons; the single main Guide opens Story, Plot or Plot Threads by context. Native topic navigation, keyboard activation and Escape focus return pass.',
+  );
   const persisted = JSON.parse(await readFile(join(pluginFolder, 'data.json'), 'utf8'));
   assert.deepEqual(persisted.workspaces[0].enabledExperiences, ['story']);
   assert.equal(persisted.entityTypes.filter((t) => t.id === 'plot-thread').length, 1);

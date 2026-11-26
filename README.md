@@ -22,7 +22,7 @@ Capture fragments before choosing a structure. Switch or create a Workspace when
 
 When you want narrative organization, enable **Story** in Manage workspaces. A Scene is one narrative moment; a Section organizes the sequence; a Plot Thread follows a development across Scenes. Keep fragments Unplaced, write in the native Markdown editor and add Threads only if they help. Character/Location collections and your custom types remain available. Brainstorm positions never become narrative order.
 
-The Story **Guide**, **Plot guide**, **Understanding Plot Threads** link and Inbox Help provide in-app support. [Manual acceptance](docs/story-v1-manual-acceptance.md) is pending a human tester. Publication additionally requires an owner-selected project license and public version; [submission preparation](docs/community-submission-checklist.md) records the outstanding decisions.
+The main Story **Guide** opens the current Story/Plot topic; **Understanding Plot Threads** and Inbox Help provide in-app support. [Manual acceptance](docs/story-v1-manual-acceptance.md) is pending a human tester. Publication additionally requires an owner-selected project license and public version; [submission preparation](docs/community-submission-checklist.md) records the outstanding decisions.
 
 ## Develop
 
@@ -174,7 +174,7 @@ Thoughtcraft organizes; Obsidian writes. Advanced Story Board, Chapters, Timelin
 
 ## Plot — narrative structure in Markdown
 
-Within a Story-enabled Workspace, choose **Story → Plot** or **Overview → Open Plot**. Brainstorm organizes thoughts spatially; Plot organizes Scenes sequentially. It is a vertical editorial sequence, with a compact searchable/paged **Unplaced** tray and ordered Story Sections. It does not use XYFlow.
+Within a Story-enabled Workspace, choose **Story → Plot**. Brainstorm organizes thoughts spatially; Plot organizes Scenes sequentially. It is a vertical editorial sequence, with a compact searchable/paged **Unplaced** tray and ordered Story Sections. It does not use XYFlow.
 
 Enable **Story Section** explicitly in Story setup. **+ Story Section** creates a real generic Markdown Entity (stable type `story-section`, folder `Story Sections`), with optional notes and a sparse narrative rank. A pre-existing custom definition with this ID is preserved exactly, including retirement. Existing Workspaces do not automatically enable it; migration does not create Acts or edit Scene notes.
 

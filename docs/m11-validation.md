@@ -2,6 +2,8 @@
 
 Date: **30 October 2026**. Baseline M10: 439 tests, configuration v8. Initial working tree clean. User work preserved. **M12 has not been started.** No tag, push, public release, submission or project-license selection.
 
+**Current RC1 after the 31 October UI addition:** [updated package](../.artifacts/releases/story-v1-rc1-7f782b0ba4a3/thought-craft-story-v1-rc1-local.zip). Original 30 October package/results below are retained as historical evidence; the final addendum records the new UI checks.
+
 ## 1. Initial release audit
 
 | Area | Finding |
@@ -35,7 +37,7 @@ Read M9/M10 validation, Story V1 readiness, architecture, README, migrations, ma
 - `README.md`: product vision, manual installation, starting freely, support, Guide, backup and pending publication.
 - New docs: this report, `story-v1-rc-readiness.md`, `story-v1-release-notes-draft.md`, `story-v1-manual-acceptance.md`, `backup-and-recovery.md`, `community-submission-checklist.md`.
 
-No domain/application/repository/UI product behavior, EntityIndex, source-owned relation convention, schema or migration is changed in M11. Existing integrated Guide remains; new material is ordinary release/recovery documentation, not an Academy.
+No domain/application/repository behavior, EntityIndex, source-owned relation convention, schema or migration is changed in M11. The small UI consistency addition below changes presentation and contextual Guide entry points only. Existing integrated Guide remains; new material is ordinary release/recovery documentation, not an Academy.
 
 ## 4. Compatibility inventory and decision
 
@@ -171,3 +173,37 @@ Diagnostics/limits: one M5 run timed out waiting for a derived React Flow edge a
 **Go for local RC1 testing, No-Go for public publication.** Missing project LICENSE, final public version/identity/scope, human acceptance, live directory name/ID uniqueness and repository/publication authorization remain owner decisions. Existing dependency notices are preserved but do not license the project itself. No license selected, repository visibility changed or upload performed.
 
 Windows/macOS/mobile/older/later runtimes, third-party themes, full accessibility certification and arbitrary external sync-provider races remain unverified. Non-atomic cross-note edits, uncertain read-back, duplicate UUIDs and malformed metadata retain documented M10 recovery limits. See [backup/recovery](backup-and-recovery.md), [candidate readiness](story-v1-rc-readiness.md), [submission preparation](community-submission-checklist.md), [draft notes](story-v1-release-notes-draft.md) and [manual acceptance](story-v1-manual-acceptance.md).
+
+
+## M11 addition — Story UI consistency (31 October 2026)
+
+The owner requested a small follow-up within M11. The single main Guide in the Story header now opens the current Story, Plot or Plot Threads topic; the existing Guide topic navigation remains. Plot no longer repeats a separate Plot guide button. The contextual Understanding Plot Threads teaching link remains available.
+
+Overview’s Open Plot and Open Brainstorm buttons duplicated the visible secondary Plot navigation and primary Brainstorm tab. They are removed rather than given a second toolbar. Continue writing remains the main action; Story material collection links remain useful as count-bearing entry points.
+
+Overview section headings now share deliberate margins, header gaps use the existing host spacing token, and secondary navigation has enough horizontal inset for its existing visible focus outline. No new surface, shadow, animation, dependency, persistence or behavior model is introduced. Light/dark host tokens and native keyboard controls remain.
+
+Files: `src/ui/story/story-app.tsx`, `src/ui/story/story-overview.tsx`, `src/ui/plot/plot-board.tsx`, `src/styles.css` (generated root `styles.css`), README, and focused M7/M8 native assertions. Source changes are small; native tests check a single contextual Guide, topic navigation, keyboard activation/return focus and removal of duplicate Overview shortcuts.
+
+Build, lint and all **458 existing unit tests** pass. Two production builds of the updated package are byte-identical. The original RC1 reports above remain historical evidence; the updated archive and targeted UI/package evidence are recorded below. The prior compatibility, licensing and public No-Go conditions remain unchanged. M12 has not been started.
+
+**Updated RC1:** [ZIP](../.artifacts/releases/story-v1-rc1-7f782b0ba4a3/thought-craft-story-v1-rc1-local.zip) · [SHA256SUMS](../.artifacts/releases/story-v1-rc1-7f782b0ba4a3/SHA256SUMS) · [candidate report](../.artifacts/releases/story-v1-rc1-7f782b0ba4a3/candidate-report.json) · [two-build proof](../.artifacts/rc1-ui-polish-reproducibility.json).
+
+Updated archive SHA-256: `aac61fe5fb0d4f3d4b9fb8a5ee3724e10db7ad97a2c0a48531c1430dac925070`. Version stays 0.1.0, desktop minimum stays 1.14.5; this artifact supersedes the original RC1 ZIP above for current UI testing.
+
+| Targeted native validation | Result |
+| --- | --- |
+| m7 | Passed on pinned Obsidian 1.14.5 — [report](../.artifacts/m7-1793400178174/report.json) |
+| m8 | Passed on pinned Obsidian 1.14.5 — [report](../.artifacts/m8-1793400192765/report.json) |
+| m11-fresh | Passed on pinned Obsidian 1.14.5 — [report](../.artifacts/m11-fresh-1793400208880/report.json) |
+
+Screenshots inspected:
+
+- [story-overview-dark.png](../.artifacts/m7-1793400178174/story-overview-dark.png)
+- [story-overview-light.png](../.artifacts/m7-1793400178174/story-overview-light.png)
+- [story-overview-narrow-light.png](../.artifacts/m7-1793400178174/story-overview-narrow-light.png)
+- [structured-107-dark.png](../.artifacts/m8-1793400192765/structured-107-dark.png)
+- [structured-107-light.png](../.artifacts/m8-1793400192765/structured-107-light.png)
+- [plot-narrow-light.png](../.artifacts/m8-1793400192765/plot-narrow-light.png)
+
+The refreshed package passes the existing fresh-install/restart/500-Scene/100-Thread scenario. Earlier M0–M10/upgrade results remain historical baseline evidence; only affected Story/Plot and updated-package scenarios were repeated for this visual addition. No public publication, schema/data migration, platform declaration change or new milestone.

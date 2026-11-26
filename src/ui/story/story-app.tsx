@@ -64,6 +64,15 @@ export function StoryApp({
   const entities = services.index.getAll();
   const origin = { workspaceId: workspace.id, section };
   const available = services.workspaces.getAvailableEntityTypes(workspace.id, services.types);
+  function openGuide(): void {
+    if (section === 'plot') {
+      commands.plotGuide();
+    } else if (section === 'plot-thread') {
+      commands.threadGuide();
+    } else {
+      commands.guide();
+    }
+  }
   return (
     <div
       className="tc-inbox tc-story"
@@ -85,7 +94,9 @@ export function StoryApp({
               <span className="tc-eyebrow">Story</span>
               <h1>{workspace.label}</h1>
             </div>
-            <button onClick={commands.guide}>Guide</button>
+            <button title="Open the Guide for this Story view" onClick={openGuide}>
+              Guide
+            </button>
           </header>
           <StoryNavigation section={section} navigate={navigate} />
           {section === 'overview' ? (
@@ -99,7 +110,6 @@ export function StoryApp({
               write={commands.write}
               modifiedAt={commands.modifiedAt}
               navigate={navigate}
-              brainstorm={commands.brainstorm}
             />
           ) : section === 'plot' ? (
             <PlotBoard
@@ -117,7 +127,6 @@ export function StoryApp({
                 write: commands.write,
                 rename: commands.renameSection,
                 chooseSection: commands.chooseSection,
-                guide: commands.plotGuide,
                 threadGuide: commands.threadGuide,
                 createThread: () => commands.create('plot-thread', origin),
               }}

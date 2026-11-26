@@ -14,7 +14,6 @@ export function StoryOverview({
   write,
   modifiedAt,
   navigate,
-  brainstorm,
 }: {
   entities: readonly Entity[];
   workspaceId: string;
@@ -23,7 +22,6 @@ export function StoryOverview({
   write: (id: string) => void;
   modifiedAt: (entity: Entity) => number | undefined;
   navigate: (section: StorySection) => void;
-  brainstorm: () => void;
 }) {
   const scene = latestStoryScene(entities, workspaceId, modifiedAt);
   const editedAt = scene ? storyEditedAt(scene, modifiedAt(scene)) : 0;
@@ -71,8 +69,6 @@ export function StoryOverview({
             </li>
           ))}
         </ul>
-        <button onClick={() => navigate('plot')}>Open Plot</button>
-        <button onClick={brainstorm}>Open Brainstorm</button>
       </section>
     </>
   );

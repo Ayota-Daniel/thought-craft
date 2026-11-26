@@ -39,3 +39,8 @@ The native large dataset is sparse except for its original story associations; t
 Templates, an independent desktop host, advanced timeline/nesting, formulas/evaluation profiles, AI and a universal workflow engine remain future initiatives. The current Guide supports optional personal writing methods; it does not impose a fixed story structure.
 
 The [official submission checklist](community-submission-checklist.md), [draft notes](story-v1-release-notes-draft.md) and [manual acceptance](story-v1-manual-acceptance.md) are ready for owner review. Nothing was published, tagged, pushed or submitted; no license or repository visibility was changed.
+
+
+M11 UI consistency addition (31 October 2026): the main Guide now opens the current Story/Plot/Plot Threads topic, the extra Plot guide button is removed, and Overview uses existing navigation instead of duplicating Plot/Brainstorm shortcuts. Updated package evidence is in the [M11 validation addendum](m11-validation.md#m11-addition--story-ui-consistency-31-october-2026). The publication decision above is unchanged.
+
+Current UI-refined local artifact: [updated RC1 ZIP](../.artifacts/releases/story-v1-rc1-7f782b0ba4a3/thought-craft-story-v1-rc1-local.zip). It retains version 0.1.0 and the same publication restrictions.
