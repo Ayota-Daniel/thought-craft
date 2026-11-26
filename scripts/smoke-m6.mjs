@@ -473,7 +473,12 @@ try {
   const arrowDelta = afterArrow.groups[0].x - beforeArrow.groups[0].x;
   assert.ok(arrowDelta > 0);
   for (const id of group.entityIds) {
-    assert.equal(afterArrow.nodes[id].x - beforeArrow.nodes[id].x, arrowDelta);
+    const memberDelta = afterArrow.nodes[id].x - beforeArrow.nodes[id].x;
+    // Subtraction at different absolute canvas coordinates can differ by a few ULPs.
+    const scale = Math.max(1, Math.abs(beforeArrow.nodes[id].x), Math.abs(afterArrow.nodes[id].x),
+      Math.abs(beforeArrow.groups[0].x), Math.abs(afterArrow.groups[0].x));
+    assert.ok(Math.abs(memberDelta - arrowDelta) <= 4 * Number.EPSILON * scale,
+      `Member moved by ${memberDelta}; group moved by ${arrowDelta}.`);
   }
   await board().getByRole('button', { name: 'Rename group', exact: true }).focus();
   await page.keyboard.press('Enter');

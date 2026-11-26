@@ -265,6 +265,10 @@ try {
     groups,
     viewport: { x: 20, y: 10, zoom: 0.7 },
   };
+  const fixtureNow = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const recentUpdate = new Date(fixtureNow - dayMs).toISOString();
+  const olderUpdate = new Date(fixtureNow - 14 * dayMs).toISOString();
   const originalBytes = new Map();
   for (let n = 0; n < 35; n++) {
     const targets = n === 0 ? [1, 6] : n === 2 ? [0] : n === 4 ? [5] : [];
@@ -277,7 +281,7 @@ try {
           )
           .join('')
       : '';
-    const content = `---\nbs_id: ${idFor(n)}\nbs_type: ${n < 30 ? 'idea' : 'character'}\nbs_workspace: default\nbs_status: ${n < 30 ? 'inbox' : 'exploring'}\nbs_created: '2026-10-${String(1 + (n % 28)).padStart(2, '0')}T00:00:00.000Z'\nbs_updated: '2026-10-${n % 2 ? '28' : '01'}T00:00:00.000Z'\nuser_flag: keep\n${relationText}---\n\nBody ${n}.  \n\n---\nUntouched Markdown.\n`;
+    const content = `---\nbs_id: ${idFor(n)}\nbs_type: ${n < 30 ? 'idea' : 'character'}\nbs_workspace: default\nbs_status: ${n < 30 ? 'inbox' : 'exploring'}\nbs_created: '2026-10-${String(1 + (n % 28)).padStart(2, '0')}T00:00:00.000Z'\nbs_updated: '${n % 2 ? recentUpdate : olderUpdate}'\nuser_flag: keep\n${relationText}---\n\nBody ${n}.  \n\n---\nUntouched Markdown.\n`;
     await writeFile(join(vault, `${titleFor(n)}.md`), content);
     originalBytes.set(n, content);
   }
