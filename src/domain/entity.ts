@@ -7,6 +7,8 @@ import type { EntityRelation } from './entity-relation';
 export type EntityStatus = 'inbox' | 'exploring' | 'archived';
 export interface Entity {
   readonly id: string;
+  readonly storage?: 'v2' | 'mixed';
+  readonly publishedLinks?: unknown;
   readonly type: EntityType;
   readonly title: string;
   readonly workspaceId: WorkspaceId;

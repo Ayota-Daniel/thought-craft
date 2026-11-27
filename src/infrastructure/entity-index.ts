@@ -13,7 +13,7 @@ export interface IncomingRelation {
 }
 
 interface NoteIdentity {
-  id: string;
+  ids: readonly string[];
   entity?: Entity;
 }
 
@@ -22,6 +22,7 @@ export class EntityIndex {
   private notesByPath = new Map<string, NoteIdentity>();
   private pathsById = new Map<string, Set<string>>();
   private deletedIds = new Set<string>();
+  private unreadable = new Set<string>();
   private listeners = new Set<() => void>();
   private inbox: readonly Entity[] = Object.freeze([]);
   private ready = false;
@@ -68,8 +69,8 @@ export class EntityIndex {
 
   getAll(): readonly Entity[] {
     const available: Entity[] = [];
-    for (const { id, entity } of this.notesByPath.values()) {
-      if (entity && this.pathsById.get(id)?.size === 1) available.push(entity);
+    for (const { entity } of this.notesByPath.values()) {
+      if (entity && this.pathsById.get(entity.id)?.size === 1) available.push(entity);
     }
     return available;
   }
@@ -95,6 +96,17 @@ export class EntityIndex {
     }
 
     return incoming;
+  }
+
+  canResolveLinks(): boolean {
+    return this.ready && this.unreadable.size === 0;
+  }
+
+  setReadFailure(path: string, failed: boolean): void {
+    const before = this.canResolveLinks();
+    if (failed) this.unreadable.add(path);
+    else this.unreadable.delete(path);
+    if (before !== this.canResolveLinks()) this.emit();
   }
 
   isReady(): boolean {
@@ -134,15 +146,22 @@ export class EntityIndex {
       return;
     }
 
-    this.setNote(entity.filePath, { id: entity.id, entity: Object.freeze({ ...entity }) });
+    this.setNote(entity.filePath, { ids: [entity.id], entity: Object.freeze({ ...entity }) });
     this.emit();
   }
 
-  markUnavailable(path: string, knownId = this.notesByPath.get(path)?.id): void {
-    if (!knownId) return;
+  markUnavailable(path: string, known?: string | readonly string[]): void {
     const previous = this.notesByPath.get(path);
-    if (previous?.id === knownId && !previous.entity) return;
-    this.setNote(path, { id: knownId });
+    const ids = typeof known === 'string' ? [known] : (known ?? previous?.ids ?? []);
+    if (!ids.length) return;
+    if (
+      previous &&
+      !previous.entity &&
+      ids.length === previous.ids.length &&
+      ids.every((id) => previous.ids.includes(id))
+    )
+      return;
+    this.setNote(path, { ids });
     this.emit();
   }
 
@@ -152,17 +171,30 @@ export class EntityIndex {
   }
 
   removePath(path: string): void {
-    let changed = false;
+    const before = this.canResolveLinks();
+    for (const candidate of this.unreadable) {
+      if (candidate === path || candidate.startsWith(path + '/')) this.unreadable.delete(candidate);
+    }
+    let changed = before !== this.canResolveLinks();
     for (const [candidate, note] of this.notesByPath) {
       if (candidate !== path && !candidate.startsWith(path + '/')) continue;
       this.detachNote(candidate);
-      if (!this.pathsById.has(note.id)) this.deletedIds.add(note.id);
+      const [id] = note.ids;
+      if (id && note.ids.length === 1 && !this.pathsById.has(id)) this.deletedIds.add(id);
       changed = true;
     }
     if (changed) this.emit();
   }
 
   renamePath(oldPath: string, newPath: string): void {
+    const unreadable = [...this.unreadable].filter(
+      (path) => path === oldPath || path.startsWith(oldPath + '/'),
+    );
+    for (const path of unreadable) {
+      this.unreadable.delete(path);
+      const target = newPath + path.slice(oldPath.length);
+      if (/\.md$/i.test(target)) this.unreadable.add(target);
+    }
     const moved = [...this.notesByPath].filter(
       ([path]) => path === oldPath || path.startsWith(oldPath + '/'),
     );
@@ -173,32 +205,34 @@ export class EntityIndex {
       const entity = note.entity
         ? Object.freeze({ ...note.entity, filePath, title: titleFromPath(filePath) })
         : undefined;
-      this.setNote(filePath, { id: note.id, entity });
+      this.setNote(filePath, { ids: note.ids, entity });
     }
-    if (moved.length) this.emit();
+    if (moved.length || unreadable.length) this.emit();
   }
 
   private setNote(path: string, note: NoteIdentity): void {
-    const previous = this.notesByPath.get(path);
-    if (previous && previous.id !== note.id) this.detachNote(path);
+    this.detachNote(path);
     this.notesByPath.set(path, note);
-
-    let paths = this.pathsById.get(note.id);
-    if (!paths) {
-      paths = new Set();
-      this.pathsById.set(note.id, paths);
+    for (const id of note.ids) {
+      let paths = this.pathsById.get(id);
+      if (!paths) {
+        paths = new Set();
+        this.pathsById.set(id, paths);
+      }
+      paths.add(path);
+      this.deletedIds.delete(id);
     }
-    paths.add(path);
-    this.deletedIds.delete(note.id);
   }
 
   private detachNote(path: string): boolean {
     const note = this.notesByPath.get(path);
     if (!note) return false;
     this.notesByPath.delete(path);
-    const paths = this.pathsById.get(note.id)!;
-    paths.delete(path);
-    if (!paths.size) this.pathsById.delete(note.id);
+    for (const id of note.ids) {
+      const paths = this.pathsById.get(id)!;
+      paths.delete(path);
+      if (!paths.size) this.pathsById.delete(id);
+    }
     return true;
   }
 

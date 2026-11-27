@@ -1,3 +1,4 @@
+import type { ObsidianLinkPreview } from '../../infrastructure/data-model-v2/obsidian-links';
 import { useState } from 'react';
 import type { Entity } from '../../domain/entity';
 import type { EntityTypeRegistry } from '../../application/entity-type-registry';
@@ -12,6 +13,7 @@ interface RelationshipsProps {
   relationTypes: RelationTypeRegistry;
   outgoing: readonly OutgoingRelation[];
   incoming: readonly IncomingRelation[];
+  nativeLinks?: ObsidianLinkPreview;
   writer: EntityRelationWriter;
   addRelation: () => void;
   openEntity: (entityId: string) => void;
@@ -24,8 +26,10 @@ function OutgoingRelationRow({
   source,
   writer,
   openEntity,
+  native,
 }: {
   edge: OutgoingRelation;
+  native?: ObsidianLinkPreview['projections'][number];
   registry: EntityTypeRegistry;
   relationTypes: RelationTypeRegistry;
   source: Entity;
@@ -92,6 +96,8 @@ function OutgoingRelationRow({
           : ` · ${edge.relation.targetEntityId.slice(0, 8)}`}
       </span>
       {definition?.retired && <span className="tc-relation-type">Retired relation type</span>}
+      {native?.wikiLink && <code title="Derived Obsidian link">{native.wikiLink}</code>}
+      {native?.issue && <p className="tc-property-issues">{native.issue}</p>}
       {compatibilityIssue && <p className="tc-property-issues">{compatibilityIssue}</p>}
       {confirmRemoval && (
         <div
@@ -129,6 +135,7 @@ export function Relationships({
   relationTypes,
   outgoing,
   incoming,
+  nativeLinks,
   writer,
   addRelation,
   openEntity,
@@ -145,6 +152,7 @@ export function Relationships({
           <OutgoingRelationRow
             key={edge.relation.id}
             edge={edge}
+            native={nativeLinks?.projections.find((link) => link.id === edge.relation.id)}
             registry={registry}
             relationTypes={relationTypes}
             source={entity}
@@ -153,6 +161,12 @@ export function Relationships({
           />
         ))}
       </ul>
+      {nativeLinks?.diverges && (
+        <p className="tc-property-issues" role="status">
+          Stored tc_related_notes differs from the UUID relations or contains unresolved links. The
+          stored list has been preserved.
+        </p>
+      )}
       <button className="tc-add-property" onClick={addRelation}>
         + Add relation
       </button>

@@ -28,7 +28,24 @@ import { notePath, sanitizeFilename } from '../shared/note-path';
 import { EntityIndex } from './entity-index';
 import { entityFromFrontmatter, writeEntityFrontmatter } from './frontmatter-mapper';
 import { addCustomProperty, removeCustomProperty, updateCustomProperty } from './property-mapper';
+import {
+  assertSupportedEnvelope,
+  identityClaims,
+  legacyEnvelope,
+  noteFormat,
+} from './data-model-v2/envelope';
+import { promoteEnvelope, readStoredNote } from './data-model-v2/stored-note';
+import {
+  addNativeProperty,
+  editNativeProperty,
+  editNativeSchemaValue,
+} from './data-model-v2/edit-properties';
+import { decodeUtf8, readMarkdown, renderMarkdown, type Fields } from './data-model-v2/markdown';
+import { verifyNewKey, type V2Pilot } from './data-model-v2/obsidian-keys';
+import type { NativeClaim } from './data-model-v2/properties';
 import { isRecord } from '../shared/record';
+
+type NativeEdit = (fields: Fields) => NativeClaim | undefined | void;
 
 export class ObsidianEntityRepository
   implements
@@ -51,6 +68,7 @@ export class ObsidianEntityRepository
     private workspaces: WorkspaceRegistry,
     private relationTypes: RelationTypeRegistry,
     private reportConflict: (message: string) => void = () => undefined,
+    private pilot?: V2Pilot,
   ) {}
 
   dispose(): void {
@@ -95,28 +113,39 @@ export class ObsidianEntityRepository
         frontmatter = info.exists ? parseYaml(info.frontmatter) : undefined;
       } catch (error) {
         if (requireRefresh) throw error;
+        this.index.setReadFailure(path, true);
         // An intermediate YAML edit can hide an identity without removing it.
         this.index.markUnavailable(path);
         return;
       }
-      const entity = entityFromFrontmatter(frontmatter, path);
-      const rawId = isRecord(frontmatter) ? frontmatter.bs_id : undefined;
-      const id = isUuid(rawId) ? rawId.toLowerCase() : undefined;
-
-      if (!id) {
-        this.index.forgetPath(path);
-        return;
+      let claims = identityClaims(frontmatter);
+      let entity: Entity | null = null;
+      let readIssue: unknown;
+      try {
+        if (isRecord(frontmatter) && ['v2', 'mixed'].includes(noteFormat(frontmatter))) {
+          // The host parser is used for legacy reads. Check modern envelopes with
+          // the strict codec as well, before accepting their identity as writable.
+          frontmatter = readMarkdown(content).fields;
+          claims = identityClaims(frontmatter);
+        }
+        entity = readStoredNote(frontmatter, path, this.registry);
+      } catch (error) {
+        readIssue = error;
       }
-
-      const previousConflict = this.index.describeConflict(id);
-      if (entity) {
-        this.index.upsert(entity);
+      if (!claims.length) {
+        if (readIssue) this.index.markUnavailable(path);
+        else this.index.forgetPath(path);
       } else {
-        // Even an invalid entity can claim another note's UUID.
-        this.index.markUnavailable(path, id);
+        const previous = claims.map((id) => this.index.describeConflict(id));
+        if (entity) this.index.upsert(entity);
+        else this.index.markUnavailable(path, claims);
+        claims.forEach((id, index) => {
+          const conflict = this.index.describeConflict(id);
+          if (conflict && conflict !== previous[index]) this.reportConflict(conflict);
+        });
       }
-      const conflict = this.index.describeConflict(id);
-      if (conflict && conflict !== previousConflict) this.reportConflict(conflict);
+      this.index.setReadFailure(path, Boolean(readIssue) && !claims.length);
+      if (readIssue && requireRefresh) throw readIssue;
     } catch (error) {
       if (
         this.active &&
@@ -124,6 +153,7 @@ export class ObsidianEntityRepository
         file.path === path &&
         this.app.vault.getAbstractFileByPath(path) === file
       ) {
+        this.index.setReadFailure(path, true);
         // Keep an already observed UUID claim even when its bytes are unreadable.
         this.index.markUnavailable(path);
         if (!requireRefresh) console.error(`Thought Craft: could not read ${path}.`, error);
@@ -162,7 +192,6 @@ export class ObsidianEntityRepository
       );
     }
     this.validateCreation(input);
-    const validatedRelations = input.relations;
 
     const folder = normalizePath(
       folderForEntity(
@@ -173,6 +202,35 @@ export class ObsidianEntityRepository
     );
     await this.ensureFolder(folder);
     const stem = sanitizeFilename(input.title);
+    const body = `---\n---\n\n${input.content}\n`;
+    const entityFields = {
+      id: input.id,
+      ...(this.pilot?.createV2 ? { storage: 'v2' as const } : {}),
+      type: input.type,
+      workspaceId: input.workspaceId,
+      status: input.type === 'idea' ? ('inbox' as const) : ('exploring' as const),
+      createdAt: input.createdAt,
+      updatedAt: input.createdAt,
+      properties: [],
+      propertyIssues: [],
+      relations: Object.freeze([...input.relations]),
+      relationIssues: [],
+      schemaValues: undefined,
+    };
+    const writeFields = (frontmatter: Fields) => {
+      writeEntityFrontmatter(frontmatter, entityFields);
+      if (entityFields.relations.length > 0) {
+        frontmatter.bs_relations = entityFields.relations.map(serializeRelation);
+      }
+    };
+    let initialText = body;
+    if (entityFields.storage === 'v2') {
+      const v1: Fields = {};
+      const v2: Fields = {};
+      writeFields(v1);
+      promoteEnvelope(v1, v2);
+      initialText = renderMarkdown(readMarkdown(body), v2);
+    }
     let file: TFile | undefined;
     for (let attempt = 0; attempt < 10_000; attempt++) {
       const path = normalizePath(notePath(folder, stem, attempt));
@@ -180,9 +238,8 @@ export class ObsidianEntityRepository
         continue;
       }
       try {
-        // An empty frontmatter envelope prevents user text beginning with ---
-        // from being interpreted as metadata. All fields are written by the API.
-        file = await this.app.vault.create(path, `---\n---\n\n${input.content}\n`);
+        this.validateCreation(input);
+        file = await this.app.vault.create(path, initialText);
         break;
       } catch (error) {
         if (this.app.vault.getAbstractFileByPath(path)) {
@@ -194,37 +251,19 @@ export class ObsidianEntityRepository
     if (!file) {
       throw new Error('Could not find an available filename. Try a different first line.');
     }
-    const entity: Entity = {
-      id: input.id,
-      type: input.type,
-      title: file.basename,
-      workspaceId: input.workspaceId,
-      status: input.type === 'idea' ? 'inbox' : 'exploring',
-      filePath: file.path,
-      createdAt: input.createdAt,
-      updatedAt: input.createdAt,
-      properties: [],
-      propertyIssues: [],
-      relations: Object.freeze([...validatedRelations]),
-      relationIssues: [],
-      schemaValues: undefined,
-    };
-    try {
-      await this.app.fileManager.processFrontMatter(
-        file,
-        (frontmatter: Record<string, unknown>) => {
+    const entity: Entity = { ...entityFields, title: file.basename, filePath: file.path };
+    if (entity.storage !== 'v2') {
+      try {
+        await this.app.fileManager.processFrontMatter(file, (frontmatter: Fields) => {
           this.validateCreation(input);
-          writeEntityFrontmatter(frontmatter, entity);
-          if (entity.relations.length > 0) {
-            frontmatter.bs_relations = entity.relations.map(serializeRelation);
-          }
-        },
-      );
-    } catch (error) {
-      console.error('Thought Craft: frontmatter update failed.', error);
-      throw new Error(
-        `Your text is safe in ${file.path}, but its entity metadata could not be saved. Check the note before capturing again.`,
-      );
+          writeFields(frontmatter);
+        });
+      } catch (error) {
+        console.error('Thought Craft: frontmatter update failed.', error);
+        throw new Error(
+          `Your text is safe in ${file.path}, but its entity metadata could not be saved. Check the note before capturing again.`,
+        );
+      }
     }
     // Supersede any reads of the temporary empty frontmatter. UI updates do not
     // wait for MetadataCache's asynchronous parse.
@@ -242,34 +281,58 @@ export class ObsidianEntityRepository
     expected: ResolvedSchemaField,
     value: PropertyValue | undefined,
   ): Promise<void> {
-    return this.mutateMetadata(entityId, (frontmatter) => {
-      const definition = this.registry.get(String(frontmatter.bs_type));
-      const schema = definition?.properties.find(
-        (property) => property.key === expected.schema.key,
-      );
-      if (!schema) {
-        throw new Error('The property schema is unavailable.');
-      }
-      writeSchemaValue(frontmatter, expected, schema, value);
-    });
+    const findSchema = (type: unknown) => {
+      const schema = this.registry
+        .get(String(type))
+        ?.properties.find((property) => property.key === expected.schema.key);
+      if (!schema) throw new Error('The property schema is unavailable.');
+      return schema;
+    };
+    return this.mutateMetadata(
+      entityId,
+      (fields) => {
+        writeSchemaValue(fields, expected, findSchema(fields.bs_type), value);
+      },
+      true,
+      undefined,
+      (fields) => editNativeSchemaValue(fields, expected, findSchema(fields.tc_type), value),
+    );
   }
 
   addProperty(entityId: string, input: NewProperty): Promise<void> {
-    return this.mutateMetadata(entityId, (frontmatter) => {
-      addCustomProperty(frontmatter, input);
-    });
+    return this.mutateMetadata(
+      entityId,
+      (fields) => {
+        addCustomProperty(fields, input);
+      },
+      true,
+      undefined,
+      (fields) => addNativeProperty(fields, input),
+    );
   }
 
   updateProperty(entityId: string, property: CustomProperty, value: PropertyValue): Promise<void> {
-    return this.mutateMetadata(entityId, (frontmatter) => {
-      updateCustomProperty(frontmatter, property, value);
-    });
+    return this.mutateMetadata(
+      entityId,
+      (fields) => {
+        updateCustomProperty(fields, property, value);
+      },
+      true,
+      undefined,
+      (fields) => editNativeProperty(fields, property, value),
+    );
   }
 
   removeProperty(entityId: string, property: CustomProperty): Promise<void> {
-    return this.mutateMetadata(entityId, (frontmatter) => {
-      removeCustomProperty(frontmatter, property);
-    });
+    return this.mutateMetadata(
+      entityId,
+      (fields) => {
+        removeCustomProperty(fields, property);
+      },
+      true,
+      undefined,
+      (fields) => editNativeProperty(fields, property),
+    );
   }
 
   async refreshEntity(entityId: string): Promise<void> {
@@ -353,17 +416,22 @@ export class ObsidianEntityRepository
     const entity = this.index.requireEntity(entityId);
     const file = this.app.vault.getAbstractFileByPath(entity.filePath);
     if (!(file instanceof TFile)) throw new Error('This note is no longer available.');
+    const originalPath = file.path;
     const content = await this.app.vault.read(file);
     const info = getFrontMatterInfo(content);
-    const current = entityFromFrontmatter(parseYaml(info.frontmatter), file.path);
-    if (current?.id !== entityId)
-      throw new Error('The note identity changed. Reopen it before renaming.');
+    const current = this.readCurrentNote(content, info, file);
+    if (file.path !== originalPath || current?.id !== entityId || current.storage === 'mixed')
+      throw new Error('The note identity or format needs review before renaming.');
     this.assertCurrentFile(entityId, file);
     const folder = file.parent?.path === '/' ? '' : (file.parent?.path ?? '');
     const path = normalizePath(`${folder ? folder + '/' : ''}${sanitizeFilename(title)}.md`);
     if (path !== file.path && this.app.vault.getAbstractFileByPath(path))
       throw new Error('A note with this name already exists.');
-    if (path !== file.path) await this.app.fileManager.renameFile(file, path);
+    if (path !== originalPath) {
+      await this.app.fileManager.renameFile(file, path);
+      this.invalidate(originalPath);
+      this.index.renamePath(originalPath, file.path);
+    }
     await this.syncFile(file);
   }
 
@@ -414,6 +482,7 @@ export class ObsidianEntityRepository
     mutate: (frontmatter: Record<string, unknown>) => void,
     updateTimestamp = true,
     prepare?: () => Promise<void>,
+    nativeEdit?: NativeEdit,
   ): Promise<void> {
     const previousWrite = this.metadataWrites.get(entityId) ?? Promise.resolve();
     const operation = previousWrite
@@ -434,22 +503,24 @@ export class ObsidianEntityRepository
         let rejected = false;
         try {
           await prepare?.();
-          await this.app.fileManager.processFrontMatter(
-            file,
-            (frontmatter: Record<string, unknown>) => {
+          if (entity.storage === 'mixed') {
+            throw new Error('This partially migrated note must be reviewed before editing.');
+          }
+          if (entity.storage === 'v2') {
+            await this.mutateNativeNote(entityId, file, mutate, updateTimestamp, nativeEdit);
+          } else {
+            await this.app.fileManager.processFrontMatter(file, (frontmatter: Fields) => {
               this.assertCurrentFile(entityId, file);
-              const currentEntity = entityFromFrontmatter(frontmatter, file.path);
-
-              if (currentEntity?.id !== entityId) {
-                throw new Error(
-                  'The note identity or metadata changed. Reopen the entity before editing this entity.',
-                );
+              if (
+                noteFormat(frontmatter) !== 'v1' ||
+                entityFromFrontmatter(frontmatter, file.path)?.id !== entityId
+              ) {
+                throw new Error('The note identity or format changed. Reopen it before editing.');
               }
-
               mutate(frontmatter);
               if (updateTimestamp) frontmatter.bs_updated = new Date().toISOString();
-            },
-          );
+            });
+          }
         } catch (failure) {
           rejected = true;
           writeFailure = failure;
@@ -482,6 +553,64 @@ export class ObsidianEntityRepository
     return operation;
   }
 
+  private readCurrentNote(
+    content: string,
+    info: ReturnType<typeof getFrontMatterInfo>,
+    file: TFile,
+  ): Entity | null {
+    const parsed: unknown = parseYaml(info.frontmatter);
+    const fields =
+      isRecord(parsed) && noteFormat(parsed) !== 'v1' ? readMarkdown(content).fields : parsed;
+    return readStoredNote(fields, file.path, this.registry);
+  }
+
+  private async mutateNativeNote(
+    id: string,
+    file: TFile,
+    mutate: (fields: Fields) => void,
+    updateTimestamp: boolean,
+    nativeEdit?: NativeEdit,
+  ): Promise<void> {
+    const path = file.path;
+    const before = decodeUtf8(await this.app.vault.readBinary(file));
+    const decoded = readMarkdown(before);
+    const fields = decoded.fields;
+    assertSupportedEnvelope(fields, noteFormat(fields));
+    if (noteFormat(fields) !== 'v2' || readStoredNote(fields, path, this.registry)?.id !== id) {
+      throw new Error('The note identity or format changed. Reopen it before editing.');
+    }
+    const revision = this.clock;
+    if (nativeEdit) {
+      const claim = nativeEdit(fields);
+      if (claim) await verifyNewKey(this.app.vault, claim, this.pilot);
+    } else {
+      const legacy = legacyEnvelope(fields);
+      mutate(legacy);
+      promoteEnvelope(legacy, fields);
+    }
+    if (updateTimestamp) fields.tc_updated = new Date().toISOString();
+    const after = renderMarkdown(decoded, fields);
+    await this.app.vault.process(file, (current) => {
+      this.assertCurrentFile(id, file);
+      if (current !== before || file.path !== path || this.clock !== revision) {
+        throw new Error('The vault changed during the V2 edit. Review the note and retry.');
+      }
+      const checked = readMarkdown(current);
+      if (nativeEdit) {
+        nativeEdit(checked.fields);
+      } else {
+        const legacy = legacyEnvelope(checked.fields);
+        mutate(legacy);
+        promoteEnvelope(legacy, checked.fields);
+      }
+      if (updateTimestamp) checked.fields.tc_updated = fields.tc_updated;
+      if (renderMarkdown(checked, checked.fields) !== after) {
+        throw new Error('The property definition or relation target changed during the edit.');
+      }
+      return after;
+    });
+  }
+
   /** Use Obsidian's vault trash explicitly, even if permanent deletion is configured elsewhere. */
   trashEntity(entityId: string): Promise<void> {
     const previous = this.metadataWrites.get(entityId) ?? Promise.resolve();
@@ -492,16 +621,15 @@ export class ObsidianEntityRepository
         const entity = this.index.requireEntity(entityId);
         const file = this.app.vault.getAbstractFileByPath(entity.filePath);
         if (!(file instanceof TFile)) throw new Error('This note is no longer available.');
+        const originalPath = file.path;
         const content = await this.app.vault.read(file);
         const info = getFrontMatterInfo(content);
-        const current = info.exists
-          ? entityFromFrontmatter(parseYaml(info.frontmatter), file.path)
-          : undefined;
-        if (current?.id !== entityId)
-          throw new Error('The note identity changed. Reopen it before moving it to trash.');
+        const current = info.exists ? this.readCurrentNote(content, info, file) : undefined;
+        if (file.path !== originalPath || current?.id !== entityId || current.storage === 'mixed')
+          throw new Error('The note identity or format needs review before moving it to trash.');
         this.assertCurrentFile(entityId, file);
         await this.app.vault.trash(file, false);
-        this.removePath(file.path);
+        this.removePath(originalPath);
       });
     this.metadataWrites.set(entityId, operation);
     const cleanup = () => {

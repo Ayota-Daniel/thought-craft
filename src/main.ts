@@ -36,6 +36,10 @@ import { InboxView, INBOX_VIEW_TYPE } from './ui/inbox/inbox-view';
 import { FocusView, FOCUS_VIEW_TYPE } from './ui/focus/focus-view';
 import { createEntity, createFrom } from './application/create-entity';
 
+import { MigrationPreviewModal } from './ui/migration-preview-modal';
+import { readFixtureMode, readVaultPreview } from './infrastructure/data-model-v2/obsidian-preview';
+import { isDeepStrictEqual } from './infrastructure/data-model-v2/equality';
+
 export default class ThoughtCraftPlugin extends Plugin {
   settings: BrainstormSettings = { ...DEFAULT_SETTINGS };
   readonly entityIndex = new EntityIndex();
@@ -115,6 +119,10 @@ export default class ThoughtCraftPlugin extends Plugin {
       activeWorkspaceId: this.workspaces.getActive().id,
       entityTypes: [...this.registry.getAll(), ...this.registry.unreadableDefinitions],
     });
+    const pilot = await readFixtureMode(this.app.vault).catch((error: unknown) => {
+      new Notice(error instanceof Error ? error.message : 'Invalid V2 fixture mode.');
+      return undefined;
+    });
     this.repository = new ObsidianEntityRepository(
       this.app,
       this.entityIndex,
@@ -123,6 +131,7 @@ export default class ThoughtCraftPlugin extends Plugin {
       this.workspaces,
       this.relationTypes,
       (message) => new Notice(message, 12000),
+      pilot,
     );
     this.register(() => this.repository.dispose());
     this.plot = new PlotService(this.entityIndex, this.repository, this.workspaces, this.registry);
@@ -339,6 +348,14 @@ export default class ThoughtCraftPlugin extends Plugin {
         );
       },
     });
+    this.addCommand({
+      id: 'preview-data-model-v2',
+      name: 'Preview Data Model V2 migration',
+      callback: () =>
+        new MigrationPreviewModal(this.app, () =>
+          readVaultPreview(this.app.vault, this.manifest.id, pilot, this.manifest.dir),
+        ).open(),
+    });
     this.addRibbonIcon('inbox', 'Thoughtcraft inbox', () => {
       void this.showInbox();
     });
@@ -460,7 +477,7 @@ export default class ThoughtCraftPlugin extends Plugin {
           ...(typeof changes === 'function' ? changes(existing) : changes),
           configVersion: 8,
         };
-        await this.saveData(next);
+        if (!isDeepStrictEqual(existing, next)) await this.saveData(next);
         this.settings = settingsFromData(next);
       });
     this.configWrites = operation;

@@ -11,6 +11,7 @@ import { isRecord } from '../shared/record';
 export interface PropertySchema {
   readonly key: string;
   readonly label: string;
+  readonly markdownKey?: string;
   readonly type: PropertyType;
   readonly retired: boolean;
   readonly defaultValue?: PropertyValue;
@@ -25,6 +26,15 @@ export function schemaEditorProperty(schema: PropertySchema, value: unknown): Cu
 export function validateSchema(schema: PropertySchema): void {
   if (!isPropertyKey(schema.key) || typeof schema.retired !== 'boolean') {
     throw new Error('Use a stable snake_case property key.');
+  }
+  if (
+    schema.markdownKey !== undefined &&
+    (typeof schema.markdownKey !== 'string' ||
+      !isPropertyKey(schema.markdownKey) ||
+      /^(bs_|tc_)/.test(schema.markdownKey) ||
+      ['tags', 'aliases', 'cssclasses', 'tag', 'alias', 'cssclass'].includes(schema.markdownKey))
+  ) {
+    throw new Error('The native Markdown key is reserved or invalid.');
   }
   if (!['text', 'number', 'rating', 'boolean', 'select'].includes(schema.type)) {
     throw new Error('Choose one of the five supported property types.');

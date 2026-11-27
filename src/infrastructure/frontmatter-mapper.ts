@@ -59,7 +59,10 @@ export function entityFromFrontmatter(value: unknown, filePath: string): Entity 
   });
 }
 
-export function writeEntityFrontmatter(frontmatter: Record<string, unknown>, entity: Entity): void {
+export function writeEntityFrontmatter(
+  frontmatter: Record<string, unknown>,
+  entity: Pick<Entity, 'id' | 'type' | 'workspaceId' | 'status' | 'createdAt' | 'updatedAt'>,
+): void {
   Object.assign(frontmatter, {
     bs_id: entity.id,
     bs_type: entity.type,

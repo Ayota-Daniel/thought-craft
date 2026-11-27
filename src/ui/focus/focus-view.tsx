@@ -1,3 +1,4 @@
+import { projectObsidianLinks } from '../../infrastructure/data-model-v2/obsidian-links';
 import { STORY_COLLECTIONS, storyEnabled, type StoryOrigin } from '../../application/story-query';
 import type { WorkspaceBoardStore } from '../../application/workspace-board-store';
 import type { WorkspaceRegistry } from '../../application/workspace-registry';
@@ -320,6 +321,7 @@ export class FocusView extends ItemView {
           relationTypes={this.relationTypes}
           outgoing={this.index.getOutgoingRelations(entity.id)}
           incoming={this.index.getIncomingRelations(entity.id)}
+          nativeLinks={projectObsidianLinks(this.app, this.index, entity)}
           writer={this.propertyWriter}
           addRelation={() => this.showRelationDialog(entity)}
           openEntity={this.openFocus}
@@ -380,6 +382,7 @@ export class FocusView extends ItemView {
       () => {
         this.propertyModal = null;
       },
+      entity.storage === 'v2',
     );
     this.propertyModal.open();
   }

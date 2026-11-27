@@ -18,6 +18,7 @@ export type CustomProperty =
     });
 
 export interface NewProperty {
+  markdownKey?: string;
   label: string;
   type: PropertyType;
   max?: number;

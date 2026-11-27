@@ -1,3 +1,5 @@
+import { load, CORE_SCHEMA } from 'js-yaml';
+
 /** Minimal adapter contract for fault-injection tests, not an Obsidian emulator.
  * Real YAML, body preservation, native file APIs and UI are covered by native suites.
  */
@@ -7,10 +9,12 @@ export class TFile {
 }
 export class TFolder {}
 export function getFrontMatterInfo(content: string) {
+  const envelope = /^\uFEFF?---\r?\n([\s\S]*?)^---(?:\r?\n|$)/m.exec(content);
+  if (envelope?.index === 0) return { exists: true, frontmatter: envelope[1]! };
   return { exists: true, frontmatter: content };
 }
 export function parseYaml(content: string): unknown {
-  return JSON.parse(content);
+  return load(content, { schema: CORE_SCHEMA });
 }
 export function normalizePath(path: string): string {
   return path;

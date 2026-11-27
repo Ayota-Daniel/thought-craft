@@ -1,0 +1,38 @@
+fixture-vyVnYA /home/lordaction/Projects/thought-craft/.artifacts/M13B/code/.artifacts/m13b-fixtures/fixture-vyVnYA/vault
+/home/lordaction/Projects/thought-craft/.artifacts/M13B/code/.artifacts/m13b-fixtures/fixture-vyVnYA/control/plan.json
+Convertible notes: 8
+Blockers: [] []
+Plan SHA-256: da95b37a9583c3cbf5b4952db4ea3a9af477cb08287790bc79bdb6ce5e0e088c
+{
+  written: [
+    'A promise at the orchard.md',
+    'Glass fruit.md',
+    'Maya, keeper of memories.md',
+    'The discovery.md',
+    'The Glass Orchard.md',
+    'The keeper and the thief.md',
+    'The pursuit.md',
+    'The stolen memory.md'
+  ],
+  restoredCopy: undefined
+}
+{ written: [], restoredCopy: undefined }
+{
+  written: [],
+  restoredCopy: '/home/lordaction/Projects/thought-craft/.artifacts/M13B/code/.artifacts/m13b-fixtures/fixture-vyVnYA/control/restored/fixture-D5LYI1/vault'
+}
+{
+  written: [
+    'A promise at the orchard.md',
+    'Glass fruit.md',
+    'Maya, keeper of memories.md',
+    'The discovery.md',
+    'The Glass Orchard.md',
+    'The keeper and the thief.md',
+    'The pursuit.md',
+    'The stolen memory.md'
+  ],
+  restoredCopy: undefined
+}
+SHA-256 identical for all original files
+fixture-kceKUG /home/lordaction/Projects/thought-craft/.artifacts/M13B/code/.artifacts/m13b-fixtures/fixture-kceKUG/vault
