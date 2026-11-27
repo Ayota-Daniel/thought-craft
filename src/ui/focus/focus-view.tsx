@@ -262,10 +262,12 @@ export class FocusView extends ItemView {
 
     if (!entity) {
       this.headingEl.setText(this.index.isReady() ? 'Entity unavailable' : 'Reading your vault…');
+      const conflict = this.entityId ? this.index.describeConflict(this.entityId) : undefined;
       this.bodyEl.setText(
-        this.index.isReady()
-          ? 'The note may have been deleted, or its Thoughtcraft metadata is no longer valid.'
-          : 'Your entity will appear once the Markdown index is ready.',
+        conflict ??
+          (this.index.isReady()
+            ? 'The note may be temporarily unreadable, deleted, or have invalid Thoughtcraft metadata.'
+            : 'Your entity will appear once the Markdown index is ready.'),
       );
       this.workspaceLabelEl?.setText('');
       if (this.boardButtonEl) {

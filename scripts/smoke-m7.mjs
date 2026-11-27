@@ -209,17 +209,21 @@ async function theme(name) {
 async function byTitle(title) {
   return evaluate(`${plugin}.entityIndex.getAll().find(e=>e.title===${JSON.stringify(title)})`);
 }
-async function create(label, title, notes = '') {
+async function create(label, title, notes = '', keyboard = false) {
   await story()
     .getByRole('button', { name: `+ ${label}`, exact: true })
     .click();
-  await modal()
-    .getByRole('textbox', { name: label === 'Character' ? 'Name' : 'Title', exact: true })
-    .fill(title);
+  const name = label === 'Character' ? 'Name' : 'Title';
+  const titleInput = modal().getByRole('textbox', { name, exact: true });
+  await titleInput.fill(title);
   await modal().getByRole('textbox', { name: 'Initial notes (optional)', exact: true }).fill(notes);
-  await modal()
-    .getByRole('button', { name: label === 'Scene' ? 'Create & write' : 'Create', exact: true })
-    .click();
+  if (keyboard) {
+    await titleInput.press('Enter');
+  } else {
+    await modal()
+      .getByRole('button', { name: label === 'Scene' ? 'Create & write' : 'Create', exact: true })
+      .click();
+  }
   await modal().waitFor({ state: 'detached' });
   await page.waitForFunction(
     ({ title }) =>
@@ -359,11 +363,21 @@ try {
   await story().getByRole('heading', { name: 'Characters', exact: true }).waitFor();
   await shot('story-characters-dark.png');
   await section('Locations');
-  const location = await create('Location', 'Old Station');
+  const location = await create('Location', 'Old Station', 'A platform in the fog.', true);
   assert.equal(location.type, 'location');
+  assert.match(await readFile(join(vault, location.filePath), 'utf8'), /bs_type: location/);
+  assert.match(await readFile(join(vault, location.filePath), 'utf8'), /A platform in the fog\./);
+  const sameTitle = `${plugin}.entityIndex.getAll().filter(e=>e.title==='Old Station').length`;
+  assert.equal(await evaluate(sameTitle), 1);
+  await focus().getByRole('heading', { name: 'Old Station', exact: true }).waitFor();
   await focus().getByRole('button', { name: 'Back to Story · Locations', exact: true }).click();
   await section('Plot Threads');
-  const thread = await create('Plot Thread', 'The missing train', 'Who changed the timetable?');
+  const thread = await create(
+    'Plot Thread',
+    'The missing train',
+    'Who changed the timetable?',
+    true,
+  );
   await focus().getByRole('heading', { name: 'The missing train', exact: true }).waitFor();
   assert.ok(thread.filePath.startsWith('Brainstorm/Plot Threads/'));
   await focus().getByRole('button', { name: 'Back to Story · Plot Threads', exact: true }).click();

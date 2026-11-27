@@ -9,7 +9,7 @@ import { nextBoardPosition, type WorkspaceBoardState } from '../src/domain/board
 import type { NewEntity } from '../src/application/create-entity';
 import { migrateWorkspaces } from '../src/settings/workspace-migration';
 import { workspacesForTypes } from './workspace-fixtures';
-import { createTestEntity, createTestRelation, TARGET_ID } from './entity-fixtures';
+import { createTestEntity, createTestRelation, TARGET_ID, OTHER_ID } from './entity-fixtures';
 
 function setup(data?: unknown) {
   const types = new EntityTypeRegistry();
@@ -99,25 +99,25 @@ describe('board visual state', () => {
   it('isolates layouts and viewports while the active workspace changes', async () => {
     const { boards, workspaces, index, source } = setup();
     await workspaces.create({ id: 'novel', label: 'Novel' });
-    index.upsert(createTestEntity({ id: TARGET_ID, workspaceId: 'novel', filePath: 'Novel.md' }));
+    index.upsert(createTestEntity({ id: OTHER_ID, workspaceId: 'novel', filePath: 'Novel.md' }));
     await boards.addEntity('default', source.id, position);
     await workspaces.setActive('novel');
-    await boards.addEntity('novel', TARGET_ID, { x: 800, y: 900 });
+    await boards.addEntity('novel', OTHER_ID, { x: 800, y: 900 });
     await boards.setViewport('novel', { x: -100, y: 20, zoom: 0.5 });
     await workspaces.setActive('default');
     expect(boards.getBoard(workspaces.getActive().id).nodes[source.id]).toEqual(position);
     expect(boards.getBoard('default').viewport.zoom).toBe(1);
-    expect(boards.getBoard('novel').nodes[TARGET_ID]).toEqual({ x: 800, y: 900 });
+    expect(boards.getBoard('novel').nodes[OTHER_ID]).toEqual({ x: 800, y: 900 });
   });
 
   it('retains a retired workspace layout and reuses it after restoration', async () => {
     const { boards, workspaces, index } = setup();
     await workspaces.create({ id: 'novel', label: 'Novel' });
-    index.upsert(createTestEntity({ id: TARGET_ID, workspaceId: 'novel', filePath: 'Novel.md' }));
-    await boards.addEntity('novel', TARGET_ID, position);
+    index.upsert(createTestEntity({ id: OTHER_ID, workspaceId: 'novel', filePath: 'Novel.md' }));
+    await boards.addEntity('novel', OTHER_ID, position);
     await workspaces.update('novel', { retired: true });
     await expect(boards.setViewport('novel', { x: 1, y: 1, zoom: 1 })).rejects.toThrow('active');
-    expect(boards.getBoard('novel').nodes[TARGET_ID]).toEqual(position);
+    expect(boards.getBoard('novel').nodes[OTHER_ID]).toEqual(position);
     await workspaces.update('novel', { retired: false });
     expect(projectBoard(boards.getBoard('novel'), index).entities).toHaveLength(1);
   });

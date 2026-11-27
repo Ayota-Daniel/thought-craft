@@ -28,6 +28,7 @@ import { notePath, sanitizeFilename } from '../shared/note-path';
 import { EntityIndex } from './entity-index';
 import { entityFromFrontmatter, writeEntityFrontmatter } from './frontmatter-mapper';
 import { addCustomProperty, removeCustomProperty, updateCustomProperty } from './property-mapper';
+import { isRecord } from '../shared/record';
 
 export class ObsidianEntityRepository
   implements
@@ -49,6 +50,7 @@ export class ObsidianEntityRepository
     private registry: EntityTypeRegistry,
     private workspaces: WorkspaceRegistry,
     private relationTypes: RelationTypeRegistry,
+    private reportConflict: (message: string) => void = () => undefined,
   ) {}
 
   dispose(): void {
@@ -58,6 +60,7 @@ export class ObsidianEntityRepository
 
   /** Runs only after layout-ready. Batches avoid starting a read for every file at once. */
   async rebuild(): Promise<void> {
+    this.index.beginScan();
     const files = this.app.vault.getMarkdownFiles().sort((a, b) => a.path.localeCompare(b.path));
     for (let start = 0; this.active && start < files.length; start += 20) {
       await Promise.all(files.slice(start, start + 20).map((file) => this.syncFile(file)));
@@ -89,26 +92,43 @@ export class ObsidianEntityRepository
       let frontmatter: unknown;
       try {
         const info = getFrontMatterInfo(content);
-        frontmatter = info.exists ? (parseYaml(info.frontmatter) as unknown) : undefined;
-      } catch {
-        frontmatter = undefined;
-      }
-      const entity = entityFromFrontmatter(frontmatter, path);
-      if (!entity) {
-        this.index.removePath(path);
+        frontmatter = info.exists ? parseYaml(info.frontmatter) : undefined;
+      } catch (error) {
+        if (requireRefresh) throw error;
+        // An intermediate YAML edit can hide an identity without removing it.
+        this.index.markUnavailable(path);
         return;
       }
-      // An OS rename can emit create(new) before delete(old). Upserting by UUID
-      // follows the entity immediately; removing the old path cannot delete it.
-      this.index.upsert(entity);
+      const entity = entityFromFrontmatter(frontmatter, path);
+      const rawId = isRecord(frontmatter) ? frontmatter.bs_id : undefined;
+      const id = isUuid(rawId) ? rawId.toLowerCase() : undefined;
+
+      if (!id) {
+        this.index.forgetPath(path);
+        return;
+      }
+
+      const previousConflict = this.index.describeConflict(id);
+      if (entity) {
+        this.index.upsert(entity);
+      } else {
+        // Even an invalid entity can claim another note's UUID.
+        this.index.markUnavailable(path, id);
+      }
+      const conflict = this.index.describeConflict(id);
+      if (conflict && conflict !== previousConflict) this.reportConflict(conflict);
     } catch (error) {
-      if (requireRefresh) {
-        if (!this.app.vault.getAbstractFileByPath(path)) this.index.removePath(path);
-        throw error;
+      if (
+        this.active &&
+        this.revisions.get(path) === revision &&
+        file.path === path &&
+        this.app.vault.getAbstractFileByPath(path) === file
+      ) {
+        // Keep an already observed UUID claim even when its bytes are unreadable.
+        this.index.markUnavailable(path);
+        if (!requireRefresh) console.error(`Thought Craft: could not read ${path}.`, error);
       }
-      if (this.active && this.app.vault.getAbstractFileByPath(path)) {
-        console.error(`Thought Craft: could not read ${path}.`, error);
-      }
+      if (requireRefresh) throw error;
     }
   }
 
@@ -253,10 +273,10 @@ export class ObsidianEntityRepository
   }
 
   async refreshEntity(entityId: string): Promise<void> {
-    const entity = this.index.getById(entityId);
-    const file = entity ? this.app.vault.getAbstractFileByPath(entity.filePath) : null;
+    const entity = this.index.requireEntity(entityId);
+    const file = this.app.vault.getAbstractFileByPath(entity.filePath);
     if (!(file instanceof TFile)) {
-      if (entity) this.index.removePath(entity.filePath);
+      this.index.markUnavailable(entity.filePath);
       throw new Error('This entity note is no longer available.');
     }
     await this.syncFile(file, true);
@@ -281,6 +301,8 @@ export class ObsidianEntityRepository
           frontmatter,
           this.index.getById(sourceEntityId)?.filePath ?? 'Entity.md',
         );
+        const conflict = this.index.describeConflict(relation.targetEntityId);
+        if (conflict) throw new Error(conflict);
         const target = this.index.getById(relation.targetEntityId);
         if (
           !source ||
@@ -307,10 +329,12 @@ export class ObsidianEntityRepository
       async () => {
         // MetadataCache can lag behind a deletion or external edit. Read the actual
         // target inside the source queue, immediately before the source mutation.
+        const conflict = this.index.describeConflict(relation.targetEntityId);
+        if (conflict) throw new Error(conflict);
         const target = this.index.getById(relation.targetEntityId);
         const file = target ? this.app.vault.getAbstractFileByPath(target.filePath) : null;
         if (!(file instanceof TFile)) {
-          if (target) this.index.removePath(target.filePath);
+          if (target) this.index.markUnavailable(target.filePath);
           throw new Error('The target entity is no longer available.');
         }
         await this.syncFile(file, true);
@@ -326,14 +350,15 @@ export class ObsidianEntityRepository
 
   async renameEntity(entityId: string, title: string): Promise<void> {
     if (!title.trim()) throw new Error('Enter a name.');
-    const entity = this.index.getById(entityId);
-    const file = entity ? this.app.vault.getAbstractFileByPath(entity.filePath) : null;
+    const entity = this.index.requireEntity(entityId);
+    const file = this.app.vault.getAbstractFileByPath(entity.filePath);
     if (!(file instanceof TFile)) throw new Error('This note is no longer available.');
     const content = await this.app.vault.read(file);
     const info = getFrontMatterInfo(content);
     const current = entityFromFrontmatter(parseYaml(info.frontmatter), file.path);
     if (current?.id !== entityId)
       throw new Error('The note identity changed. Reopen it before renaming.');
+    this.assertCurrentFile(entityId, file);
     const folder = file.parent?.path === '/' ? '' : (file.parent?.path ?? '');
     const path = normalizePath(`${folder ? folder + '/' : ''}${sanitizeFilename(title)}.md`);
     if (path !== file.path && this.app.vault.getAbstractFileByPath(path))
@@ -369,9 +394,8 @@ export class ObsidianEntityRepository
           throw new Error('A placed Scene needs a Section and an order.');
         }
         if (position.sectionId !== null) {
-          const section = this.index.getById(position.sectionId);
+          const section = this.index.requireEntity(position.sectionId);
           if (
-            !section ||
             section.type !== 'story-section' ||
             section.workspaceId !== workspaceId ||
             !(this.app.vault.getAbstractFileByPath(section.filePath) instanceof TFile)
@@ -399,8 +423,8 @@ export class ObsidianEntityRepository
           throw new Error('Thought Craft is no longer active.');
         }
 
-        const entity = this.index.getById(entityId);
-        const file = entity ? this.app.vault.getAbstractFileByPath(entity.filePath) : null;
+        const entity = this.index.requireEntity(entityId);
+        const file = this.app.vault.getAbstractFileByPath(entity.filePath);
 
         if (!(file instanceof TFile)) {
           throw new Error('This note is no longer available.');
@@ -413,6 +437,7 @@ export class ObsidianEntityRepository
           await this.app.fileManager.processFrontMatter(
             file,
             (frontmatter: Record<string, unknown>) => {
+              this.assertCurrentFile(entityId, file);
               const currentEntity = entityFromFrontmatter(frontmatter, file.path);
 
               if (currentEntity?.id !== entityId) {
@@ -464,8 +489,8 @@ export class ObsidianEntityRepository
       .catch(() => undefined)
       .then(async () => {
         if (!this.active) throw new Error('Thought Craft is no longer active.');
-        const entity = this.index.getById(entityId);
-        const file = entity ? this.app.vault.getAbstractFileByPath(entity.filePath) : null;
+        const entity = this.index.requireEntity(entityId);
+        const file = this.app.vault.getAbstractFileByPath(entity.filePath);
         if (!(file instanceof TFile)) throw new Error('This note is no longer available.');
         const content = await this.app.vault.read(file);
         const info = getFrontMatterInfo(content);
@@ -474,6 +499,7 @@ export class ObsidianEntityRepository
           : undefined;
         if (current?.id !== entityId)
           throw new Error('The note identity changed. Reopen it before moving it to trash.');
+        this.assertCurrentFile(entityId, file);
         await this.app.vault.trash(file, false);
         this.removePath(file.path);
       });
@@ -485,16 +511,23 @@ export class ObsidianEntityRepository
     return operation;
   }
 
+  private assertCurrentFile(id: string, file: TFile): void {
+    const current = this.index.requireEntity(id);
+    if (
+      current.filePath !== file.path ||
+      this.app.vault.getAbstractFileByPath(file.path) !== file
+    ) {
+      throw new Error('The note identity changed. Reopen the entity before trying again.');
+    }
+  }
+
   private validateCreation(input: NewEntity): void {
     this.workspaces.validateCreation(input.workspaceId, input.type, this.registry);
     const validated: EntityRelation[] = [];
     for (const relation of input.relations) {
       validateRelation(relation);
       validateNewRelation(input.id, relation, validated);
-      const target = this.index.getById(relation.targetEntityId);
-      if (!target) {
-        throw new Error('The relation target is unavailable.');
-      }
+      const target = this.index.requireEntity(relation.targetEntityId);
       this.relationTypes.validateNew(input, target, relation.type);
       validated.push(relation);
     }

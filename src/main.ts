@@ -122,6 +122,7 @@ export default class ThoughtCraftPlugin extends Plugin {
       this.registry,
       this.workspaces,
       this.relationTypes,
+      (message) => new Notice(message, 12000),
     );
     this.register(() => this.repository.dispose());
     this.plot = new PlotService(this.entityIndex, this.repository, this.workspaces, this.registry);
@@ -325,6 +326,17 @@ export default class ThoughtCraftPlugin extends Plugin {
       name: 'Open inbox',
       callback: () => {
         void this.showInbox();
+      },
+    });
+    this.addCommand({
+      id: 'report-conflicting-note-ids',
+      name: 'Show conflicting note IDs',
+      callback: () => {
+        const conflicts = this.entityIndex.describeConflicts();
+        new Notice(
+          conflicts.join('\n\n') || 'No conflicting note IDs found.',
+          conflicts.length ? 0 : 4000,
+        );
       },
     });
     this.addRibbonIcon('inbox', 'Thoughtcraft inbox', () => {
@@ -660,9 +672,7 @@ export default class ThoughtCraftPlugin extends Plugin {
 
   private async openEntityFocus(id: string, origin?: StoryOrigin): Promise<void> {
     try {
-      if (!this.entityIndex.getById(id)) {
-        throw new Error('This entity is no longer available in the vault.');
-      }
+      this.entityIndex.requireEntity(id);
 
       const existingLeaf = this.app.workspace.getLeavesOfType(FOCUS_VIEW_TYPE).find((leaf) => {
         return leaf.view.getState().entityId === id;
@@ -687,7 +697,8 @@ export default class ThoughtCraftPlugin extends Plugin {
 
   private async openMarkdownNote(id: string): Promise<void> {
     try {
-      await openEntity(id, this.entityIndex, async (path) => {
+      const lookup = { getById: (id: string) => this.entityIndex.requireEntity(id) };
+      await openEntity(id, lookup, async (path) => {
         const file = this.app.vault.getAbstractFileByPath(path);
         if (!(file instanceof TFile)) {
           throw new Error('This note no longer exists.');

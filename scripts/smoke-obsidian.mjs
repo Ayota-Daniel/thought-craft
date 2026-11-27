@@ -188,6 +188,22 @@ async function entityCount(count) {
     count,
   );
 }
+async function createWorkspace(name) {
+  const inbox = page.locator('.tc-inbox:visible');
+  await inbox.getByRole('button', { name: 'Manage workspaces', exact: true }).click();
+  const dialog = page.locator('.tc-workspace-manager');
+  await dialog.getByRole('button', { name: '+ Create workspace', exact: true }).click();
+  const form = dialog.getByRole('region', { name: 'Workspace definition' });
+  await form.getByLabel('Name', { exact: true }).fill(name);
+  await form.getByRole('button', { name: 'Create workspace', exact: true }).click();
+  await form.getByRole('heading', { name, exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  await inbox
+    .getByRole('option', { name, exact: true, includeHidden: true })
+    .waitFor({ state: 'attached' });
+}
+
 async function capture(content) {
   await command('capture-idea');
   const input = page.locator('.tc-capture-input');
@@ -199,6 +215,16 @@ async function capture(content) {
 try {
   await launch();
   checks.push('Plugin loads in real Obsidian; Capture idea and Open inbox commands registered.');
+  await command('open-inbox');
+  await createWorkspace('Fresh Notebook');
+  await createWorkspace('Second Notebook');
+  assert.equal(
+    await page.locator('.tc-inbox:visible').getByLabel('Active workspace').inputValue(),
+    'default',
+  );
+  checks.push(
+    'New Workspaces appear in the Inbox selector on a fresh vault while its current selection remains active.',
+  );
   await command('capture-idea');
   const input = page.locator('.tc-capture-input');
   await input.fill('Cancelled idea');
@@ -329,6 +355,13 @@ try {
   await stop();
   await launch();
   await entityCount(3);
+  await command('open-inbox');
+  for (const name of ['Fresh Notebook', 'Second Notebook']) {
+    await page
+      .locator('.tc-inbox:visible')
+      .getByRole('option', { name, exact: true, includeHidden: true })
+      .waitFor({ state: 'attached' });
+  }
   const restored = await evaluate(
     "({ entities: app.plugins.plugins['thought-craft'].entityIndex.getInbox(), settings: app.plugins.plugins['thought-craft'].settings })",
   );

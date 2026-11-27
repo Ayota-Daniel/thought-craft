@@ -56,15 +56,17 @@ describe('EntityIndex', () => {
     expect(index.getByPath(idea.filePath)).toBeUndefined();
     expect(index.getInbox()).toHaveLength(1);
   });
-  it('handles a path change reported as an upsert', () => {
+  it('handles a watcher move reported as create then delete', () => {
     const index = new EntityIndex();
     index.upsert(idea);
     index.upsert({ ...idea, filePath: 'Other.md', title: 'Other' });
-    expect(index.getAll()).toHaveLength(1);
-    expect(index.getByPath('Other.md')?.id).toBe(idea.id);
-    // OS watchers can report create(new) before delete(old) for a rename.
+    // Until the delete arrives, this is indistinguishable from a copy.
+    expect(index.getById(idea.id)).toBeUndefined();
+    expect(index.describeConflict(idea.id)).toContain('Other.md');
     index.removePath(idea.filePath);
-    expect(index.getByPath('Other.md')?.id).toBe(idea.id);
+    expect(index.getAll()).toHaveLength(1);
+    expect(index.getById(idea.id)?.filePath).toBe('Other.md');
+    expect(index.isConfirmedDeleted(idea.id)).toBe(false);
   });
   it('handles replacing an entity id at the same path', () => {
     const index = new EntityIndex();

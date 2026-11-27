@@ -33,7 +33,9 @@ export async function moveEntitiesToTrash(
     const entity = index.getById(id);
     try {
       if (!entity || entity.workspaceId !== workspaceId)
-        throw new Error('This entity is no longer in this Workspace.');
+        throw new Error(
+          index.describeConflict(id) ?? 'This entity is no longer in this Workspace.',
+        );
       await writer.trashEntity(id);
       result.succeeded.push(id);
     } catch (error) {
@@ -48,7 +50,7 @@ export async function moveEntitiesToTrash(
     await boards.cleanupDeletedEntities();
   } catch {
     result.cleanupWarning =
-      'Notes were processed, but layout cleanup could not be saved. Missing cards stay hidden; reload to retry cleanup.';
+      'Notes were processed, but layout cleanup could not be saved. Missing cards stay hidden. Thoughtcraft can retry cleanup on the next index change in this session.';
   }
   return result;
 }

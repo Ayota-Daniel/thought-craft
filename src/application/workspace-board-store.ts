@@ -282,7 +282,7 @@ export class WorkspaceBoardStore {
     });
   }
 
-  /** Initial indexing is incremental. Never prune placements until the full scan is ready. */
+  /** A missing projection is insufficient evidence that a placed note was deleted. */
   cleanupDeletedEntities(): Promise<void> {
     return this.enqueue(() => {
       if (!this.index.isReady()) {
@@ -293,7 +293,8 @@ export class WorkspaceBoardStore {
         const nodes = Object.fromEntries(
           Object.entries(board.nodes).filter(([id]) => {
             const entity = this.index.getById(id);
-            return entity && entity.workspaceId === board.workspaceId;
+            if (entity) return entity.workspaceId === board.workspaceId;
+            return !this.index.isConfirmedDeleted(id);
           }),
         );
         if (Object.keys(nodes).length === Object.keys(board.nodes).length) {
