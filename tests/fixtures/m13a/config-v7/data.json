@@ -1,0 +1,102 @@
+{
+  "configVersion": 7,
+  "entitiesFolder": "Brainstorm/Ideas",
+  "activeWorkspaceId": "default",
+  "user_setting": "keep",
+  "boards": [
+    {
+      "workspaceId": "default",
+      "nodes": {
+        "ca829f16-35b0-4e68-857b-d54cfc73caed": {
+          "x": 60,
+          "y": 80
+        }
+      },
+      "groups": [],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+      }
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "default",
+      "label": "The Last Train",
+      "builtIn": true,
+      "retired": false,
+      "enabledEntityTypeIds": [
+        "idea",
+        "character",
+        "scene",
+        "location",
+        "plot-thread"
+      ],
+      "relationTypes": [],
+      "enabledExperiences": [
+        "story"
+      ],
+      "description": ""
+    }
+  ],
+  "defaultWorkspace": "default",
+  "entityTypes": [
+    {
+      "id": "idea",
+      "label": "Idea",
+      "folderName": "Ideas",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "character",
+      "label": "Character",
+      "folderName": "Characters",
+      "builtIn": true,
+      "retired": false,
+      "properties": [
+        {
+          "key": "motivation",
+          "label": "Motivation",
+          "type": "text",
+          "retired": false,
+          "defaultValue": "Find Noah"
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "label": "Scene",
+      "folderName": "Scenes",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "folderName": "Locations",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "plot-thread",
+      "label": "Plot Thread",
+      "folderName": "Plot Threads",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "project",
+      "label": "Project",
+      "folderName": "Projects",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    }
+  ]
+}

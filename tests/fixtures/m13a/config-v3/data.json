@@ -1,0 +1,86 @@
+{
+  "entitiesFolder": "Brainstorm/Ideas",
+  "defaultWorkspace": "novel",
+  "entityTypes": [
+    {
+      "id": "idea",
+      "label": "Idea",
+      "folderName": "Ideas",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "character",
+      "label": "Character",
+      "folderName": "Characters",
+      "builtIn": true,
+      "retired": false,
+      "properties": [
+        {
+          "key": "motivation",
+          "label": "Primary Motivation",
+          "type": "text",
+          "retired": false
+        },
+        {
+          "key": "importance",
+          "label": "Importance",
+          "type": "rating",
+          "retired": false,
+          "defaultValue": 3,
+          "max": 5
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "type": "select",
+          "retired": false,
+          "options": [
+            "protagonist",
+            "antagonist",
+            "supporting"
+          ]
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "type": "number",
+          "retired": false
+        },
+        {
+          "key": "secret",
+          "label": "Secret",
+          "type": "boolean",
+          "retired": false,
+          "defaultValue": false
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "label": "Scene",
+      "folderName": "Scenes",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "folderName": "Locations",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "project",
+      "label": "Project",
+      "folderName": "Projects",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    }
+  ],
+  "configVersion": 3
+}

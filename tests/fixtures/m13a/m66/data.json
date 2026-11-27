@@ -1,0 +1,211 @@
+{
+  "configVersion": 8,
+  "entitiesFolder": "Brainstorm/Ideas",
+  "activeWorkspaceId": "default",
+  "boards": [
+    {
+      "workspaceId": "default",
+      "nodes": {
+        "00000000-0000-4000-8000-000000000003": {
+          "x": 80,
+          "y": 300
+        },
+        "00000000-0000-4000-8000-000000000004": {
+          "x": 400,
+          "y": 300
+        },
+        "00000000-0000-4000-8000-000000000005": {
+          "x": 785,
+          "y": 137.5
+        },
+        "00000000-0000-4000-8000-000000000006": {
+          "x": 785,
+          "y": 337.5
+        },
+        "00000000-0000-4000-8000-000000000007": {
+          "x": 225,
+          "y": 537.5
+        },
+        "00000000-0000-4000-8000-000000000008": {
+          "x": 505,
+          "y": 537.5
+        },
+        "00000000-0000-4000-8000-000000000009": {
+          "x": 785,
+          "y": 537.5
+        },
+        "00000000-0000-4000-8000-000000000010": {
+          "x": 225,
+          "y": 737.5
+        },
+        "00000000-0000-4000-8000-000000000011": {
+          "x": 505,
+          "y": 737.5
+        },
+        "00000000-0000-4000-8000-000000000012": {
+          "x": 785,
+          "y": 737.5
+        },
+        "00000000-0000-4000-8000-000000000013": {
+          "x": 225,
+          "y": 937.5
+        },
+        "00000000-0000-4000-8000-000000000014": {
+          "x": 505,
+          "y": 937.5
+        },
+        "00000000-0000-4000-8000-000000000015": {
+          "x": 785,
+          "y": 937.5
+        },
+        "00000000-0000-4000-8000-000000000016": {
+          "x": 225,
+          "y": 1137.5
+        },
+        "00000000-0000-4000-8000-000000000017": {
+          "x": 505,
+          "y": 1137.5
+        },
+        "00000000-0000-4000-8000-000000000018": {
+          "x": 785,
+          "y": 1137.5
+        },
+        "00000000-0000-4000-8000-000000000019": {
+          "x": 225,
+          "y": 1337.5
+        },
+        "00000000-0000-4000-8000-000000000020": {
+          "x": 505,
+          "y": 1337.5
+        },
+        "00000000-0000-4000-8000-000000000021": {
+          "x": 785,
+          "y": 1337.5
+        },
+        "00000000-0000-4000-8000-000000000022": {
+          "x": 225,
+          "y": 1537.5
+        },
+        "00000000-0000-4000-8000-000000000023": {
+          "x": 505,
+          "y": 1537.5
+        },
+        "00000000-0000-4000-8000-000000000024": {
+          "x": 798.7871621621622,
+          "y": 1149.393581081081
+        },
+        "00000000-0000-4000-8000-000000000025": {
+          "x": 1118.787162162162,
+          "y": 1149.393581081081
+        }
+      },
+      "groups": [
+        {
+          "id": "group-ca829f16-35b0-4e68-857b-d54cfc73caed",
+          "label": "First",
+          "x": 48,
+          "y": 24,
+          "width": 620,
+          "height": 240,
+          "entityIds": []
+        },
+        {
+          "id": "group-06fc0cbc-0100-4b5e-92f4-938b00cb7d08",
+          "label": "Second",
+          "x": 48,
+          "y": 244,
+          "width": 620,
+          "height": 240,
+          "entityIds": [
+            "00000000-0000-4000-8000-000000000003",
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        }
+      ],
+      "viewport": {
+        "x": 350.14589104339797,
+        "y": 216.58433364112034,
+        "zoom": 0.3644198214835334
+      }
+    }
+  ],
+  "user_setting": "keep",
+  "defaultWorkspace": "default",
+  "workspaces": [
+    {
+      "id": "default",
+      "label": "Default",
+      "builtIn": true,
+      "retired": false,
+      "enabledExperiences": [],
+      "enabledEntityTypeIds": [
+        "idea",
+        "character",
+        "scene",
+        "location",
+        "plot-thread",
+        "story-section",
+        "project"
+      ],
+      "relationTypes": []
+    }
+  ],
+  "entityTypes": [
+    {
+      "id": "idea",
+      "label": "Idea",
+      "folderName": "Ideas",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "character",
+      "label": "Character",
+      "folderName": "Characters",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "scene",
+      "label": "Scene",
+      "folderName": "Scenes",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "folderName": "Locations",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "plot-thread",
+      "label": "Plot Thread",
+      "folderName": "Plot Threads",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "story-section",
+      "label": "Story Section",
+      "folderName": "Story Sections",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "project",
+      "label": "Project",
+      "folderName": "Projects",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    }
+  ]
+}

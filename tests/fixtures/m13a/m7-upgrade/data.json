@@ -1,0 +1,144 @@
+{
+  "entitiesFolder": "Brainstorm/Ideas",
+  "defaultWorkspace": "default",
+  "workspaces": [
+    {
+      "id": "default",
+      "label": "Default",
+      "builtIn": true,
+      "retired": false,
+      "enabledExperiences": [],
+      "enabledEntityTypeIds": [
+        "idea",
+        "character",
+        "scene",
+        "location",
+        "plot-thread",
+        "project"
+      ],
+      "relationTypes": []
+    },
+    {
+      "id": "archive",
+      "label": "Archive",
+      "enabledEntityTypeIds": [
+        "idea",
+        "memory",
+        "scene",
+        "plot-thread"
+      ],
+      "builtIn": false,
+      "retired": false,
+      "enabledExperiences": [],
+      "relationTypes": [
+        {
+          "id": "echoes",
+          "label": "Echoes",
+          "sourceEntityTypeIds": [
+            "memory"
+          ],
+          "targetEntityTypeIds": [
+            "scene"
+          ],
+          "retired": false
+        }
+      ]
+    }
+  ],
+  "activeWorkspaceId": "archive",
+  "entityTypes": [
+    {
+      "id": "idea",
+      "label": "Idea",
+      "folderName": "Ideas",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "character",
+      "label": "Character",
+      "folderName": "Characters",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "scene",
+      "label": "Scene",
+      "folderName": "Scenes",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "folderName": "Locations",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "plot-thread",
+      "label": "Plot Thread",
+      "folderName": "Plot Threads",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "project",
+      "label": "Project",
+      "folderName": "Projects",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "memory",
+      "label": "Memory",
+      "folderName": "Memories",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "tone",
+          "label": "Tone",
+          "type": "text",
+          "retired": false,
+          "defaultValue": "Quiet"
+        }
+      ]
+    },
+    {
+      "id": "story-section",
+      "label": "Story Section",
+      "folderName": "Story Sections",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    }
+  ],
+  "configVersion": 8,
+  "boards": [
+    {
+      "workspaceId": "archive",
+      "nodes": {
+        "00000000-0000-4000-8000-000000000011": {
+          "x": 110,
+          "y": 220
+        }
+      },
+      "groups": [],
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "zoom": 1
+      }
+    }
+  ],
+  "user_unknown": {
+    "retain": "yes"
+  }
+}

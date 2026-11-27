@@ -1,0 +1,140 @@
+{
+  "entitiesFolder": "Brainstorm/Ideas",
+  "defaultWorkspace": "default",
+  "workspaces": [
+    {
+      "id": "default",
+      "label": "The Glass Orchard",
+      "builtIn": true,
+      "retired": false,
+      "enabledExperiences": [
+        "story"
+      ],
+      "enabledEntityTypeIds": [
+        "idea",
+        "character",
+        "scene",
+        "location",
+        "plot-thread",
+        "story-section",
+        "project",
+        "motif"
+      ],
+      "relationTypes": [
+        {
+          "id": "echoes",
+          "label": "Echoes",
+          "sourceEntityTypeIds": [
+            "motif"
+          ],
+          "targetEntityTypeIds": [
+            "scene"
+          ],
+          "retired": false
+        }
+      ],
+      "description": ""
+    }
+  ],
+  "activeWorkspaceId": "default",
+  "entityTypes": [
+    {
+      "id": "idea",
+      "label": "Idea",
+      "folderName": "Ideas",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "character",
+      "label": "Character",
+      "folderName": "Characters",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "scene",
+      "label": "Scene",
+      "folderName": "Scenes",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "folderName": "Locations",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "plot-thread",
+      "label": "Plot Thread",
+      "folderName": "Plot Threads",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "story-section",
+      "label": "Story Section",
+      "folderName": "Story Sections",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "project",
+      "label": "Project",
+      "folderName": "Projects",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "motif",
+      "label": "Motif",
+      "folderName": "Motifs",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "meaning",
+          "label": "Meaning",
+          "type": "text",
+          "retired": false,
+          "defaultValue": "Memory"
+        }
+      ]
+    }
+  ],
+  "configVersion": 8,
+  "boards": [
+    {
+      "workspaceId": "default",
+      "nodes": {
+        "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+          "x": 700,
+          "y": 300
+        },
+        "00000000-0000-4000-8000-000000006000": {
+          "x": 1000,
+          "y": 300
+        },
+        "00000000-0000-4000-8000-000000006001": {
+          "x": 1300,
+          "y": 300
+        }
+      },
+      "groups": [],
+      "viewport": {
+        "x": -424,
+        "y": -7.5,
+        "zoom": 1
+      }
+    }
+  ]
+}

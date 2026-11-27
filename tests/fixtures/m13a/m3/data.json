@@ -1,0 +1,163 @@
+{
+  "entitiesFolder": "Brainstorm/Thoughts",
+  "defaultWorkspace": "novel",
+  "workspaces": [
+    {
+      "id": "default",
+      "label": "Default",
+      "builtIn": true,
+      "retired": false,
+      "enabledExperiences": [],
+      "enabledEntityTypeIds": [
+        "idea",
+        "character",
+        "scene",
+        "location",
+        "plot-thread",
+        "story-section",
+        "project"
+      ],
+      "relationTypes": []
+    },
+    {
+      "id": "novel",
+      "label": "novel",
+      "builtIn": false,
+      "retired": false,
+      "enabledExperiences": [],
+      "enabledEntityTypeIds": [
+        "idea",
+        "character",
+        "scene",
+        "location",
+        "project",
+        "quest"
+      ],
+      "relationTypes": []
+    }
+  ],
+  "activeWorkspaceId": "novel",
+  "entityTypes": [
+    {
+      "id": "idea",
+      "label": "Idea",
+      "folderName": "Thoughts",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "character",
+      "label": "Character",
+      "folderName": "Characters",
+      "builtIn": true,
+      "retired": false,
+      "properties": [
+        {
+          "key": "motivation",
+          "label": "Primary Motivation",
+          "type": "text",
+          "retired": false
+        },
+        {
+          "key": "importance",
+          "label": "Importance",
+          "type": "rating",
+          "retired": false,
+          "defaultValue": 3,
+          "max": 3
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "type": "select",
+          "retired": false,
+          "options": [
+            "antagonist",
+            "supporting"
+          ]
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "type": "number",
+          "retired": false
+        },
+        {
+          "key": "secret",
+          "label": "Secret",
+          "type": "boolean",
+          "retired": false,
+          "defaultValue": false
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "label": "Scene",
+      "folderName": "Scenes",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "folderName": "Locations",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "plot-thread",
+      "label": "Plot Thread",
+      "folderName": "Plot Threads",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "story-section",
+      "label": "Story Section",
+      "folderName": "Story Sections",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "project",
+      "label": "Project",
+      "folderName": "Projects",
+      "builtIn": true,
+      "retired": false,
+      "properties": []
+    },
+    {
+      "id": "quest",
+      "label": "Mission",
+      "folderName": "Missions",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "difficulty",
+          "label": "Difficulty",
+          "type": "rating",
+          "retired": false,
+          "max": 5
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "select",
+          "retired": false,
+          "options": [
+            "open",
+            "complete"
+          ]
+        }
+      ]
+    }
+  ],
+  "configVersion": 8
+}

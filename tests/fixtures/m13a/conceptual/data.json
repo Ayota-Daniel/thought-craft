@@ -1,0 +1,266 @@
+{
+  "configVersion": 8,
+  "activeWorkspaceId": "default",
+  "entityTypes": [
+    {
+      "id": "item",
+      "label": "Item",
+      "folderName": "Item",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "skill",
+      "label": "Skill",
+      "folderName": "Skill",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic",
+      "label": "Mechanic",
+      "folderName": "Mechanic",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "quest",
+      "label": "Quest",
+      "folderName": "Quest",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "research-question",
+      "label": "Research question",
+      "folderName": "Research question",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "hypothesis",
+      "label": "Hypothesis",
+      "folderName": "Hypothesis",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "label": "Experiment",
+      "folderName": "Experiment",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "label": "Result",
+      "folderName": "Result",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "objective",
+      "label": "Objective",
+      "folderName": "Objective",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "requirement",
+      "label": "Requirement",
+      "folderName": "Requirement",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "label": "Decision",
+      "folderName": "Decision",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "task",
+      "label": "Task",
+      "folderName": "Task",
+      "builtIn": false,
+      "retired": false,
+      "properties": [
+        {
+          "key": "effort",
+          "label": "Effort",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "game-design",
+      "label": "game-design",
+      "builtIn": false,
+      "retired": false,
+      "enabledExperiences": [],
+      "enabledEntityTypeIds": [
+        "item",
+        "skill",
+        "mechanic",
+        "quest"
+      ],
+      "relationTypes": [
+        {
+          "id": "requires-skill",
+          "label": "requires skill",
+          "sourceEntityTypeIds": [
+            "quest"
+          ],
+          "targetEntityTypeIds": [
+            "skill"
+          ],
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "research",
+      "builtIn": false,
+      "retired": false,
+      "enabledExperiences": [],
+      "enabledEntityTypeIds": [
+        "research-question",
+        "hypothesis",
+        "experiment",
+        "result"
+      ],
+      "relationTypes": [
+        {
+          "id": "tests-hypothesis",
+          "label": "tests hypothesis",
+          "sourceEntityTypeIds": [
+            "result"
+          ],
+          "targetEntityTypeIds": [
+            "hypothesis"
+          ],
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "project-design",
+      "label": "project-design",
+      "builtIn": false,
+      "retired": false,
+      "enabledExperiences": [],
+      "enabledEntityTypeIds": [
+        "objective",
+        "requirement",
+        "decision",
+        "task"
+      ],
+      "relationTypes": [
+        {
+          "id": "fulfils-requirement",
+          "label": "fulfils requirement",
+          "sourceEntityTypeIds": [
+            "task"
+          ],
+          "targetEntityTypeIds": [
+            "requirement"
+          ],
+          "retired": false
+        }
+      ]
+    }
+  ]
+}
