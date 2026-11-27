@@ -1,0 +1,30 @@
+{
+  "archive": "/home/lordaction/Projects/thought-craft/.artifacts/M12D/code/.artifacts/releases/story-v1-rc1-112fde3e6094/thought-craft-story-v1-rc1-local.zip",
+  "pluginDirectory": "/home/lordaction/Projects/thought-craft/.artifacts/M12D/code/.artifacts/releases/story-v1-rc1-112fde3e6094/thought-craft",
+  "report": {
+    "label": "Story V1 RC1 — local only",
+    "version": "0.1.0",
+    "minAppVersion": "1.14.5",
+    "isDesktopOnly": true,
+    "verifiedPlatform": "Linux",
+    "files": [
+      {
+        "name": "main.js",
+        "bytes": 636951,
+        "sha256": "c268f9ff524ca669429487c893df80d3ed4a1278ea1d9a9024b9b05b0b3d4bcf"
+      },
+      {
+        "name": "manifest.json",
+        "bytes": 273,
+        "sha256": "2ee6fe576f5ae36571f9259301ada8d96adea07bc0c4d5964f1719372205064a"
+      },
+      {
+        "name": "styles.css",
+        "bytes": 83072,
+        "sha256": "e8aa474650caffe0f46b8ec04a032ba2ad8d223ed9ab46414a924e7452330f7b"
+      }
+    ],
+    "archiveSha256": "9f167e869474fe3e308160a468ea3f616b03c7255d46bcb2245ac7676795d7cb",
+    "publication": "not authorized; final version and project license pending owner decision"
+  }
+}

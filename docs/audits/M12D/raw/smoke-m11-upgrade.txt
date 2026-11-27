@@ -1,0 +1,7 @@
+Error: Obsidian debugging endpoint did not start. [547:1127/170104.660052:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[547:1127/170104.693332:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[547:1127/170104.765988:FATAL:chrome/browser/process_singleton_posix.cc:319] Check failed: . socket() failed: Operation not permitted (1)
+
+    at launch (file:///home/lordaction/Projects/thought-craft/.artifacts/M12D/code/scripts/smoke-m11-upgrade-case.mjs:98:11)
+    at async file:///home/lordaction/Projects/thought-craft/.artifacts/M12D/code/scripts/smoke-m11-upgrade-case.mjs:217:5
+Diagnostics: /home/lordaction/Projects/thought-craft/.artifacts/M12D/code/.artifacts/m11-upgrade-historical-m7-1795791664614

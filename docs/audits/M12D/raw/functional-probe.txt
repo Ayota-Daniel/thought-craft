@@ -1,0 +1,10 @@
+First Workspace visible in both mounted selectors after commit {
+  saveAndNotifyMs: 1.0442140000000109,
+  commitToRenderMs: 2.368120000000033
+}
+Second Workspace visible in both mounted selectors after commit {
+  saveAndNotifyMs: 0.13995199999999386,
+  commitToRenderMs: 0.7379990000000021
+}
+Both Workspaces remained available after deserializing the saved configuration.
+Story form submission passed for Location, Character and Scene. Duplicate submission was blocked, and an error after clicking Create preserved the draft.
