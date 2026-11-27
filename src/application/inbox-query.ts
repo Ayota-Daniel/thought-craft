@@ -38,9 +38,11 @@ export function queryInbox(
   const search = query.trim().toLocaleLowerCase();
   // Relations means either direction, including a stored outgoing dangling link.
   const related = new Set<string>();
-  for (const entity of entities) {
-    if (entity.relations.length) related.add(entity.id);
-    entity.relations.forEach((relation) => related.add(relation.targetEntityId));
+  if (filters.relations !== 'all') {
+    for (const entity of entities) {
+      if (entity.relations.length) related.add(entity.id);
+      entity.relations.forEach((relation) => related.add(relation.targetEntityId));
+    }
   }
   const workspaceEntities = inboxCandidates(entities, workspaceId);
   const searchedEntities = workspaceEntities.filter(

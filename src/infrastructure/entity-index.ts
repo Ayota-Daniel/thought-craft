@@ -12,6 +12,18 @@ export interface IncomingRelation {
   source: Entity;
 }
 
+function pathsAt(
+  paths: ReadonlyMap<string, unknown> | ReadonlySet<string>,
+  path: string,
+  includeDescendants: boolean,
+): string[] {
+  if (!includeDescendants) return paths.has(path) ? [path] : [];
+  const prefix = path + '/';
+  return [...paths.keys()].filter(
+    (candidate) => candidate === path || candidate.startsWith(prefix),
+  );
+}
+
 interface NoteIdentity {
   ids: readonly string[];
   entity?: Entity;
@@ -21,10 +33,11 @@ interface NoteIdentity {
 export class EntityIndex {
   private notesByPath = new Map<string, NoteIdentity>();
   private pathsById = new Map<string, Set<string>>();
+  private sourcesByTarget = new Map<string, Set<string>>();
   private deletedIds = new Set<string>();
   private unreadable = new Set<string>();
   private listeners = new Set<() => void>();
-  private inbox: readonly Entity[] = Object.freeze([]);
+  private inbox: readonly Entity[] | undefined;
   private ready = false;
   private scanning = false;
 
@@ -86,8 +99,10 @@ export class EntityIndex {
   getIncomingRelations(entityId: string): readonly IncomingRelation[] {
     const incoming: IncomingRelation[] = [];
 
-    // M2 favors a direct scan over maintaining a second relationship index.
-    for (const source of this.getAll()) {
+    for (const path of this.sourcesByTarget.get(entityId) ?? []) {
+      const source = this.getByPath(path);
+      // Track path claims even when their source UUID is currently ambiguous.
+      if (!source || this.pathsById.get(source.id)?.size !== 1) continue;
       for (const relation of source.relations) {
         if (relation.targetEntityId === entityId) {
           incoming.push({ relation, source });
@@ -124,7 +139,17 @@ export class EntityIndex {
     this.emit();
   }
 
-  getInbox = (): readonly Entity[] => this.inbox;
+  getInbox = (): readonly Entity[] => {
+    this.inbox ??= Object.freeze(
+      this.getAll()
+        .filter((entity) => entity.type === 'idea' && entity.status === 'inbox')
+        .sort((first, second) => {
+          const dateDifference = Date.parse(second.createdAt) - Date.parse(first.createdAt);
+          return dateDifference || first.id.localeCompare(second.id);
+        }),
+    );
+    return this.inbox;
+  };
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -138,6 +163,7 @@ export class EntityIndex {
     const previous = this.getByPath(entity.filePath);
     if (
       previous &&
+      Object.keys(previous).length === Object.keys(entity).length &&
       Object.keys(entity).every((key) => {
         const field = key as keyof Entity;
         return previous[field] === entity[field];
@@ -170,15 +196,14 @@ export class EntityIndex {
     if (this.detachNote(path)) this.emit();
   }
 
-  removePath(path: string): void {
+  removePath(path: string, includeDescendants = true): void {
     const before = this.canResolveLinks();
-    for (const candidate of this.unreadable) {
-      if (candidate === path || candidate.startsWith(path + '/')) this.unreadable.delete(candidate);
+    for (const candidate of pathsAt(this.unreadable, path, includeDescendants)) {
+      this.unreadable.delete(candidate);
     }
     let changed = before !== this.canResolveLinks();
-    for (const [candidate, note] of this.notesByPath) {
-      if (candidate !== path && !candidate.startsWith(path + '/')) continue;
-      this.detachNote(candidate);
+    for (const candidate of pathsAt(this.notesByPath, path, includeDescendants)) {
+      const note = this.detachNote(candidate)!;
       const [id] = note.ids;
       if (id && note.ids.length === 1 && !this.pathsById.has(id)) this.deletedIds.add(id);
       changed = true;
@@ -186,22 +211,18 @@ export class EntityIndex {
     if (changed) this.emit();
   }
 
-  renamePath(oldPath: string, newPath: string): void {
-    const unreadable = [...this.unreadable].filter(
-      (path) => path === oldPath || path.startsWith(oldPath + '/'),
-    );
+  renamePath(oldPath: string, newPath: string, includeDescendants = true): void {
+    const unreadable = pathsAt(this.unreadable, oldPath, includeDescendants);
     for (const path of unreadable) {
       this.unreadable.delete(path);
       const target = newPath + path.slice(oldPath.length);
       if (/\.md$/i.test(target)) this.unreadable.add(target);
     }
-    const moved = [...this.notesByPath].filter(
-      ([path]) => path === oldPath || path.startsWith(oldPath + '/'),
-    );
-    for (const [path, note] of moved) {
-      this.detachNote(path);
+    const moved = pathsAt(this.notesByPath, oldPath, includeDescendants);
+    for (const path of moved) {
+      const note = this.detachNote(path);
       const filePath = newPath + path.slice(oldPath.length);
-      if (!/\.md$/i.test(filePath)) continue;
+      if (!note || !/\.md$/i.test(filePath)) continue;
       const entity = note.entity
         ? Object.freeze({ ...note.entity, filePath, title: titleFromPath(filePath) })
         : undefined;
@@ -222,30 +243,37 @@ export class EntityIndex {
       paths.add(path);
       this.deletedIds.delete(id);
     }
+    for (const { targetEntityId } of note.entity?.relations ?? []) {
+      let sources = this.sourcesByTarget.get(targetEntityId);
+      if (!sources) {
+        sources = new Set();
+        this.sourcesByTarget.set(targetEntityId, sources);
+      }
+      sources.add(path);
+    }
   }
 
-  private detachNote(path: string): boolean {
+  private detachNote(path: string): NoteIdentity | undefined {
     const note = this.notesByPath.get(path);
-    if (!note) return false;
+    if (!note) return undefined;
     this.notesByPath.delete(path);
     for (const id of note.ids) {
       const paths = this.pathsById.get(id)!;
       paths.delete(path);
       if (!paths.size) this.pathsById.delete(id);
     }
-    return true;
+    for (const { targetEntityId } of note.entity?.relations ?? []) {
+      const sources = this.sourcesByTarget.get(targetEntityId);
+      sources?.delete(path);
+      if (sources?.size === 0) this.sourcesByTarget.delete(targetEntityId);
+    }
+    return note;
   }
 
   private emit(): void {
-    const inboxEntities = this.getAll()
-      .filter((entity) => entity.type === 'idea' && entity.status === 'inbox')
-      .sort((first, second) => {
-        const dateDifference = Date.parse(second.createdAt) - Date.parse(first.createdAt);
-        return dateDifference || first.id.localeCompare(second.id);
-      });
-
-    this.inbox = Object.freeze(inboxEntities);
-
+    this.inbox = undefined;
+    // The scan updates identities synchronously. Views observe the completed inventory.
+    if (this.scanning) return;
     for (const listener of this.listeners) {
       listener();
     }

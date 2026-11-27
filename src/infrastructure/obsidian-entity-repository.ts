@@ -159,17 +159,25 @@ export class ObsidianEntityRepository
         if (!requireRefresh) console.error(`Thought Craft: could not read ${path}.`, error);
       }
       if (requireRefresh) throw error;
+    } finally {
+      if (this.revisions.get(path) === revision) this.revisions.delete(path);
     }
   }
 
-  removePath(path: string): void {
-    this.invalidate(path);
-    this.index.removePath(path);
+  removePath(path: string, includeDescendants = true): void {
+    this.invalidate(path, includeDescendants);
+    this.index.removePath(path, includeDescendants);
   }
 
   renamePath(oldPath: string, newPath: string): void {
-    this.invalidate(oldPath);
-    this.index.renamePath(oldPath, newPath);
+    const file = this.app.vault.getAbstractFileByPath(newPath);
+    const isFile = file instanceof TFile;
+    this.invalidate(oldPath, !isFile);
+    this.index.renamePath(oldPath, newPath, !isFile);
+    if (isFile) {
+      void this.syncFile(file);
+      return;
+    }
     for (const file of this.app.vault.getMarkdownFiles()) {
       if (file.path === newPath || file.path.startsWith(`${newPath}/`)) {
         void this.syncFile(file);
@@ -430,7 +438,7 @@ export class ObsidianEntityRepository
     if (path !== originalPath) {
       await this.app.fileManager.renameFile(file, path);
       this.invalidate(originalPath);
-      this.index.renamePath(originalPath, file.path);
+      this.index.renamePath(originalPath, file.path, false);
     }
     await this.syncFile(file);
   }
@@ -629,7 +637,7 @@ export class ObsidianEntityRepository
           throw new Error('The note identity or format needs review before moving it to trash.');
         this.assertCurrentFile(entityId, file);
         await this.app.vault.trash(file, false);
-        this.removePath(originalPath);
+        this.removePath(originalPath, false);
       });
     this.metadataWrites.set(entityId, operation);
     const cleanup = () => {
@@ -661,11 +669,12 @@ export class ObsidianEntityRepository
     }
   }
 
-  private invalidate(path: string): void {
-    this.revisions.set(path, ++this.clock);
-    for (const key of this.revisions.keys()) {
-      if (key.startsWith(`${path}/`)) {
-        this.revisions.set(key, ++this.clock);
+  private invalidate(path: string, includeDescendants = false): void {
+    this.clock++;
+    this.revisions.delete(path);
+    if (includeDescendants) {
+      for (const key of this.revisions.keys()) {
+        if (key.startsWith(`${path}/`)) this.revisions.delete(key);
       }
     }
   }

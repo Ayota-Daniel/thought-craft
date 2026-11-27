@@ -382,7 +382,9 @@ export default class ThoughtCraftPlugin extends Plugin {
         }),
       );
       this.registerEvent(
-        this.app.vault.on('delete', (file) => this.repository.removePath(file.path)),
+        this.app.vault.on('delete', (file) =>
+          this.repository.removePath(file.path, !(file instanceof TFile)),
+        ),
       );
       this.registerEvent(
         this.app.vault.on('rename', (file, oldPath) =>

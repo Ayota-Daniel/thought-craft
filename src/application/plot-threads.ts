@@ -2,7 +2,7 @@ import type { Entity } from '../domain/entity';
 import type { EntityRelation } from '../domain/entity-relation';
 import type { EntityIndex } from '../infrastructure/entity-index';
 import type { EntityRelationWriter } from './entity-relations';
-import { projectPlot } from './plot-query';
+import { projectPlot, type PlotScene } from './plot-query';
 
 export interface ThreadAssociation {
   readonly sourceId: string;
@@ -30,10 +30,17 @@ export function threadAssociations(scene: Entity, thread: Entity): ThreadAssocia
   ];
 }
 
+export interface ProjectedThread {
+  entity: Entity;
+  hasUnavailableLinks: boolean;
+  sequence: { scene: Entity; section: Entity }[];
+  unplaced: PlotScene[];
+}
+
 export function projectPlotThreads(
   index: Pick<EntityIndex, 'getAll' | 'getById'>,
   workspaceId: string,
-) {
+): ProjectedThread[] {
   const plot = projectPlot(index, workspaceId);
   const threads = index
     .getAll()
@@ -42,24 +49,51 @@ export function projectPlotThreads(
       (first, second) =>
         first.title.localeCompare(second.title) || first.id.localeCompare(second.id),
     );
-  return threads.map((entity) => {
-    const belongs = (scene: Entity) => threadAssociations(scene, entity).length > 0;
-    return {
-      entity,
-      hasUnavailableLinks:
-        entity.relationIssues.length > 0 ||
-        entity.relations.some(
-          (relation) => relation.type === 'related-to' && !index.getById(relation.targetEntityId),
-        ),
-      sequence: plot.sections.flatMap((section) =>
-        section.scenes.filter(belongs).map((scene) => ({ scene, section: section.entity })),
-      ),
-      unplaced: plot.unplaced.filter(({ entity: scene }) => belongs(scene)),
-    };
-  });
-}
+  const projections: ProjectedThread[] = threads.map((entity) => ({
+    entity,
+    hasUnavailableLinks: entity.relationIssues.length > 0,
+    sequence: [],
+    unplaced: [],
+  }));
+  const byId = new Map(projections.map((thread) => [thread.entity.id, thread]));
+  const threadsByScene = new Map<string, Set<ProjectedThread>>();
+  for (const thread of projections) {
+    for (const relation of thread.entity.relations) {
+      if (relation.type !== 'related-to') continue;
+      const target = index.getById(relation.targetEntityId);
+      if (!target) {
+        thread.hasUnavailableLinks = true;
+      } else if (target.type === 'scene' && target.workspaceId === workspaceId) {
+        let members = threadsByScene.get(target.id);
+        if (!members) {
+          members = new Set();
+          threadsByScene.set(target.id, members);
+        }
+        members.add(thread);
+      }
+    }
+  }
 
-export type ProjectedThread = ReturnType<typeof projectPlotThreads>[number];
+  function memberships(scene: Entity): Set<ProjectedThread> {
+    const members = threadsByScene.get(scene.id) ?? new Set<ProjectedThread>();
+    for (const relation of scene.relations) {
+      if (relation.type !== 'related-to') continue;
+      const thread = byId.get(relation.targetEntityId);
+      if (thread) members.add(thread);
+    }
+    return members;
+  }
+
+  for (const { entity: section, scenes } of plot.sections) {
+    for (const scene of scenes) {
+      for (const thread of memberships(scene)) thread.sequence.push({ scene, section });
+    }
+  }
+  for (const scene of plot.unplaced) {
+    for (const thread of memberships(scene.entity)) thread.unplaced.push(scene);
+  }
+  return projections;
+}
 
 /** A single association at a time, through the same writer used by Focus and Brainstorm. */
 export async function setThreadMembership(

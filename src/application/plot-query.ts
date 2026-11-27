@@ -25,6 +25,7 @@ export function projectPlot(index: Pick<EntityIndex, 'getAll' | 'getById'>, work
     .filter((entity) => entity.type === 'story-section')
     .sort(compareNarrativeOrder)
     .map((entity) => ({ entity, scenes: [] }));
+  const sectionsById = new Map(sections.map((section) => [section.entity.id, section]));
   const unplaced: PlotScene[] = [];
   const scenes = sortEntities(
     entities.filter((entity) => entity.type === 'scene'),
@@ -42,9 +43,7 @@ export function projectPlot(index: Pick<EntityIndex, 'getAll' | 'getById'>, work
     }
     if (target && placement?.order === null) issue = 'Narrative order is missing.';
     const section =
-      !issue && placement?.sectionId
-        ? sections.find((candidate) => candidate.entity.id === placement.sectionId)
-        : undefined;
+      !issue && placement?.sectionId ? sectionsById.get(placement.sectionId) : undefined;
     if (section) section.scenes.push(entity);
     else unplaced.push({ entity, issue });
   }
