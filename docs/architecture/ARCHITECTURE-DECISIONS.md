@@ -23,7 +23,17 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 
 ### Règles de maintenance
 
-À chaque milestone, lire ce registre, référencer les ADR concernées et enregistrer tout nouvel arbitrage durable avant clôture. Inclure contexte, décision, alternatives, bénéfices, coûts, preuve et condition de réexamen. Ne pas inscrire chaque petit changement CSS ou correction triviale. Ne pas réécrire silencieusement une décision passée : conserver son identifiant, ajouter une date et le lien vers la décision qui la remplace. Ne pas inventer une validation ni transformer un choix de l'assistant en choix du propriétaire. À chaque changement important, indiquer ce que l'indépendance d'Obsidian permettrait de simplifier et ce qui doit continuer à être garanti. Les références aux rapports sont à compléter avec les chemins et commits exacts lors de l'intégration au dépôt.
+À chaque milestone, lire ce registre, référencer les ADR concernées et enregistrer tout nouvel arbitrage durable avant clôture. Inclure contexte, décision, alternatives, bénéfices, coûts, preuve et condition de réexamen. Ne pas inscrire chaque petit changement CSS ou correction triviale. Ne pas réécrire silencieusement une décision passée : conserver son identifiant, ajouter une date et le lien vers la décision qui la remplace. Ne pas inventer une validation ni transformer un choix de l'assistant en choix du propriétaire. À chaque changement important, indiquer ce que l'indépendance d'Obsidian permettrait de simplifier et ce qui doit continuer à être garanti. En fin de milestone, relier les preuves disponibles au dépôt et noter les confirmations humaines séparément.
+
+### Portée des choix
+
+| Portée | Comment la lire |
+|---|---|
+| Invariant du produit | Vision et propriété du Markdown, identité, sûreté des écritures, séparation de la sémantique et des vues. Exemples ADR-001, ADR-003–004 et ADR-009–011. |
+| Contrainte d’Obsidian | Contrats de cache, évènements de Vault, type global par clé de Properties, cycle des panneaux et comportements YAML. Exemples ADR-016, ADR-022, ADR-031 et ADR-035. |
+| Compromis technique | Choix que les mesures, le contexte d’usage ou un autre hôte peuvent conduire à revoir. Exemples ADR-013–017 et ADR-027–028. |
+
+Les approbations attribuées aux échanges non archivés restent identifiées comme provenant de la version initiale. Les commits prouvent l’implémentation, les rapports prouvent les scénarios qu’ils décrivent, et la commande du propriétaire M14 confirme les seules orientations qu’elle énonce. L’original de 40 décisions est conservé dans le commit `a9ea5f0`.
 
 ## Index
 
@@ -68,6 +78,13 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - [ADR-038 — Garde d'activation, niveaux de validation et budget](#adr-038)
 - [ADR-039 — Code humainement maintenable et décisions proportionnées](#adr-039)
 - [ADR-040 — Documentation publique, licence et décisions historiques](#adr-040)
+- [ADR-041 — Configuration partagée et sauvegardes sérialisées](#adr-041)
+- [ADR-042 — Conserver les interactions sûres dans les vues volumineuses](#adr-042)
+- [ADR-043 — Notification unique après le scan initial](#adr-043)
+- [ADR-044 — Index inverse des relations dérivé par chemin source](#adr-044)
+- [ADR-045 — Calcul relationnel limité à la projection demandée](#adr-045)
+- [ADR-046 — Maintenir la lecture directe pour l’inventaire des identités](#adr-046)
+- [ADR-047 — Événements de fichier ciblés et révisions en vol](#adr-047)
 
 
 ## Décisions détaillées
@@ -83,7 +100,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Se limiter aux écrivains simplifierait le positionnement, mais contredirait la vision et réduirait les usages futurs. Communiquer par cas concrets plutôt que réduire le moteur.
 - **Implémentation et preuves :** Les vues génériques et Story facultatif sont rapportés comme préservés en M13B.
 - **Réexamen lors de l'autonomie :** Invariant. Réexaminer la communication commerciale, pas imposer une méthode de pensée.
-- **Sources à rattacher :** Discussions initiales ; arbitrage explicite après analyse Claude, M12 ; REPORT M13B.
+- **Preuves et références.** [rapport M13B](../milestones/M13B/REPORT.md) · mandat M14 §§ 1–2, confirmation du propriétaire.
 
 
 <a id="adr-002"></a>
@@ -96,7 +113,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Une application autonome parallèle et une abstraction universelle augmenteraient la maintenance sans besoin immédiat. Préparer l'évolution sans la réaliser maintenant.
 - **Implémentation et preuves :** Architecture domaine/application/infrastructure décrite dans M12A ; M13B conserve un modèle métier. Indépendance complète non démontrée.
 - **Réexamen lors de l'autonomie :** Adaptateur. Lors du projet autonome, recenser imports Obsidian, contrats de fichiers, index, notifications et éditeur ; extraire seulement les contrats utiles.
-- **Sources à rattacher :** Échanges d'octobre et novembre ; M12A ARCHITECTURE / HANDOFF à recouper ; REPORT M13B.
+- **Preuves et références.** [architecture M12A](../audits/M12A/ARCHITECTURE.md) · [composition actuelle](../../src/main.ts) · mandat M14 §§ 2 et 11.
 
 
 <a id="adr-003"></a>
@@ -109,7 +126,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Un stockage propriétaire peut faciliter certaines requêtes, mais réduit la lisibilité et la portabilité. Les scans et la synchronisation sont le coût du modèle fichier.
 - **Implémentation et preuves :** Notes historiques et conversion testées ; édition Obsidian V2 non vérifiée nativement.
 - **Réexamen lors de l'autonomie :** Invariant pour la portabilité. Une base de données autonome peut servir d'index/cache reconstructible ; tout autre changement de source de vérité nécessite une nouvelle décision et un plan d'export.
-- **Sources à rattacher :** M0, M12A, DATA-MODEL-V2 M13A, REPORT M13B.
+- **Preuves et références.** [M0](../m0-validation.md) (`e5bbe5d`) · [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [rapport M13B](../milestones/M13B/REPORT.md).
 
 
 <a id="adr-004"></a>
@@ -122,7 +139,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Un titre ou chemin comme identifiant serait simple mais fragile lors de renommages, collisions et déplacements. Le coût est une résolution d'identité et la détection des doublons.
 - **Implémentation et preuves :** Tests historiques et tests V1/V2 ; identité réelle d'un fichier jamais lisible inconnue.
 - **Réexamen lors de l'autonomie :** Invariant. L'application autonome peut choisir son générateur et index, mais doit conserver les identités importées.
-- **Sources à rattacher :** M0–M2 ; DATA-MODEL-V2 M13A ; M12D REPORT.
+- **Preuves et références.** [M0](../m0-validation.md) (`e5bbe5d`) · [rapport M12D](../audits/M12D/REPORT.md) (`297fc8e`) · [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md).
 
 
 <a id="adr-005"></a>
@@ -135,7 +152,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Des classes métier par type ou par domaine dupliqueraient le moteur. La configuration générique demande validation et gestion des collisions.
 - **Implémentation et preuves :** Implémentation historique rapportée ; V2 réutilise le même modèle ; fixtures hors Story en M13A.
 - **Réexamen lors de l'autonomie :** Invariant. Les nouvelles catégories de propriétés ou vues doivent être justifiées par les usages.
-- **Sources à rattacher :** Rapports M1–M4 à recouper ; DATA-MODEL-V2 M13A §§ définitions ; M13B.
+- **Preuves et références.** [M1](../m1-validation.md) (`2517df9`), [M3](../m3-validation.md) (`85785c1`) · [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [schema-values.test.ts](../../tests/schema-values.test.ts).
 
 
 <a id="adr-006"></a>
@@ -148,7 +165,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Le dossier comme identité serait plus intuitif mais lie la structure créative à l'arborescence physique. La séparation permet une organisation personnelle libre.
 - **Implémentation et preuves :** Fonctionnalités historiques préservées selon M12B/M13B ; retard du premier Workspace non reproduit sur banc.
 - **Réexamen lors de l'autonomie :** Invariant. L'hôte autonome peut présenter des espaces ou collections indépendamment du stockage.
-- **Sources à rattacher :** M4, limites redesign M12B, REPORT M12D.
+- **Preuves et références.** [M4](../m4-validation.md) (`999879a`) · [périmètre M12B](../redesign/M12B/PROTECTED-ZONES-CHECK.md) · [workspaces.test.ts](../../tests/workspaces.test.ts).
 
 
 <a id="adr-007"></a>
@@ -161,7 +178,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Une relation réciproque dupliquée facilite la lecture mais crée des risques de divergence. Le coût de la recherche inverse est compensable par un index dérivé.
 - **Implémentation et preuves :** Historique M2/M3 ; V2 préserve ordre, contenu, type et direction. Entrants par scan signalés dans l'audit M12A.
 - **Réexamen lors de l'autonomie :** Invariant. L'autonome peut utiliser une table/index inverse sans modifier la sémantique métier.
-- **Sources à rattacher :** M2–M4 ; DATA-MODEL-V2 M13A ; REPORT M13B.
+- **Preuves et références.** [M2](../m2-validation.md) (`ca710c3`), [M4](../m4-validation.md) (`999879a`) · [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [entity-relations.test.ts](../../tests/entity-relations.test.ts).
 
 
 <a id="adr-008"></a>
@@ -174,7 +191,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Une conversion destructrice évite deux cartes mais perd le contexte créatif. Le nombre d'entités augmente, acceptable tant que l'utilisateur le choisit.
 - **Implémentation et preuves :** Parcours historique et exigences de non-régression M12B/M12C.
 - **Réexamen lors de l'autonomie :** Invariant. Les futures opérations de conversion destructrice nécessitent un choix distinct et explicite.
-- **Sources à rattacher :** M2 ; prompt M12B, dialogues.
+- **Preuves et références.** [M2](../m2-validation.md) (`ca710c3`) · [create-from.test.ts](../../tests/create-from.test.ts) · [cartographie M12B](../redesign/M12B/FUNCTIONAL-MAPPING.md).
 
 
 <a id="adr-009"></a>
@@ -187,33 +204,33 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Fusionner disposition et données métier serait tentant, mais un déplacement visuel pourrait altérer le projet. Un stockage de disposition séparé doit rester fiable.
 - **Implémentation et preuves :** Persisté en configuration à M13B ; protection P0 ajoutée M12D.
 - **Réexamen lors de l'autonomie :** Invariant. L'autonome pourra changer le moteur graphique et le format des layouts sans réécrire le sens des relations.
-- **Sources à rattacher :** M5–M6 ; DATA-MODEL-V2 M13A ; REPORT M12D/M13B.
+- **Preuves et références.** [M5](../m5-validation.md) (`741cd92`), [M6](../m6-validation.md) (`62c3c99`) · [rapport M12D](../audits/M12D/REPORT.md) · [boards.test.ts](../../tests/boards.test.ts).
 
 
 <a id="adr-010"></a>
 ### ADR-010 — Story facultatif par Workspace
 
 **Identifiant :** ADR-010  
-**Statut / origine :** Validée / retenue techniquement · M7
+**Statut / origine :** Retenue techniquement à M7 · facultativité réaffirmée dans le mandat M14
 
 - **Décision :** Activation explicite ; ne pas activer automatiquement à la migration et ne pas imposer la navigation Story aux Workspaces non narratifs.
 - **Alternatives et compromis :** Intégrer Story au cœur réduirait les adaptations de vues mais enfermerait le produit dans la narration.
 - **Implémentation et preuves :** M7 livré historiquement ; Workspace non narratif testé en M12B et modèle commun M13B.
 - **Réexamen lors de l'autonomie :** Invariant. La future application doit laisser le choix des environnements créatifs.
-- **Sources à rattacher :** M7 ; arbitrages M12 ; REPORT M13B.
+- **Preuves et références.** [M7](../m7-validation.md) (`f1bf711`) · [rapport M13B](../milestones/M13B/REPORT.md) · [story.test.ts](../../tests/story.test.ts) · M14 § 2 confirme l’orientation généraliste.
 
 
 <a id="adr-011"></a>
 ### ADR-011 — Plot et ordre narratif indépendants de Brainstorm
 
 **Identifiant :** ADR-011  
-**Statut / origine :** Validée / retenue techniquement · M8
+**Statut / origine :** Retenue techniquement à M8 · invariant préservé par M12D et M13B
 
 - **Décision :** Les scènes peuvent rester Unplaced ; sections et rangs narratifs espacés sont persistés dans l'extension `bs_story` puis `tc_story`. Déplacer une carte Brainstorm n'altère pas les rangs Plot et réciproquement.
 - **Alternatives et compromis :** Une seule disposition serait plus simple mais confondrait exploration spatiale et ordre de narration. Deux vues doivent rester cohérentes sans être identiques.
 - **Implémentation et preuves :** Tests historiques et vérifications de rangs/coordonnées M12D–M13B.
 - **Réexamen lors de l'autonomie :** Invariant. Une future timeline ou autre vue doit distinguer ordre métier et layout.
-- **Sources à rattacher :** M8–M10 ; DATA-MODEL-V2 M13A ; REPORT M12D.
+- **Preuves et références.** [M8](../m8-validation.md) (`b9eca62`), [M10](../m10-validation.md) (`d356a31`) · [plot.test.ts](../../tests/plot.test.ts) · [rapport M12D](../audits/M12D/REPORT.md).
 
 
 <a id="adr-012"></a>
@@ -222,11 +239,11 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 **Identifiant :** ADR-012  
 **Statut / origine :** Retenue techniquement · M9
 
-- **Décision :** Les fils sont des entités. L'appartenance scène–fil est dérivée des associations existantes ; les rapports historiques décrivent `related-to` interprété dans les deux orientations pour cette projection, sans supprimer la direction du moteur. À confirmer dans le code avant extension.
+- **Décision :** Les fils sont des entités. L'appartenance scène–fil est dérivée des associations existantes ; les rapports historiques décrivent `related-to` interprété dans les deux orientations pour cette projection, sans supprimer la direction du moteur. Confirmé dans la projection et le cas d’usage de retrait.
 - **Alternatives et compromis :** Créer un stockage séparé des appartenances dédoublerait la relation. La projection doit définir précisément ses règles, sans inventer des événements narratifs.
-- **Implémentation et preuves :** Associations préservées M13B ; règle exacte historique à recouper.
+- **Implémentation et preuves :** M9 et le code actuel emploient uniquement `related-to` en lecture bidirectionnelle. Les autres types conservent leur sens.
 - **Réexamen lors de l'autonomie :** Invariant pour la source de vérité ; réévaluer la règle d'association si une relation spécialisée devient nécessaire.
-- **Sources à rattacher :** M9 (rapport historique à recouper) ; DATA-MODEL-V2 M13A.
+- **Preuves et références.** [M9](../m9-validation.md) (`b9eca62`) · [règle de membership](../../src/application/plot-threads.ts) · [plot-threads.test.ts](../../tests/plot-threads.test.ts).
 
 
 <a id="adr-013"></a>
@@ -235,11 +252,11 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 **Identifiant :** ADR-013  
 **Statut / origine :** Retenue techniquement · M12B/C
 
-- **Décision :** Le métier du Plot affiche au plus six fils sélectionnés ; couleurs dérivées, sans données persistantes. Le filtrage et les associations au-delà du sixième restent disponibles. La représentation ne doit pas signifier progression ou abandon d'intrigue.
+- **Décision :** L’interface du Plot affiche au plus six colonnes de fils sélectionnés ; couleurs dérivées, sans données persistantes. Le filtrage et les associations au-delà du sixième restent disponibles. La représentation ne doit pas signifier progression ou abandon d'intrigue.
 - **Alternatives et compromis :** Une matrice illimitée coûte de l'espace et du rendu ; le plafond est seulement visuel, pas métier.
 - **Implémentation et preuves :** Septième fil testé en DOM simulé M12C ; acceptation native et ergonomique à confirmer.
 - **Réexamen lors de l'autonomie :** Réévaluer selon les projets réels et lors de la finition visuelle ; l'autonome n'est pas tenu au plafond de six.
-- **Sources à rattacher :** HANDOFF M12B ; VALIDATION M12C.
+- **Preuves et références.** [passation M12B](../redesign/M12B/HANDOFF.md) (`b6230b6`) · [validation M12C](../audits/M12C/VALIDATION.md) (`69a173c`).
 
 
 <a id="adr-014"></a>
@@ -250,9 +267,9 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 
 - **Décision :** Préserver le contenu, vérifier l'identité et les préconditions avant écriture ; détecter les états périmés et les échecs partiels ; permettre la reprise. Ne pas prétendre qu'une opération multi-fichiers est atomique si elle ne l'est pas.
 - **Alternatives et compromis :** Une transaction implicite simplifierait l'UI mais masquerait les risques réels d'I/O. Le coût de la prudence est un parcours de récupération et des diagnostics.
-- **Implémentation et preuves :** M10 : 439 tests annoncés historiquement ; mécanismes renforcés en M12D/M13B ; concurrence native non validée.
+- **Implémentation et preuves :** Rapport M10 : 439 tests sur 19 fichiers ; mécanismes renforcés en M12D/M13B ; concurrence native non validée.
 - **Réexamen lors de l'autonomie :** Invariant. Un stockage autonome transactionnel pourrait offrir de vraies transactions et simplifier la récupération, avec preuves.
-- **Sources à rattacher :** M9/M10, M12A, M13A MIGRATION-PLAN.
+- **Preuves et références.** [M9](../m9-validation.md), [M10](../m10-validation.md) (`d356a31`) · [repository-hardening.test.ts](../../tests/repository-hardening.test.ts) · [plan de migration M13A](../milestones/M13A/MIGRATION-PLAN.md).
 
 
 <a id="adr-015"></a>
@@ -263,9 +280,9 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 
 - **Décision :** Index dérivé reconstructible. Recherche directe ID/chemin via Maps complémentaires lorsque nécessaire, et index inverse des relations si les mesures le justifient. Ne pas introduire d'index persistant concurrent des notes.
 - **Alternatives et compromis :** Scan simple adapté aux petits volumes ; coût croissant sur grands coffres. Des Maps supplémentaires nécessitent des invariants de mise à jour et de mémoire.
-- **Implémentation et preuves :** M12D possède déjà deux tables de revendications d'identité par chemin/ID ; M14 doit inspecter leur rôle réel avant d'ajouter quoi que ce soit. Reconstruction M12A : 5,44 s médiane sur 25 000 notes synthétiques hors UI.
+- **Implémentation et preuves :** M12D possède déjà deux tables de revendications d'identité par chemin/ID ; M14 confirme leurs accès directs et ajoute seulement la recherche inverse des sources. Reconstruction M12A : 5,44 s médiane sur 25 000 notes synthétiques hors UI.
 - **Réexamen lors de l'autonomie :** Invariant pour les données dérivées ; réévaluer structures et coûts dans l'hôte autonome. Éviter la duplication des tables existantes.
-- **Sources à rattacher :** M12A performance, REPORT M12D § P1, échanges M14.
+- **Preuves et références.** [mesures M12A](../audits/M12A/PERFORMANCE-BASELINE.md) · [rapport M12D](../audits/M12D/REPORT.md) (`297fc8e`) · [ADR-043](#adr-043), [ADR-044](#adr-044) et [ADR-047](#adr-047) pour les suites concrètes.
 
 
 <a id="adr-016"></a>
@@ -276,9 +293,9 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 
 - **Décision :** Évaluer MetadataCache pour réduire les lectures inutiles, avec relecture ciblée ou attente quand le cache est absent, périmé ou incomplet. Ne jamais utiliser un cache incomplet comme preuve de suppression ou d'unicité.
 - **Alternatives et compromis :** Les lectures directes peuvent coûter cher ; un cache accélère l'identification mais ne garantit ni fraîcheur ni fidélité de la syntaxe YAML.
-- **Implémentation et preuves :** Pas d'implémentation M14 vérifiée à ce jour.
+- **Implémentation et preuves :** M14 conserve les lectures directes après évaluation. Le cache reste utilisé pour résoudre les WikiLinks dérivés.
 - **Réexamen lors de l'autonomie :** Adaptateur. L'autonome peut contrôler son parseur et son cache, et définir un contrat de fraîcheur plus précis.
-- **Sources à rattacher :** Analyse M12A ; direction M14 ; garde-fous M12D/M13B.
+- **Preuves et références.** [architecture M12A](../audits/M12A/ARCHITECTURE.md) · [validation M13B](../milestones/M13B/VALIDATION.md) · [ADR-046](#adr-046) pour l’issue de l’évaluation M14.
 
 
 <a id="adr-017"></a>
@@ -289,9 +306,9 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 
 - **Décision :** Optimiser localement les rendus et recalculs inutiles. Ne pas suspendre les vues simplement parce qu'elles n'ont pas le focus ; plusieurs panneaux peuvent être visibles. Pas de refonte globale des notifications sans profilage.
 - **Alternatives et compromis :** Une architecture d'événements plus complexe ou un système de visibilité n'est pas nécessaire si une correction simple suffit.
-- **Implémentation et preuves :** M12C : Inbox 1 422 → 545 ms en DOM simulé ; Plot 627 → 632 ms. Temps total natif non vérifié. M14 doit mesurer de nouveau.
+- **Implémentation et preuves :** M12C : Inbox 1 422 → 545 ms en DOM simulé ; Plot 627 → 632 ms. Temps total natif non vérifié. M14 mesure le moteur sur un banc distinct avec fichiers générés, sans conclure sur le rendu.
 - **Réexamen lors de l'autonomie :** Adaptateur pour le cycle de vie des panneaux Obsidian ; invariant pour la préservation des états et données.
-- **Sources à rattacher :** PERFORMANCE-COMPARISON M12C ; M13B VALIDATION.
+- **Preuves et références.** [mesures M12C](../audits/M12C/PERFORMANCE-COMPARISON.md) (`e70bd2c`) · [ADR-043](#adr-043) et [ADR-045](#adr-045).
 
 
 <a id="adr-018"></a>
@@ -304,7 +321,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Canvas peut améliorer certaines formes d'interopérabilité, mais maintenir deux représentations et traduire les métadonnées ajoute du travail sans demande concrète.
 - **Implémentation et preuves :** React Flow conservé pendant M12B ; intégration Canvas explicitement reportée.
 - **Réexamen lors de l'autonomie :** Réévaluer seulement si besoin utilisateur concret ou limitation mesurée. L'autonome peut garder React Flow sans dépendre de Canvas.
-- **Sources à rattacher :** Décision explicite du propriétaire après analyse Claude, M12.
+- **Preuves et références.** [M5](../m5-validation.md) (`741cd92`) · [zones protégées M12B](../redesign/M12B/PROTECTED-ZONES-CHECK.md) · M14 § 15 réaffirme la direction.
 
 
 <a id="adr-019"></a>
@@ -317,7 +334,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Tout dans `data.json` est simple mais moins portable ; plusieurs fichiers facilitent sauvegarde et partage, augmentent les risques de conflits et la complexité de persistance.
 - **Implémentation et preuves :** M13B conserve le stockage de configuration ; séparation générale non implémentée.
 - **Réexamen lors de l'autonomie :** Adaptateur/réévaluer. L'autonome peut définir un répertoire de projet et son format sans suivre `.obsidian/plugins`, tout en important le stockage plugin.
-- **Sources à rattacher :** Décision explicite M12 ; DATA-MODEL-V2 M13A ; M13B.
+- **Preuves et références.** [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [rapport M13B](../milestones/M13B/REPORT.md) · périmètre M14 § 15. L’emplacement futur relève de M15.
 
 
 <a id="adr-020"></a>
@@ -330,7 +347,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Un framework universel immédiat serait prématuré ; des modules indépendants par domaine dupliqueraient le moteur. Tester les mécanismes génériques par plusieurs cas réels.
 - **Implémentation et preuves :** Fixtures conceptuelles Game Design, Research, Project Design M13A ; pas de templates disponibles au-delà des capacités existantes.
 - **Réexamen lors de l'autonomie :** Invariant pour la configurabilité. Réévaluer formats et extension de vues quand de vrais templates sont construits.
-- **Sources à rattacher :** Vision et arbitrage M12 ; EXAMPLES/VALIDATION M13A.
+- **Preuves et références.** [exemples M13A](../milestones/M13A/EXAMPLES.md) (`0e7a544`) · M14 §§ 2 et 15. Les numéros de milestones futurs restent indicatifs.
 
 
 <a id="adr-021"></a>
@@ -343,7 +360,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Tout porter dès maintenant consomme du temps au détriment du cœur. Le grand écran d'un mobile ne garantit pas la disponibilité des APIs.
 - **Implémentation et preuves :** Support mobile non activé ni validé à M13B.
 - **Réexamen lors de l'autonomie :** Adaptateur. Réévaluer l'interface et les capacités pour l'application autonome, tablettes et grands écrans.
-- **Sources à rattacher :** Décision explicite du propriétaire M12.
+- **Preuves et références.** [M11](../m11-validation.md) (`16a577d`) · restriction actuelle dans [manifest.json](../../manifest.json) · M14 § 15. La portée mobile future provient du registre d’origine.
 
 
 <a id="adr-022"></a>
@@ -356,7 +373,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Imposer une identité fixe augmente la fidélité à une maquette, mais réduit l'intégration et le contrôle de l'utilisateur. L'accent autonome pourra être différent.
 - **Implémentation et preuves :** Tokens et CSS implémentés selon M12B/M12C ; thèmes communautaires et recette native C non confirmés.
 - **Réexamen lors de l'autonomie :** Adaptateur. Choisir les tokens/polices de l'application autonome librement, garder thèmes et accessibilité comme objectifs.
-- **Sources à rattacher :** DESIGN-IMPLEMENTATION M12B ; M12C.
+- **Preuves et références.** [intégration M12B](../redesign/M12B/DESIGN-IMPLEMENTATION.md) (`919cec2`) · [validations M12C](../audits/M12C/VALIDATION.md).
 
 
 <a id="adr-023"></a>
@@ -369,7 +386,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Le redesign M12B préserve le moteur mais sa fidélité visuelle n'a pas été acceptée. Ne pas multiplier les travaux cosmétiques maintenant.
 - **Implémentation et preuves :** UX-001 à UX-004 documentés ; original HTML non versionné selon M12D.
 - **Réexamen lors de l'autonomie :** Réévaluer à M20. L'autonome peut avoir un design différent si choisi explicitement ; l'acceptation doit rester humaine.
-- **Sources à rattacher :** Retour utilisateur avec captures ; VISUAL-BACKLOG M12D.
+- **Preuves et références.** [recette humaine M12C](../audits/M12C/HUMAN-ACCEPTANCE.md) · [UX-001 à UX-004](../design/VISUAL-BACKLOG.md) (`1ce95bc`) · M14 § 15.
 
 
 <a id="adr-024"></a>
@@ -382,7 +399,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Une suppression hors session peut laisser une position dormante. Quelques données inutilisées sont préférables à une perte irréversible ; pas de garbage collector supplémentaire sans besoin.
 - **Implémentation et preuves :** Repros M12D corrigées sur banc ; tests M13B V1/V2 ; natif bloqué.
 - **Réexamen lors de l'autonomie :** Invariant. Un stockage autonome peut fournir des preuves de suppression plus fortes (transactions/tombstones) et rendre le nettoyage plus sûr.
-- **Sources à rattacher :** REPORT M12D §§ P0 ; REPORT/VALIDATION M13B.
+- **Preuves et références.** [rapport M12D](../audits/M12D/REPORT.md) (`297fc8e`) · [validation M13B](../milestones/M13B/VALIDATION.md) · [note-identity-recovery.test.ts](../../tests/note-identity-recovery.test.ts).
 
 
 <a id="adr-025"></a>
@@ -395,7 +412,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** L'utilisateur doit résoudre le conflit. Une note jamais lue peut contenir un UUID encore inconnu ; la protection porte sur les identités observables.
 - **Implémentation et preuves :** Tests M12D et mixtes M13B ; natif non validé.
 - **Réexamen lors de l'autonomie :** Invariant. L'autonome pourrait empêcher la duplication lors d'une opération contrôlée et offrir un résolveur explicite, mais les imports et fichiers externes restent à vérifier.
-- **Sources à rattacher :** REPORT M12D §§ P1 ; REPORT M13B.
+- **Preuves et références.** [rapport M12D](../audits/M12D/REPORT.md) (`297fc8e`) · [rapport M13B](../milestones/M13B/REPORT.md) (`af23deb`) · [m13b-integration.test.ts](../../tests/m13b-integration.test.ts).
 
 
 <a id="adr-026"></a>
@@ -408,7 +425,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Une migration générale par remplacement textuel serait simple mais destructive. Un contrat explicite permet compatibilité et diagnostics.
 - **Implémentation et preuves :** Lecteur V1/V2 intégré ; création V1 par défaut, V2 réservée au pilote ; conversion réelle native non vérifiée.
 - **Réexamen lors de l'autonomie :** Invariant pour le versionnement et la compatibilité ; réévaluer le contrat d'export/import autonome sans casser les notes historiques.
-- **Sources à rattacher :** DATA-MODEL-V2 M13A ; REPORT M13B.
+- **Preuves et références.** [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) (`0e7a544`) · [contrat M13B](../milestones/M13B/DATA-MODEL-V2.md) · [enveloppes](../../src/infrastructure/data-model-v2/envelope.ts).
 
 
 <a id="adr-027"></a>
@@ -421,7 +438,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Deux moteurs séparés multiplieraient les divergences ; la compatibilité ajoute des adaptateurs et des tests.
 - **Implémentation et preuves :** Coexistence testée sur coffres isolés sans écriture de notes au chargement ; activation V2 générale suspendue.
 - **Réexamen lors de l'autonomie :** Adaptateur. L'autonome peut sélectionner un format de création propre après validation et conserver des importateurs pour les anciennes versions.
-- **Sources à rattacher :** REPORT/VALIDATION M13B.
+- **Preuves et références.** [rapport M13B](../milestones/M13B/REPORT.md) (`af23deb`) · [adaptateur de lecture](../../src/infrastructure/data-model-v2/stored-note.ts) · [m13b-integration.test.ts](../../tests/m13b-integration.test.ts).
 
 
 <a id="adr-028"></a>
@@ -434,7 +451,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** L'imbrication V1 facilite le namespace mais limite Properties/Bases et autres outils. Le format plat impose des collisions et des contraintes de types.
 - **Implémentation et preuves :** Lecture/édition V2 sur banc et pilote. Édition Properties/Bases/Dataview non validée dans Obsidian réel.
 - **Réexamen lors de l'autonomie :** Adaptateur. L'autonome peut gérer des types par définition plutôt que par clé globale, mais préserver import/export lisible et la distinction définition/valeur.
-- **Sources à rattacher :** DATA-MODEL-V2 M13A ; REPORT M13B.
+- **Preuves et références.** [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [contrat M13B](../milestones/M13B/DATA-MODEL-V2.md) · [data-model-v2.test.ts](../../tests/data-model-v2.test.ts).
 
 
 <a id="adr-029"></a>
@@ -447,7 +464,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Les outils externes ne voient pas directement une valeur héritée absente ; matérialiser tous les défauts dupliquerait les données et empêcherait leur évolution naturelle.
 - **Implémentation et preuves :** Tests M13A/B ; rendu natif à confirmer.
 - **Réexamen lors de l'autonomie :** Invariant pour la distinction explicite/héritée. L'autonome peut exposer les valeurs résolues dans ses vues et exports calculés sans les rendre explicites.
-- **Sources à rattacher :** DATA-MODEL-V2 M13A ; REPORT M13B.
+- **Preuves et références.** [M3](../m3-validation.md) · [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [m13b-integration.test.ts](../../tests/m13b-integration.test.ts).
 
 
 <a id="adr-030"></a>
@@ -460,7 +477,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Plus de décisions de migration ; éviter de polluer tous les noms natifs et de perdre des propriétés. Pas de registre global supplémentaire sans nécessité ; cohérence des futures entités à vérifier.
 - **Implémentation et preuves :** Tests de collisions M13A/B ; catalogue natif non disponible de façon vérifiée hors pilote.
 - **Réexamen lors de l'autonomie :** Adaptateur. Dans l'autonome les types peuvent être attachés à des IDs, et les noms peuvent coïncider si la présentation est non ambiguë ; la compatibilité YAML continue d'exiger des clés non destructives.
-- **Sources à rattacher :** DECISIONS/EXAMPLES M13A ; REPORT M13B.
+- **Preuves et références.** [décisions M13A](../milestones/M13A/DECISIONS.md) · [writers natifs](../../src/infrastructure/data-model-v2/edit-properties.ts) · [m13b-integration.test.ts](../../tests/m13b-integration.test.ts).
 
 
 <a id="adr-031"></a>
@@ -473,7 +490,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Un nom de propriété peut être associé à un type à l'échelle du coffre ; les valeurs YAML ne suffisent pas à distinguer toutes les inférences. Le blocage restreint temporairement de nouvelles opérations V2.
 - **Implémentation et preuves :** Disponible seulement dans le pilote selon REPORT M13B.
 - **Réexamen lors de l'autonomie :** Adaptateur. L'autonome peut gérer son propre registre de types sans restriction d'Obsidian ; conserver le contrôle des collisions aux frontières d'import/export.
-- **Sources à rattacher :** DECISIONS M13A ; REPORT M13B.
+- **Preuves et références.** [décisions M13A](../milestones/M13A/DECISIONS.md) · [vérification du catalogue](../../src/infrastructure/data-model-v2/obsidian-keys.ts) (`af23deb`) · [validation M13B](../milestones/M13B/VALIDATION.md).
 
 
 <a id="adr-032"></a>
@@ -486,7 +503,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Un rejet global serait plus simple mais empêcherait la correction de la note ; une coercition silencieuse détruirait l'intention de l'utilisateur.
 - **Implémentation et preuves :** Validé sur banc M13B ; édition Properties native à vérifier.
 - **Réexamen lors de l'autonomie :** Invariant. L'autonome peut contrôler les saisies à la source tout en restant tolérant aux fichiers importés ou externes.
-- **Sources à rattacher :** REPORT M13B ; contrat M13A.
+- **Preuves et références.** [rapport M13B](../milestones/M13B/REPORT.md) · [projection de propriétés](../../src/infrastructure/data-model-v2/properties.ts) · [m13b-integration.test.ts](../../tests/m13b-integration.test.ts).
 
 
 <a id="adr-033"></a>
@@ -499,7 +516,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** La projection affichée évite les écritures dérivées mais ne fournit pas l'interopérabilité native recherchée. Une liste stockée augmente le risque de divergence et exige preuve de provenance. WikiLinks imbriqués moins adaptés aux Properties.
 - **Implémentation et preuves :** M13B affiche et signale ; fixture `links` préremplie. Graphe, rétroliens et résolution native non vérifiés.
 - **Réexamen lors de l'autonomie :** Adaptateur. Dans l'autonome, le graphe/rétroliens peuvent dériver directement des relations UUID, sans stocker de WikiLinks. Les liens ordinaires restent une couche distincte ; export natif peut conserver une projection.
-- **Sources à rattacher :** DECISIONS M13A §§ relations ; REPORT/VALIDATION M13B. Réexamen demandé explicitement par le propriétaire dans le présent échange.
+- **Preuves et références.** [décisions M13A](../milestones/M13A/DECISIONS.md) · [projection Obsidian](../../src/infrastructure/data-model-v2/obsidian-links.ts) · [validation M13B](../milestones/M13B/VALIDATION.md) · M14 § 15.
 
 
 <a id="adr-034"></a>
@@ -512,7 +529,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** La synchronisation bidirectionnelle serait complexe et pourrait créer/supprimer des relations involontairement. Le coût est la présence possible d'un lien périmé à signaler.
 - **Implémentation et preuves :** Card signale les divergences sans écrire. Renommages automatiques Obsidian et confirmations de régénération non validés.
 - **Réexamen lors de l'autonomie :** Adaptateur. Supprimer le besoin de synchroniser deux représentations si l'autonome dérive son graphe de l'UUID ; conserver contrôle lors des exports.
-- **Sources à rattacher :** DECISIONS M13A ; REPORT M13B ; recommandation précédente de l'assistant à valider.
+- **Preuves et références.** [décisions M13A](../milestones/M13A/DECISIONS.md) · [rapport M13B](../milestones/M13B/REPORT.md) · [fixture liens](../../tests/fixtures/m13b/links/Source.md). La publication reste un arbitrage ouvert.
 
 
 <a id="adr-035"></a>
@@ -525,7 +542,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Certains fichiers valides peuvent être refusés, y compris faux positifs conservateurs. La normalisation du YAML n'est pas équivalente à une préservation de syntaxe.
 - **Implémentation et preuves :** M13A détecte et bloque des constructions ; pilote M13B teste conservation de valeurs/corps ; comportement de l'éditeur réel Obsidian et annotations à vérifier.
 - **Réexamen lors de l'autonomie :** Adaptateur. L'autonome pourra utiliser un éditeur YAML préservant les tokens/CST ou un format interne distinct. Assouplir un blocage uniquement après preuve de conservation ; ne pas sacrifier les annotations.
-- **Sources à rattacher :** MIGRATION-PLAN M13A ; VALIDATION M13B. Exemple demandé explicitement par le propriétaire.
+- **Preuves et références.** [plan M13A](../milestones/M13A/MIGRATION-PLAN.md) · [codec](../../src/infrastructure/data-model-v2/markdown.ts) · [validation M13B](../milestones/M13B/VALIDATION.md).
 
 
 <a id="adr-036"></a>
@@ -538,7 +555,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** La prudence peut bloquer tout un lot et impose un travail explicite ; évite d'appliquer un plan devenu faux. Pas de garantie de transaction globale sur le coffre.
 - **Implémentation et preuves :** Pilote isolé M13B : 8 notes converties, 0 au rejeu ; tests d'interruption et concurrence observables. Validation native restante.
 - **Réexamen lors de l'autonomie :** Invariant pour les garanties. L'autonome peut utiliser des transactions ou des locks plus forts, et des lots partiels si leur sécurité est démontrée.
-- **Sources à rattacher :** MIGRATION-PLAN M13A ; REPORT/VALIDATION M13B.
+- **Preuves et références.** [plan M13A](../milestones/M13A/MIGRATION-PLAN.md) · [pilote M13B](../milestones/M13B/MIGRATION.md) · [m13b-integration.test.ts](../../tests/m13b-integration.test.ts).
 
 
 <a id="adr-037"></a>
@@ -551,7 +568,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** La restauration peut exiger une fusion humaine ; évite de perdre des créations ou modifications postérieures.
 - **Implémentation et preuves :** 8 notes restaurées avec empreintes originales ; tests sur fichiers temporaires ; Obsidian natif non vérifié.
 - **Réexamen lors de l'autonomie :** Invariant. Un système autonome peut proposer snapshots et transactions, mais ne doit pas écraser silencieusement les modifications.
-- **Sources à rattacher :** REPORT/VALIDATION M13B.
+- **Preuves et références.** [sauvegarde et restauration M13B](../milestones/M13B/MIGRATION.md) · [m13b-integration.test.ts](../../tests/m13b-integration.test.ts) (`af23deb`).
 
 
 <a id="adr-038"></a>
@@ -560,11 +577,11 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 **Identifiant :** ADR-038  
 **Statut / origine :** Retenue techniquement · M12C–M13B
 
-- **Décision :** Différencier tests unitaires, DOM, fichiers réels, intégration native et recette humaine. Les ZIP M13B sont pour coffres jetables ; création V2 et application de migration réservées au pilote. Pas de fusion/main, utilisation réelle V2 ou release avant les validations requises. Garder le seuil m10 de 8 s, sans masquer les régressions.
+- **Décision :** Différencier tests unitaires, DOM, fichiers réels, intégration native et recette humaine. Les ZIP M13B sont pour coffres jetables ; création V2 et application de migration réservées au pilote. Aucune fusion ni publication réalisée. Le feu vert pour activer V2, fusionner ou publier reste soumis à la recette et au propriétaire. Garder le seuil m10 de 8 s, sans masquer les régressions.
 - **Alternatives et compromis :** Le blocage Electron ProcessSingleton socket() EPERM limite les preuves. Poursuivre les features sur branche isolée sans déclarer la migration prête ; un seul préflight si l'environnement n'a pas changé.
 - **Implémentation et preuves :** 552 tests M13B, pilote sur disque ; préflight natif bloqué. Location Enter, premier Workspace, M7/v8, m10 et interopérabilité natifs ouverts.
 - **Réexamen lors de l'autonomie :** Adaptateur pour les smokes Obsidian. Pour l'autonome définir des tests d'intégration et budgets propres, comparables et explicites.
-- **Sources à rattacher :** VALIDATION M12C/D et M13A/B ; REPORT M13B.
+- **Preuves et références.** [mesures M12C](../audits/M12C/PERFORMANCE-COMPARISON.md) · [validation M13B](../milestones/M13B/VALIDATION.md) · [smoke m10](../../scripts/smoke-m10.mjs) · M14 §§ 13–15.
 
 
 <a id="adr-039"></a>
@@ -577,7 +594,7 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 - **Alternatives et compromis :** Le code généré rapidement n'est pas automatiquement maintenable ; limiter les refactorings spéculatifs et garder des interfaces simples.
 - **Implémentation et preuves :** Convention demandée pour les prompts et milestones ; pas de preuve exhaustive de conformité du dépôt.
 - **Réexamen lors de l'autonomie :** Invariant. Le passage autonome n'est pas une excuse pour une réécriture générale.
-- **Sources à rattacher :** Instruction du propriétaire depuis les premiers milestones ; réaffirmée après analyse Claude.
+- **Preuves et références.** [instructions du dépôt](../../AGENTS.md) · mandat M14 § 16.
 
 
 <a id="adr-040"></a>
@@ -588,15 +605,85 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 
 - **Décision :** README public court (vision, slogan, fonctionnalités, installation), archiver le README historique. Licence MPL-2.0 retenue, à vérifier dans le dépôt avant publication. Conserver les rapports et ce registre dans le dépôt. La licence réelle et les droits des dépendances/contributions devront être vérifiés avant une exploitation autonome.
 - **Alternatives et compromis :** Le README historique est utile aux développeurs mais trop long pour le public. MPL-2.0 représente un choix distinct de l'architecture et du modèle économique.
-- **Implémentation et preuves :** Choix MPL-2.0 exprimé le 26 novembre ; application effective non démontrée par M13B. Ce registre est une première version à intégrer.
+- **Implémentation et preuves :** Choix MPL-2.0 exprimé le 26 novembre ; Le commit M13B ne contient aucun fichier LICENSE à la racine. Le registre est intégré en M14. Le README n’est pas modifié par M14.
 - **Réexamen lors de l'autonomie :** Réévaluer les implications de distribution, dépendances et contributions avant l'application autonome, sans supposer que les droits d'auteur de tiers appartiennent au projet.
-- **Sources à rattacher :** Échanges du 26 novembre (licence et README) ; demande actuelle de registre.
+- **Preuves et références.** [M11](../m11-validation.md) et [liste de publication](../community-submission-checklist.md) · échange du 26 novembre « Quel type de licence… » (MPL-2.0) · mandat M14 § 4.
+
+<a id="adr-041"></a>
+### ADR-041 — Configuration partagée et sauvegardes sérialisées
+
+**Statut.** Retenue techniquement, M4–M10, documentée rétrospectivement en M14.
+
+- **Contexte et décision.** Types, Workspaces et dispositions ont des writers distincts. Les fusionner dans une file de sauvegarde commune évite qu’un instantané périmé écrase une autre section. Les services publient après succès et conservent les entrées inconnues.
+- **Alternatives, limites et réexamen.** Des écritures concurrentes directes peuvent perdre des données. Des fichiers indépendants limiteraient le couplage mais nécessiteraient des garanties de reprise. Réexaminer en M15 après inventaire, conservation des champs inconnus et tests d’interruption, sans présumer d’atomicité.
+- **Autonomie.** Le stockage peut changer. La séparation métier et l’ordre publication/persistance doivent rester.
+- **Preuves.** [M4](../m4-validation.md) (`999879a`) · [M10](../m10-validation.md) · [tests des Workspaces](../../tests/workspaces.test.ts) · [tests des boards](../../tests/boards.test.ts).
+
+<a id="adr-042"></a>
+### ADR-042 — Conserver les interactions sûres dans les vues volumineuses
+
+**Statut.** Retenue techniquement, M6.5–M6.6, documentée rétrospectivement en M14.
+
+- **Contexte et décision.** Borner les lignes de l’Inbox par pagination. Les sélections de masse portent sur des éléments visibles et réévalués avant action. Les suppressions vont à la corbeille, avec résultat par note. Le Focus Brainstorm montre les voisins directs des racines choisies.
+- **Alternatives, limites et réexamen.** Le rendu intégral et l’expansion récursive aggraveraient le coût et la lisibilité. Garder les filtres et sélections locaux. Envisager une autre présentation si des mesures natives ou de vrais usages dépassent la pagination actuelle.
+- **Autonomie.** Adapter la corbeille et les panneaux à l’hôte. Préserver le périmètre des sélections, les opérations explicites et la reprise partielle.
+- **Preuves.** [M6.5](../m6-5-validation.md) (`2b7633f`) · [M6.6](../m6-6-validation.md) (`2f47570`) · [tests de pagination](../../tests/inbox-pagination.test.ts).
+
+<a id="adr-043"></a>
+### ADR-043 — Notification unique après le scan initial
+
+**Statut.** Compromis technique implémenté et testé en M14.
+
+- **Contexte et décision.** M13B relançait un tri Inbox et les abonnés après chaque note reconnue. Mettre à jour les revendications immédiatement, publier au passage à l’état prêt et calculer l’instantané Inbox historique seulement s’il est demandé. Conserver les notifications synchrones hors scan.
+- **Alternatives, limites et réexamen.** Un signal global différé après chaque édition ajouterait des états intermédiaires autour des gardes et de la purge. La publication finale retire le remplissage progressif au démarrage. Réexaminer si une mesure native montre une attente gênante malgré le gain de reconstruction.
+- **Autonomie.** La décision est indépendante de l’hôte. Les panneaux restent abonnés quel que soit leur focus et doivent observer un inventaire cohérent.
+- **Preuves.** [Banc avant/après](../milestones/M14/PERFORMANCE.md) · [tests M14](../../tests/m14-performance-safety.test.ts). Précise [ADR-017](#adr-017).
+
+<a id="adr-044"></a>
+### ADR-044 — Index inverse des relations dérivé par chemin source
+
+**Statut.** Compromis technique implémenté et testé en M14.
+
+- **Contexte et décision.** Les relations entrantes scannaient toutes les notes indexées. Associer en mémoire chaque UUID cible aux chemins susceptibles de l’atteindre. Résoudre la source par les tables existantes, vérifier son unicité à la lecture, puis sélectionner ses relations actuelles.
+- **Alternatives, limites et réexamen.** Un index par seul UUID source perdrait la distinction entre fichiers concurrents. Copier chaque relation doublerait la logique des mutations. La table retenue coûte un ensemble de chemins par cible et un travail par relation modifiée. Mesurer de nouveau sur des graphes plus denses ou une cible à forte centralité.
+- **Autonomie.** L’index est indépendant d’Obsidian et se reconstruit à partir des notes. La relation continue d’appartenir à la source.
+- **Preuves.** [Structure et invariants](../milestones/M14/INDEX.md) · [mesures](../milestones/M14/PERFORMANCE.md) · [tests M14](../../tests/m14-performance-safety.test.ts). Précise [ADR-007](#adr-007) et [ADR-015](#adr-015).
+
+<a id="adr-045"></a>
+### ADR-045 — Calcul relationnel limité à la projection demandée
+
+**Statut.** Compromis technique implémenté et testé en M14.
+
+- **Contexte et décision.** Plot Threads intersectait chaque fil avec toutes les scènes. Construire les appartenances depuis les relations pertinentes, puis suivre l’ordre du Plot. La recherche Inbox ordinaire évite le graphe tant qu’aucun filtre de relations ne le requiert.
+- **Alternatives, limites et réexamen.** Mettre des projections en cache durablement introduirait des invalidations Workspace, rang et identité. Les tables locales sont recréées à chaque appel. Mesurer d’abord les rendus natifs avant d’ajouter une mémorisation ou une règle liée aux panneaux visibles.
+- **Autonomie.** Les fonctions restent indépendantes de l’hôte. L’ordre narratif et la disposition graphique gardent leurs données propres.
+- **Preuves.** [Banc](../milestones/M14/PERFORMANCE.md) · [tests des fils](../../tests/plot-threads.test.ts) · [tests Inbox](../../tests/inbox-pagination.test.ts).
+
+<a id="adr-046"></a>
+### ADR-046 — Maintenir la lecture directe pour l’inventaire des identités
+
+**Statut.** Contrainte d’hôte évaluée en M14. Optimisation par cache reportée.
+
+- **Contexte et décision.** L’état de démarrage de MetadataCache, la fraîcheur de ses entrées et la syntaxe YAML brute sont déterminants pour les identités et la migration. Garder les lectures directes sur le scan et les writes. Employer le cache existant seulement pour la résolution de WikiLinks dérivés.
+- **Alternatives, limites et réexamen.** `getFileCache` peut proposer un candidat, et `changed` fournit un texte au moment du traitement. Ni le cache seul ni un événement incomplet ne prouvent que la lecture est fraîche, complète ou sans conflit. Le préflight natif n’a pas pu départager ces approches. Reprendre sur hôte autorisé avec vérification de fraîcheur, fichiers illisibles, YAML invalide et renommages.
+- **Autonomie.** Un moteur autonome pourrait contrôler l’identité de fichier, le parseur et le journal de changements. La preuve de suppression, les collisions et l’inventaire strict restent nécessaires.
+- **Preuves.** [Évaluation M14](../milestones/M14/INDEX.md) · [préflight](../milestones/M14/raw/native-preflight.txt). Conclut l’évaluation ouverte par [ADR-016](#adr-016).
+
+<a id="adr-047"></a>
+### ADR-047 — Événements de fichier ciblés et révisions en vol
+
+**Statut.** Compromis technique implémenté et testé en M14.
+
+- **Contexte et décision.** Un déplacement observable d’un fichier ne demande pas de parcourir l’inventaire. Résoudre uniquement le fichier renommé, et limiter le parcours par préfixe aux événements de dossier. Conserver les révisions par chemin tant qu’une lecture est en vol et garder l’horloge des gardes d’écriture.
+- **Alternatives, limites et réexamen.** Un index complet de l’arborescence du coffre dupliquerait le Vault pour accélérer un cas non mesuré. Les dossiers conservent le chemin de traitement existant. Réexaminer si des mesures montrent que les opérations sur de grands dossiers dominent.
+- **Autonomie.** Adapter le signal fichier/dossier et le handle d’identité à l’hôte. Garder le contrôle des événements obsolètes et des lectures en concurrence.
+- **Preuves.** [Adaptateur Obsidian](../../src/infrastructure/obsidian-entity-repository.ts) · [banc](../milestones/M14/PERFORMANCE.md) · [tests M14](../../tests/m14-performance-safety.test.ts).
 
 ## Arbitrages à suivre en priorité
 
 | ADR | Question | Condition avant changement |
 |---|---|---|
-| 015–017 | Optimisation M14 | Profilage de l'index réel après M12D, comparaison de mesures et vérification des gardes d'identité/lecture |
+| 015–017, 043–047 | Optimisation M14 | Mesures documentées. Revoir les contraintes natives et mesurer les nouveaux volumes avant d’étendre les structures. |
 | 019 | Portabilité M15 | Inventaire réel de `data.json`, choix de granularité et compatibilité des sauvegardes |
 | 030–031 | Catalogue et liaisons natives | API/types Obsidian vérifiés, collision et cohérence des nouvelles notes |
 | 033–034 | `tc_related_notes` | Recette Properties, graphe et rétroliens, résolution West/East, renommages, provenance et gestion des changements manuels |
@@ -626,4 +713,4 @@ Ce premier inventaire est rétrospectif : il repose sur les discussions historiq
 ## Historique du registre
 
 - 2026-11-27 : première reconstitution historique jusqu'à M13B ; 40 décisions.
-- À compléter lors de l'intégration au dépôt : vérifier les rapports M0–M11 et M12A–M13B, rattacher les références précises, ajouter les décisions manquantes sans effacer les anciennes. Ne pas considérer les restrictions temporaires d'Obsidian comme des invariants universels.
+- 2026-11-28 · M14. Vérification ciblée des rapports M0–M13B, références pour les 40 reprises, deux décisions historiques ajoutées et cinq décisions M14. Les corrections documentaires portent sur les statuts M7/M8, les appartenances Plot, le plafond visuel des fils, la licence effective et les validations natives.

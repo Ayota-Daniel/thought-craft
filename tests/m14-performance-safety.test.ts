@@ -71,7 +71,7 @@ function file(path: string): TFile {
 }
 
 describe('M14 index optimization safety', () => {
-  it('publishes one completed scan to every subscriber and rejects writes during a mixed scan', async () => {
+  it('publishes one completed scan to every subscriber and guards existing identities during a mixed scan', async () => {
     const files = new Map([SOURCE, TARGET, COPY].map((path) => [path, file(path)]));
     const last = gate<string>();
     const first = gate<void>();
@@ -95,7 +95,7 @@ describe('M14 index optimization safety', () => {
     const scanning = repository.rebuild();
     await first.value;
     expect(index.isReady()).toBe(false);
-    expect(() => index.requireEntity(TARGET_ID)).toThrow(/still checking/);
+    await expect(repository.trashEntity(TARGET_ID)).rejects.toThrow(/still checking/);
     expect(firstPane).not.toHaveBeenCalled();
     expect(secondPane).not.toHaveBeenCalled();
     last.resolve(note(SOURCE_ID, 'tc'));
