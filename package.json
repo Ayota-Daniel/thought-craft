@@ -2,6 +2,7 @@
   "name": "thought-craft",
   "version": "0.1.0",
   "private": true,
+  "license": "MPL-2.0",
   "description": "Capture ideas, connect Markdown notes and develop stories with scenes and narrative threads.",
   "type": "module",
   "main": "main.js",

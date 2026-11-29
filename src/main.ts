@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+
 import { PlotService } from './application/plot-service';
 import { projectPlot } from './application/plot-query';
 import { PlotDialog } from './ui/plot/plot-dialog';

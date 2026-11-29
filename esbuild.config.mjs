@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+
 import * as esbuild from 'esbuild';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 

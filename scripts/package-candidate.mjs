@@ -108,7 +108,7 @@ export async function createCandidate(root, outputRoot = join(root, '.artifacts'
     verifiedPlatform: 'Linux',
     files,
     archiveSha256,
-    publication: 'not authorized; final version and project license pending owner decision',
+    publication: 'local testing only; public plugin release not authorized',
   };
   await writeFile(
     join(destination, 'candidate-report.json'),
