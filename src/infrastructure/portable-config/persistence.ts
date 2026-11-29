@@ -65,7 +65,10 @@ export async function loadConfiguration(
   if (journal !== null && (await readMigrationJournal(journal)).project !== archived) {
     throw new Error('Portable recovery archive differs from the migration journal.');
   }
-  if (pilot && (await io.candidates()).some((path) => path !== defaultProjectPath)) {
+  if (
+    (pilot || Object.keys(splitConfiguration(fields).creative).length === 0) &&
+    (await io.candidates()).some((path) => path !== defaultProjectPath)
+  ) {
     throw new Error('Select a portable project explicitly before opening Thoughtcraft.');
   }
   return { data: fields, technical };

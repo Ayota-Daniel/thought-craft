@@ -387,6 +387,10 @@ describe('portable configuration with real fixture files', () => {
     await io.replace(technicalPath, technicalText, configText(technical));
     await rename(join(session.vault, defaultProjectPath), join(session.vault, moved));
     await expect(loadConfiguration(io, technicalPath, true)).rejects.toThrow(/unavailable/);
+    const originalPointer = (await io.read(technicalPath))!;
+    await rm(join(session.vault, technicalPath));
+    await expect(loadConfiguration(io, technicalPath, false)).rejects.toThrow(/explicit/);
+    await io.create(technicalPath, originalPointer);
     const relocation = await inspectPortableSelection(io, technicalPath, moved);
     await selectPortableProject(io, technicalPath, relocation);
     expect(JSON.parse((await io.read(technicalPath))!).portableProject.user_extension).toBe(
