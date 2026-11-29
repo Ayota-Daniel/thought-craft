@@ -137,6 +137,11 @@ export function prepareProject(original: ConfigFields, id: string) {
 
 export function activatedTechnical(legacy: ConfigFields, pointer: ProjectPointer): string {
   const { technical } = splitConfiguration(legacy);
-  const projected = { ...technical, configVersion: 9, portableProject: pointer };
+  const savedPointer = isRecord(technical.portableProject) ? technical.portableProject : {};
+  const projected = {
+    ...technical,
+    configVersion: 9,
+    portableProject: { ...savedPointer, ...pointer },
+  };
   return configText(projected);
 }
