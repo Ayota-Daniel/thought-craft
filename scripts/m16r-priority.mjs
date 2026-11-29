@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 function noteCount(page) {
@@ -30,14 +30,59 @@ export async function location(page, vault, folder) {
       .getByRole('button', { name: '+ Location', exact: true })
       .waitFor();
   };
+  const dialog = page.locator('.tc-story-create-modal');
+  const openings = [];
   const open = async () => {
     await showLocations();
-    await page
-      .locator('.tc-story:visible')
-      .getByRole('button', { name: '+ Location', exact: true })
-      .click();
+    const button = page
+      .locator('.tc-story:visible .tc-story-collection-header')
+      .getByRole('button', { name: '+ Location', exact: true });
+    const observe = () =>
+      page.evaluate(() => {
+        const app = globalThis.app;
+        const plugin = app.plugins.plugins['thought-craft'];
+        const current = plugin.storyDialog;
+        return {
+          windowFocused: document.hasFocus(),
+          activeWorkspace: plugin.workspaces.getActive().id,
+          storyDialogPresent: Boolean(current),
+          storyDialogOpen: current?.modalEl?.isConnected ?? false,
+          modals: [...document.querySelectorAll('.modal-title')].map((node) => node.textContent),
+          notices: [...document.querySelectorAll('.notice')].map((node) => node.textContent),
+          events: globalThis.m16rLocationEvents,
+        };
+      });
+    const log = join(folder, 'location-openings.json');
+    const attempt = { sequence: openings.length + 1 };
+    openings.push(attempt);
+    await button.evaluate((node) => {
+      globalThis.m16rLocationEvents = [];
+      node.addEventListener(
+        'click',
+        (event) => {
+          globalThis.m16rLocationEvents.push({ type: event.type, trusted: event.isTrusted });
+        },
+        { once: true },
+      );
+    });
+    try {
+      await button.click();
+      try {
+        await dialog.waitFor({ timeout: 2500 });
+        attempt.openedWith = 'click';
+      } catch (error) {
+        attempt.afterClick = await observe();
+        attempt.clickError = error.message;
+        if (attempt.afterClick.storyDialogPresent || attempt.afterClick.modals.length) throw error;
+        await button.press('Space');
+        await dialog.waitFor({ timeout: 2500 });
+        attempt.openedWith = 'Space';
+      }
+    } finally {
+      attempt.lastState = await observe();
+      await writeFile(log, JSON.stringify(openings, null, 2) + '\n');
+    }
   };
-  const dialog = page.locator('.tc-story-create-modal');
   const title = dialog.getByRole('textbox', { name: 'Title', exact: true });
   const notes = dialog.getByRole('textbox', { name: 'Initial notes (optional)', exact: true });
   const initial = await noteCount(page);
@@ -136,6 +181,7 @@ export async function location(page, vault, folder) {
     escape: 'passed',
     heldEnter: 'passed',
     multiline: 'passed',
+    modalOpenings: openings.map(({ openedWith }) => openedWith),
   };
 }
 

@@ -1,0 +1,43 @@
+{
+  "case": "historical-v1",
+  "edition": "test",
+  "before": {
+    "noteHashes": {
+      "A promise at the orchard.md": "eb0ad5ceeacd5c41dcac471520301b26c392b6f0868b7aafbf65f777f3ec0b40",
+      "Glass fruit.md": "610a1264a30f25ffec6a48c8dde4481b36ccf73752561347d627969413d3d503",
+      "Maya, keeper of memories.md": "169976f3b35f4d13bad20579b0b3b9bd9150f9fa50c646e1ea9e1d02dfb2d2f1",
+      "The discovery.md": "18a8c08d1c3cde5d8e733723ca5149752ed52d56704534e0d3a38b7009cb95f9",
+      "The Glass Orchard.md": "94526b038d05eb7fd22c3154d546e39460fa4df496d353d10722abd7c04e34f6",
+      "The keeper and the thief.md": "c74ce3048280cc335a5c3e12936d7b55c79ec1acff02d989399e29d28b0bfff0",
+      "The pursuit.md": "a7f1ae636b8468e65185f15b701ca1312534223ba70938769ceefc1dac7f1ad4",
+      "The stolen memory.md": "7e537dd17f0d733b891d803a5ed1630a2c6bd3a20f52fd63d853f342ded24b6a"
+    },
+    "configuration": "752057e866936830313c72a60e644d18be24a94ec34c490abba438ff4a15a88e",
+    "projectPath": "Thoughtcraft/project.json",
+    "project": null,
+    "journal": null,
+    "rollback": null
+  },
+  "after": {
+    "noteHashes": {
+      "A promise at the orchard.md": "eb0ad5ceeacd5c41dcac471520301b26c392b6f0868b7aafbf65f777f3ec0b40",
+      "Glass fruit.md": "610a1264a30f25ffec6a48c8dde4481b36ccf73752561347d627969413d3d503",
+      "Maya, keeper of memories.md": "169976f3b35f4d13bad20579b0b3b9bd9150f9fa50c646e1ea9e1d02dfb2d2f1",
+      "The discovery.md": "18a8c08d1c3cde5d8e733723ca5149752ed52d56704534e0d3a38b7009cb95f9",
+      "The Glass Orchard.md": "94526b038d05eb7fd22c3154d546e39460fa4df496d353d10722abd7c04e34f6",
+      "The keeper and the thief.md": "c74ce3048280cc335a5c3e12936d7b55c79ec1acff02d989399e29d28b0bfff0",
+      "The pursuit.md": "a7f1ae636b8468e65185f15b701ca1312534223ba70938769ceefc1dac7f1ad4",
+      "The stolen memory.md": "7e537dd17f0d733b891d803a5ed1630a2c6bd3a20f52fd63d853f342ded24b6a"
+    },
+    "configuration": "752057e866936830313c72a60e644d18be24a94ec34c490abba438ff4a15a88e",
+    "projectPath": "Thoughtcraft/project.json",
+    "project": null,
+    "journal": null,
+    "rollback": null
+  },
+  "notes": {
+    "added": [],
+    "removed": [],
+    "modified": []
+  }
+}

@@ -12,8 +12,13 @@ import { noteInterop } from './m16r-interop.mjs';
 import { location, workspaces } from './m16r-priority.mjs';
 
 const [run, phase = 'priority'] = process.argv.slice(2);
+const runRemaining = ['all', 'remaining', 'resume'].includes(phase);
 assert.match(run ?? '', /^run-[A-Za-z0-9]{6}$/);
-assert.ok(['priority', 'all', 'matrix', 'volume', 'interop', 'remaining'].includes(phase));
+assert.ok(
+  ['priority', 'all', 'matrix', 'volume', 'interop', 'remaining', 'resume', 'location'].includes(
+    phase,
+  ),
+);
 const root = await realpath('.');
 const fixtureRoot = join(root, '.artifacts/m15-fixtures');
 const prepared = JSON.parse(await readFile(join(root, '.artifacts/m16-recette', run, 'run.json')));
@@ -209,10 +214,10 @@ async function record(name, fixture, action) {
 }
 
 let bootFailed = false;
-if (phase === 'priority' || phase === 'all') {
+if (['priority', 'all', 'resume', 'location'].includes(phase)) {
   await record('location', 'historical-v1', () => withVault('historical-v1', {}, location));
   bootFailed = report.cases.location.message?.includes('before the window');
-  if (!bootFailed) {
+  if (!bootFailed && ['priority', 'all'].includes(phase)) {
     await record('first-workspace', 'first-workspace', async () => {
       const initial = await withVault('first-workspace', {}, workspaces);
       const restarted = await withVault(
@@ -230,7 +235,7 @@ if (phase === 'priority' || phase === 'all') {
     });
   }
 }
-if (!bootFailed && (phase === 'matrix' || phase === 'all' || phase === 'remaining')) {
+if (!bootFailed && (phase === 'matrix' || runRemaining)) {
   for (const name of ['historical-v1', 'historical-mixed', 'portable-v1', 'portable-mixed']) {
     await record(name, name, () => withVault(name, {}, storyMatrix));
     if (report.cases[name].message?.includes('before the window')) {
@@ -243,7 +248,7 @@ if (!bootFailed && (phase === 'matrix' || phase === 'all' || phase === 'remainin
       withVault('portable-migration', {}, portableMigration),
     );
 }
-if (!bootFailed && (phase === 'volume' || phase === 'all' || phase === 'remaining')) {
+if (!bootFailed && (phase === 'volume' || runRemaining)) {
   await record('volume', 'volume', () => withVault('volume', {}, volume));
   if (!report.cases.volume.message?.includes('before the window')) {
     for (const name of ['historical-mixed', 'portable-mixed']) {
@@ -251,7 +256,7 @@ if (!bootFailed && (phase === 'volume' || phase === 'all' || phase === 'remainin
     }
   }
 }
-if (!bootFailed && (phase === 'interop' || phase === 'all' || phase === 'remaining')) {
+if (!bootFailed && (phase === 'interop' || runRemaining)) {
   await record('interop', 'interop', () => withVault('interop', {}, noteInterop));
 }
 console.log('Rapport:', join(evidence, 'report.json'));
