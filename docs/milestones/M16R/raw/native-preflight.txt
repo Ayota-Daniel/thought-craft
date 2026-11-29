@@ -1,0 +1,20 @@
+M16R preflight: /usr/bin/obsidian with an isolated profile, runtime 1.15.1 cache, normal sandbox
+Profile /tmp/thoughtcraft-m16r-preflight-Kc6wDI
+2026-11-29T18:05:31+02:00
+uid=1000(lordaction) gid=1000(lordaction) groups=1000(lordaction),65534(nobody)
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+v26.13.0
+obsidian 1.14.4-2
+electron43 43.8.3-1
+wayland
+Hyprland
+NoNewPrivs:	1
+Seccomp:	2
+Seccomp_filters:	1
+AF_UNIX: [Errno 1] Operation not permitted
+[23:1129/180531.363905:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[23:1129/180531.423212:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[23:1129/180531.504147:FATAL:chrome/browser/process_singleton_posix.cc:319] Check failed: . socket() failed: Operation not permitted (1)
+timeout: the monitored command dumped core
+/usr/bin/bash: line 26:    22 Trace/breakpoint trap      timeout 12s /usr/bin/obsidian --user-data-dir="$profile"
+Obsidian exit: 133

@@ -1,0 +1,16 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 prepare:m11:historical
+> node scripts/prepare-m11-historical.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 build
+> npm run typecheck && node esbuild.config.mjs production
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 typecheck
+> tsc --noEmit
+
+Historical test source: /home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m11-historical-m7/source
