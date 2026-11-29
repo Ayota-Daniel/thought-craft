@@ -1,0 +1,2 @@
+Scope routing: Location, Plot rename and Create From. Draft, validation, IME, multiline and Escape retained.
+Two mounted selectors agree after creation, rename, switching and reloading.

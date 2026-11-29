@@ -1,0 +1,132 @@
+{
+  "node": "v26.13.0",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "platform": "linux",
+  "method": "10 warmups, 50 synchronous samples; synthetic 5 Sections, 10% Unplaced, 3 Related to memberships/Scene. No disk/UI timings.",
+  "cases": [
+    {
+      "sceneCount": 20,
+      "threadCount": 5,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 0.01,
+          "p95Ms": 0.065,
+          "maxMs": 0.722
+        },
+        "plot": {
+          "medianMs": 0.025,
+          "p95Ms": 0.047,
+          "maxMs": 0.082
+        },
+        "threads": {
+          "medianMs": 0.037,
+          "p95Ms": 0.159,
+          "maxMs": 0.481
+        },
+        "plotRenderQueries": {
+          "medianMs": 0.042,
+          "p95Ms": 0.129,
+          "maxMs": 0.376
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 0.018,
+          "p95Ms": 0.026,
+          "maxMs": 0.129
+        },
+        "searchPage": {
+          "medianMs": 0.001,
+          "p95Ms": 0.001,
+          "maxMs": 0.007
+        },
+        "reorderPlan": {
+          "medianMs": 0.014,
+          "p95Ms": 0.019,
+          "maxMs": 0.029
+        }
+      }
+    },
+    {
+      "sceneCount": 100,
+      "threadCount": 40,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 0.064,
+          "p95Ms": 0.157,
+          "maxMs": 0.814
+        },
+        "plot": {
+          "medianMs": 0.059,
+          "p95Ms": 0.09,
+          "maxMs": 1.374
+        },
+        "threads": {
+          "medianMs": 0.083,
+          "p95Ms": 0.147,
+          "maxMs": 1.352
+        },
+        "plotRenderQueries": {
+          "medianMs": 0.531,
+          "p95Ms": 0.707,
+          "maxMs": 1.152
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 0.065,
+          "p95Ms": 0.093,
+          "maxMs": 0.16
+        },
+        "searchPage": {
+          "medianMs": 0.002,
+          "p95Ms": 0.002,
+          "maxMs": 0.002
+        },
+        "reorderPlan": {
+          "medianMs": 0.043,
+          "p95Ms": 0.053,
+          "maxMs": 0.058
+        }
+      }
+    },
+    {
+      "sceneCount": 500,
+      "threadCount": 100,
+      "metrics": {
+        "indexLoad": {
+          "medianMs": 0.319,
+          "p95Ms": 0.726,
+          "maxMs": 3.457
+        },
+        "plot": {
+          "medianMs": 0.249,
+          "p95Ms": 0.292,
+          "maxMs": 1.848
+        },
+        "threads": {
+          "medianMs": 0.53,
+          "p95Ms": 0.74,
+          "maxMs": 1.67
+        },
+        "plotRenderQueries": {
+          "medianMs": 2.803,
+          "p95Ms": 3.115,
+          "maxMs": 3.171
+        },
+        "relationshipRefreshProjection": {
+          "medianMs": 0.284,
+          "p95Ms": 0.425,
+          "maxMs": 0.556
+        },
+        "searchPage": {
+          "medianMs": 0.009,
+          "p95Ms": 0.016,
+          "maxMs": 0.038
+        },
+        "reorderPlan": {
+          "medianMs": 0.187,
+          "p95Ms": 0.216,
+          "maxMs": 0.263
+        }
+      }
+    }
+  ]
+}
+Evidence: /home/lordaction/Projects/thought-craft/.artifacts/M16/code/.artifacts/m10-performance-1795963852779

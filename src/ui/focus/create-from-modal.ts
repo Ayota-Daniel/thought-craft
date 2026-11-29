@@ -1,3 +1,4 @@
+import { bindFormEnter } from '../shared/form-enter';
 import type { WorkspaceRegistry } from '../../application/workspace-registry';
 import { Modal, type App } from 'obsidian';
 import type { Entity } from '../../domain/entity';
@@ -6,6 +7,7 @@ import type { CreateFromInput } from '../../application/create-entity';
 
 export class CreateFromModal extends Modal {
   private pending = false;
+  private releaseEnter?: () => void;
   private unsubscribeWorkspaces: (() => void) | null = null;
   private unsubscribe: (() => void) | null = null;
 
@@ -106,10 +108,13 @@ export class CreateFromModal extends Modal {
         });
     });
 
+    this.releaseEnter = bindFormEnter(this.scope, titleInput, form, submitButton);
     typeInput.focus();
   }
 
   onClose(): void {
+    this.releaseEnter?.();
+    this.releaseEnter = undefined;
     this.unsubscribeWorkspaces?.();
     this.unsubscribeWorkspaces = null;
     this.unsubscribe?.();

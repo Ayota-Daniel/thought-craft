@@ -159,6 +159,32 @@ describe('workspace configuration and active context', () => {
     expect(listener).toHaveBeenCalledTimes(calls);
   });
 
+  it('advances the view snapshot only after a persisted Workspace commit', async () => {
+    let complete!: () => void;
+    let fail = false;
+    const wait = new Promise<void>((resolve) => {
+      complete = resolve;
+    });
+    const registry = new WorkspaceRegistry(undefined, undefined, ['idea'], async () => {
+      if (fail) throw new Error('Could not save Workspace');
+      await wait;
+    });
+    const states: number[] = [];
+    registry.subscribe(() => states.push(registry.getRevision()));
+    const save = registry.create({ id: 'new-project', label: 'New project' });
+    await Promise.resolve();
+    expect(registry.getRevision()).toBe(0);
+    expect(registry.getSelectable()).toHaveLength(1);
+    complete();
+    await save;
+    expect(states).toEqual([1]);
+    expect(registry.getSelectable()).toHaveLength(2);
+    fail = true;
+    await expect(registry.setActive('new-project')).rejects.toThrow('Could not save');
+    expect(registry.getRevision()).toBe(1);
+    expect(registry.getActive().id).toBe('default');
+  });
+
   it('preserves unreadable configuration for recovery and falls back from a retired active workspace', async () => {
     const registry = new WorkspaceRegistry([{ id: 'broken' }], 'broken', ['idea']);
     expect(registry.issues).toHaveLength(1);

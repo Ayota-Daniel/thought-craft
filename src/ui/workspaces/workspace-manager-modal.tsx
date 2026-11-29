@@ -1,3 +1,4 @@
+import { useWorkspaceRevision } from './use-workspace-revision';
 import { Modal, type App } from 'obsidian';
 import { createRoot, type Root } from 'react-dom/client';
 import { useEffect, useState } from 'react';
@@ -80,7 +81,7 @@ function WorkspaceManager({
   const [relation, setRelation] = useState<WorkspaceRelationTypeDefinition | 'new' | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => workspaces.subscribe(() => refresh((version) => version + 1)), [workspaces]);
+  useWorkspaceRevision(workspaces);
   useEffect(() => types.subscribe(() => refresh((version) => version + 1)), [types]);
   const workspace = workspaces.get(selectedId);
 

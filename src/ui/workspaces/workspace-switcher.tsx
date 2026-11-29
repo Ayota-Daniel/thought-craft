@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useWorkspaceRevision } from './use-workspace-revision';
 import type { WorkspaceRegistry } from '../../application/workspace-registry';
 import { Icon } from '../shared/icon';
 
@@ -9,10 +10,9 @@ export function WorkspaceSwitcher({
   workspaces: WorkspaceRegistry;
   manage: () => void;
 }) {
-  const [, refresh] = useState(0);
+  useWorkspaceRevision(workspaces);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => workspaces.subscribe(() => refresh((version) => version + 1)), [workspaces]);
 
   function switchWorkspace(workspaceId: string): void {
     setPending(true);

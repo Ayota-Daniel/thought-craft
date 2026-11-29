@@ -95,6 +95,7 @@ function freezeWorkspace(workspace: WorkspaceDefinition): WorkspaceDefinition {
 export class WorkspaceRegistry {
   private definitions = new Map<string, WorkspaceDefinition>();
   private activeId: string;
+  private revision = 0;
   private writes: Promise<void> = Promise.resolve();
   private listeners = new Set<() => void>();
   readonly unreadableDefinitions: unknown[] = [];
@@ -165,6 +166,7 @@ export class WorkspaceRegistry {
   label(id: string): string {
     return this.get(id)?.label ?? `Unknown Workspace: ${id}`;
   }
+  getRevision = (): number => this.revision;
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -323,6 +325,7 @@ export class WorkspaceRegistry {
           this.definitions.set(next.id, freezeWorkspace(next));
         }
         this.activeId = activeWorkspaceId;
+        this.revision++;
         this.listeners.forEach((listener) => listener());
       });
     this.writes = operation;

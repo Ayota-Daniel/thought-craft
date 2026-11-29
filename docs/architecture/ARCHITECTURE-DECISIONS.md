@@ -2,7 +2,7 @@
 
 **Version initiale rétrospective : 27 novembre 2026 · référence M13B (`af23deb4edf3655791b490bbc2122af2d12f5af5`).**
 
-**Dernière révision · 29 novembre 2026 · M15.**
+**Dernière révision · 29 novembre 2026 · M16.**
 
 > Donner forme aux idées, quelles qu’elles soient, en toute liberté.
 
@@ -91,6 +91,7 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - [ADR-049 — Écritures sérialisées et contrôle des instantanés](#adr-049)
 - [ADR-050 — Migration par journal vérifié et basculement explicite](#adr-050)
 - [ADR-051 — Attachement explicite et références dormantes lors du transfert](#adr-051)
+- [ADR-052 — Instantané cohérent des Workspaces dans les vues React](#adr-052)
 
 
 ## Décisions détaillées
@@ -725,6 +726,16 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - **Autonomie.** Le dialogue et le marqueur relèvent de l’hôte de recette. Les identités, les références dormantes et l’attachement explicite restent pertinents en autonome.
 - **Preuves.** [Scénarios de portabilité](../milestones/M15/PORTABILITY-TESTS.md) · [tests P0 et P1](../../tests/m15-portability.test.ts).
 
+<a id="adr-052"></a>
+### ADR-052 — Instantané cohérent des Workspaces dans les vues React
+
+**Retenue techniquement · M16 · compromis révisable.** La configuration Workspace est partagée par plusieurs feuilles. Une notification au montage pouvait passer entre la lecture et l’abonnement passif des vues React.
+
+- Le registre fournit une révision monotone en mémoire et annonce les changements après validation de la persistance. Les vues lisent cette révision via `useSyncExternalStore`, qui revérifie l’instantané en installant l’abonnement, puis dérivent leur affichage du registre. Les préférences et les règles de l’ADR-006 continuent de s’appliquer.
+- Un délai de rafraîchissement ou une liste locale par feuille masquerait l’intervalle sans garantir la cohérence. Un nouveau store global doublerait des responsabilités du registre. La révision impose une nouvelle lecture du registre à chaque modification publiée. Elle ne permet pas de suivre un autre processus.
+- [Banc M16](../milestones/M16/VALIDATION.md) et `tests/workspaces.test.ts` couvrent l’intervalle initial, deux sélecteurs et une écriture rejetée. La validation dans les feuilles Obsidian reste ouverte.
+- **Autonomie — Réévaluer.** Un autre hôte React peut garder le contrat d’instantané. Une interface avec son propre ordonnanceur pourrait consommer le registre directement. Réexaminer si les Workspaces passent à un store à transactions partagées ou si une mesure montre un coût de rendu significatif.
+
 ## Arbitrages à suivre en priorité
 
 | ADR | Question | Condition avant changement |
@@ -762,3 +773,5 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - 2026-11-28 · M14. Vérification ciblée des rapports M0–M13B, références pour les 40 reprises, deux décisions historiques ajoutées et cinq décisions M14. Les corrections documentaires portent sur les statuts M7/M8, les appartenances Plot, le plafond visuel des fils, la licence effective et les validations natives.
 
 - 2026-11-29 · M15. Inventaire du stockage historique et quatre ADR sur le format portable, les sauvegardes, la migration et le transfert. Les 47 entrées antérieures sont conservées.
+
+- 2026-11-29 · M16. Ajout de l’ADR-052 après reproduction simulée d’une mise à jour Workspace manquée.

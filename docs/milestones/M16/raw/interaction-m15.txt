@@ -1,0 +1,2 @@
+Modeled host collision: Location closes without calling create.
+Selector mounting gap reproduced: first committed Workspace absent until a later update.

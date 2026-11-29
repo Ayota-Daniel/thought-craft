@@ -1,0 +1,61 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 check
+> npm run build && npm run lint && npm test
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 build
+> npm run typecheck && node esbuild.config.mjs production
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 lint
+> eslint .
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> thought-craft@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /home/lordaction/Projects/thought-craft/.artifacts/M16/code
+
+ ✓ tests/inbox-pagination.test.ts (23 tests) 20ms
+ ✓ tests/plot-threads.test.ts (25 tests) 31ms
+ ✓ tests/workspaces.test.ts (29 tests) 33ms
+ ✓ tests/plot.test.ts (36 tests) 29ms
+ ✓ tests/interaction-consolidation.test.ts (37 tests) 38ms
+ ✓ tests/repository-hardening.test.ts (15 tests) 60ms
+ ✓ tests/note-identity-recovery.test.ts (9 tests) 84ms
+ ✓ tests/data-model-v2.test.ts (44 tests) 125ms
+ ✓ tests/story.test.ts (28 tests) 49ms
+ ✓ tests/entity-index.test.ts (9 tests) 21ms
+ ✓ tests/boards.test.ts (28 tests) 44ms
+ ✓ tests/m14-performance-safety.test.ts (5 tests) 46ms
+ ✓ tests/brainstorm-context-groups.test.ts (29 tests) 51ms
+ ✓ tests/custom-properties.test.ts (43 tests) 26ms
+ ✓ tests/entity-relations.test.ts (29 tests) 22ms
+ ✓ tests/entity-type-registry.test.ts (29 tests) 30ms
+ ✓ tests/m16-story-matrix.test.ts (6 tests) 387ms
+ ✓ tests/create-from.test.ts (13 tests) 26ms
+ ✓ tests/m13b-integration.test.ts (28 tests) 565ms
+ ✓ tests/m15-portability.test.ts (22 tests) 545ms
+ ✓ tests/schema-values.test.ts (21 tests) 15ms
+ ✓ tests/release-package.test.mjs (19 tests) 9ms
+ ✓ tests/note-path.test.ts (17 tests) 12ms
+ ✓ tests/modal-keymap.test.ts (2 tests) 10ms
+ ✓ tests/capture-idea.test.ts (2 tests) 9ms
+ ✓ tests/redesign-presentation.test.ts (13 tests) 12ms
+ ✓ tests/frontmatter-mapper.test.ts (22 tests) 8ms
+ ✓ tests/relation-index.test.ts (5 tests) 7ms
+
+ Test Files  28 passed (28)
+      Tests  588 passed (588)
+   Start at  16:56:37
+   Duration  1.50s (transform 2.02s, setup 0ms, collect 4.95s, tests 2.31s, environment 6ms, prepare 2.49s)

@@ -1,3 +1,4 @@
+import { bindFormEnter } from '../shared/form-enter';
 import { PlotCreationPlacementError } from '../../application/plot-service';
 import { Modal, type App } from 'obsidian';
 import type { CreateFromInput } from '../../application/create-entity';
@@ -6,6 +7,7 @@ import type { StoryType } from '../../application/story-query';
 /** Only orchestrates generic creation; no Story content or properties are stored here. */
 export class StoryCreateDialog extends Modal {
   private pending = false;
+  private releaseEnter?: () => void;
   private created = false;
   constructor(
     app: App,
@@ -55,9 +57,12 @@ export class StoryCreateDialog extends Modal {
           submit.disabled = this.created;
         });
     };
+    this.releaseEnter = bindFormEnter(this.scope, title, form, submit);
     title.focus();
   }
   onClose(): void {
+    this.releaseEnter?.();
+    this.releaseEnter = undefined;
     this.contentEl.empty();
     this.closed();
   }

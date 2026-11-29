@@ -1,0 +1,12 @@
+Disposable profile: /tmp/thoughtcraft-m16-native-ruPrdi
+1000
+[15:1129/164112.054705:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[15:1129/164112.108364:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to open socket: Operation not permitted
+v43.8.3
+[37:1129/164112.222738:ERROR:ui/ozone/platform/wayland/common/drm_render_node_path_finder.cc:45] drmGetDevices2() has not found any devices: No such file or directory (2)
+[37:1129/164112.261067:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[37:1129/164112.326391:FATAL:chrome/browser/process_singleton_posix.cc:319] Check failed: . socket() failed: Operation not permitted (1)
+timeout: the monitored command dumped core
+/usr/bin/bash: line 12:    36 Trace/breakpoint trap      timeout 12s /usr/bin/electron43 /usr/lib/obsidian/app.asar --user-data-dir="$profile"
+
+Process exit code: 133

@@ -62,7 +62,6 @@ async function launch() {
     [
       process.env.OBSIDIAN_APP || '/usr/lib/obsidian/app.asar',
       `--user-data-dir=${profile}`,
-      '--no-sandbox',
       `--ozone-platform=${process.env.WAYLAND_DISPLAY ? 'wayland' : 'x11'}`,
       '--disable-gpu',
       '--disable-background-timer-throttling',

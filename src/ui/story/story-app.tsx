@@ -1,3 +1,4 @@
+import { useWorkspaceRevision } from '../workspaces/use-workspace-revision';
 import { PlotBoard } from '../plot/plot-board';
 import type { PlotService } from '../../application/plot-service';
 import { useEffect, useState } from 'react';
@@ -55,11 +56,12 @@ export function StoryApp({
 }) {
   const [, refresh] = useState(0);
   useEffect(() => {
-    const stops = [services.index, services.types, services.workspaces].map((service) =>
+    const stops = [services.index, services.types].map((service) =>
       service.subscribe(() => refresh((version) => version + 1)),
     );
     return () => stops.forEach((stop) => stop());
   }, [services]);
+  useWorkspaceRevision(services.workspaces);
   const workspace = services.workspaces.getActive();
   const enabled = storyEnabled(workspace);
   const entities = services.index.getAll();

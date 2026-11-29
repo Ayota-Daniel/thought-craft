@@ -64,6 +64,7 @@ const workspace = { id: 'default', label: 'Default', enabledExperiences: ['story
 const services = {
   workspaces: {
     getActive: () => workspace,
+    getRevision: () => 0,
     getSelectable: () => [workspace],
     getAvailableEntityTypes: () => [{ id: 'idea' }],
     subscribe: () => noop,

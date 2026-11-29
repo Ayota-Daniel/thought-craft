@@ -1,8 +1,10 @@
+import { bindFormEnter } from '../shared/form-enter';
 import { Modal, type App } from 'obsidian';
 
 /** Native forms for the two non-drag Plot intents; no ordering logic lives here. */
 export class PlotDialog extends Modal {
   private pending = false;
+  private releaseEnter?: () => void;
   constructor(
     app: App,
     private heading: string,
@@ -48,9 +50,14 @@ export class PlotDialog extends Modal {
           submit.disabled = false;
         });
     };
+    if (input.tagName === 'INPUT') {
+      this.releaseEnter = bindFormEnter(this.scope, input as HTMLInputElement, form, submit);
+    }
     input.focus();
   }
   onClose(): void {
+    this.releaseEnter?.();
+    this.releaseEnter = undefined;
     this.contentEl.empty();
     this.closed();
   }

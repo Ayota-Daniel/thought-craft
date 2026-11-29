@@ -1,3 +1,4 @@
+import { useWorkspaceRevision } from '../workspaces/use-workspace-revision';
 import { paginateInbox, type InboxPageSize } from '../../application/inbox-pagination';
 import { InboxPagination } from './inbox-pagination';
 import type { WorkspaceRegistry } from '../../application/workspace-registry';
@@ -48,11 +49,12 @@ export function Inbox(props: InboxProps) {
   const anchor = useRef<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const unsubscribe = [index, workspaces, types, boards].map((service) =>
+    const unsubscribe = [index, types, boards].map((service) =>
       service.subscribe(() => refresh((n) => n + 1)),
     );
     return () => unsubscribe.forEach((stop) => stop());
-  }, [index, workspaces, types, boards]);
+  }, [index, types, boards]);
+  useWorkspaceRevision(workspaces);
   const active = workspaces.getActive();
   useEffect(() => {
     setRequestedPage(1);

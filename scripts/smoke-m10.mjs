@@ -49,6 +49,7 @@ const pluginErrors = [];
 const expectedFaultLogs = [];
 let faultActive = false;
 const timings = {};
+const syntheticFileCreationBudgetMs = 8000;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function launch() {
@@ -65,7 +66,6 @@ async function launch() {
     [
       process.env.OBSIDIAN_APP || '/usr/lib/obsidian/app.asar',
       `--user-data-dir=${profile}`,
-      '--no-sandbox',
       `--ozone-platform=${process.env.WAYLAND_DISPLAY ? 'wayland' : 'x11'}`,
       '--disable-gpu',
       '--disable-background-timer-throttling',
@@ -769,8 +769,10 @@ try {
   checks.push(
     'Journey C/scale: real 500-Scene/100-Thread vault, search/filter/progression/reset and restart latencies recorded. Restart preserves configuration v8, ranks, multi-membership, custom properties/relations and independent Brainstorm positions. External move preserves UUID and narrative metadata.',
   );
+  const withinCreationBudget = timings.syntheticFileCreationMs <= syntheticFileCreationBudgetMs;
   const report = {
-    result: 'passed',
+    result: withinCreationBudget ? 'passed' : 'failed',
+    syntheticFileCreationBudgetMs,
     distribution,
     freshInstall,
     desktopRuntimeVersion: freshInstall
@@ -787,6 +789,10 @@ try {
   await writeFile(join(run, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
   console.log('Evidence: ' + run);
+  if (!withinCreationBudget) {
+    console.error('Synthetic file creation exceeded the historical eight-second budget.');
+    process.exitCode = 1;
+  }
 } catch (error) {
   console.error('Renderer errors:', pluginErrors);
   if (page) {

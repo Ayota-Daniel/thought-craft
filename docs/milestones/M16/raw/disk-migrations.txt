@@ -1,0 +1,63 @@
+Legacy M11, 8 notes. Plan SHA-256 298d255f9a4ab33c32d85fd725883c0a1f36997523546b73be12d36890ed5d8d
+Verified portable activation.
+Verified portable activation.
+Verified portable selection.
+{
+  path: 'Moved/project.json',
+  id: '2ce66382-b722-4364-95ec-2f574f31d2af'
+} [
+  'configVersion',
+  'portableProject',
+  'entitiesFolder',
+  'entityTypes',
+  'workspaces',
+  'boards'
+]
+Verified: full transfer and attachment after moving project.json.
+Verified portable selection.
+{
+  path: 'Moved/project.json',
+  id: '2ce66382-b722-4364-95ec-2f574f31d2af'
+} [
+  'configVersion',
+  'portableProject',
+  'entitiesFolder',
+  'entityTypes',
+  'workspaces',
+  'boards'
+]
+Verified: config-only transfer and attachment after moving project.json.
+Verified: separate restored copy.
+Original configuration restored and verified.
+Verified: original notes and configuration byte for byte.
+Convertible notes: 8
+Blockers: [] []
+Plan SHA-256: da95b37a9583c3cbf5b4952db4ea3a9af477cb08287790bc79bdb6ce5e0e088c
+{
+  written: [
+    'A promise at the orchard.md',
+    'Glass fruit.md',
+    'Maya, keeper of memories.md',
+    'The discovery.md',
+    'The Glass Orchard.md',
+    'The keeper and the thief.md',
+    'The pursuit.md',
+    'The stolen memory.md'
+  ],
+  restoredCopy: undefined
+}
+{ written: [], restoredCopy: undefined }
+{
+  written: [
+    'A promise at the orchard.md',
+    'Glass fruit.md',
+    'Maya, keeper of memories.md',
+    'The discovery.md',
+    'The Glass Orchard.md',
+    'The keeper and the thief.md',
+    'The pursuit.md',
+    'The stolen memory.md'
+  ],
+  restoredCopy: undefined
+}
+Verified: V2 independent application, replay and restoration of Markdown and data.json.

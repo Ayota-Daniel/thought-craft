@@ -67,6 +67,7 @@ try {
             contents: `
             export function setIcon() {}
             export class Modal {
+              scope = { register() {}, unregister() {} };
               modalEl = document.createElement('div');
               titleEl = this.modalEl.createEl('h1');
               contentEl = this.modalEl.createDiv();
