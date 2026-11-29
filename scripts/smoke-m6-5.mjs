@@ -448,15 +448,23 @@ try {
       document.querySelectorAll('.tc-brainstorm .react-flow__node-entity.selected').length === 2,
   );
   const beforeMove = await saved();
-  await evaluate(
-    `window.tcWrites=0;window.tcSave=${plugin}.saveData.bind(${plugin});${plugin}.saveData=async function(data){window.tcWrites++;return window.tcSave(data);};true`,
-  );
+  await evaluate(`
+    window.tcWrites = 0;
+    const adapter = app.vault.adapter;
+    const technicalPath = app.vault.configDir + '/plugins/thought-craft/data.json';
+    const originalProcess = adapter.process.bind(adapter);
+    adapter.process = async (path, callback, options) => {
+      if (path === technicalPath) window.tcWrites++;
+      return originalProcess(path, callback, options);
+    };
+    true
+  `);
   await page.mouse.move(a.x + 30, a.y + 35);
   await page.mouse.down();
   await page.mouse.move(a.x + 90, a.y + 65, { steps: 12 });
   assert.equal(await evaluate('window.tcWrites'), 0);
   await page.mouse.up();
-  await delay(250);
+  await page.waitForFunction(() => window.tcWrites !== 0);
   const moved = await saved();
   assert.equal(await evaluate('window.tcWrites'), 1);
   const deltaX = moved.nodes[idFor(6)].x - beforeMove.nodes[idFor(6)].x;

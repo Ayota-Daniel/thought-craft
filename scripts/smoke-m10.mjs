@@ -530,7 +530,7 @@ try {
   await search(titleFor(1));
   await menu(idFor(1), 'Plot Threads…');
   await evaluate(
-    `window.tcOriginalFM=app.fileManager.processFrontMatter.bind(app.fileManager);app.fileManager.processFrontMatter=(file,mutate)=>file.path===${JSON.stringify(mystery.filePath)}?Promise.reject(new Error('M10 read-only Thread')):window.tcOriginalFM(file,mutate);true`,
+    `window.tcOriginalProcess=app.vault.process.bind(app.vault);app.vault.process=(file,mutate)=>file.path===${JSON.stringify(mystery.filePath)}?Promise.reject(new Error('M10 read-only Thread')):window.tcOriginalProcess(file,mutate);true`,
   );
   await panel()
     .getByRole('button', { name: `Remove ${mystery.title} from ${titleFor(1)}`, exact: true })
@@ -570,7 +570,7 @@ try {
   await membership(1, mystery.title);
   assert.deepEqual(await snapshot(), initialBoard);
   checks.push(
-    'Critical recovery: opposite links, first removal committed, second rejected by actual processFrontMatter; actionable partial alert; actual survivor persists across restart; UI retry removes only the survivor, leaves the already-written Scene byte-identical and preserves unrelated membership/body/board.',
+    'Critical recovery: opposite links, first removal committed, second rejected at the native Vault.process boundary; actionable partial alert; actual survivor persists across restart; UI retry removes only the survivor, leaves the already-written Scene byte-identical and preserves unrelated membership/body/board.',
   );
 
   await search(titleFor(3));
@@ -578,7 +578,7 @@ try {
   const third = await entity(idFor(3));
   faultActive = true;
   await evaluate(
-    `window.tcCommitted=false;window.tcOriginalFM=app.fileManager.processFrontMatter.bind(app.fileManager);app.fileManager.processFrontMatter=async(file,mutate)=>{const result=await window.tcOriginalFM(file,mutate);window.tcCommitted=true;return result;};window.tcOriginalRead=app.vault.read.bind(app.vault);app.vault.read=file=>window.tcCommitted&&file.path===${JSON.stringify(third.filePath)}?Promise.reject(new Error('M10 read-back failure')):window.tcOriginalRead(file);true`,
+    `window.tcCommitted=false;window.tcOriginalProcess=app.vault.process.bind(app.vault);app.vault.process=async(file,mutate)=>{const result=await window.tcOriginalProcess(file,mutate);window.tcCommitted=true;return result;};window.tcOriginalRead=app.vault.read.bind(app.vault);app.vault.read=file=>window.tcCommitted&&file.path===${JSON.stringify(third.filePath)}?Promise.reject(new Error('M10 read-back failure')):window.tcOriginalRead(file);true`,
   );
   await panel()
     .getByRole('button', { name: `Add ${mystery.title} to ${titleFor(3)}`, exact: true })
@@ -588,7 +588,7 @@ try {
     .filter({ hasText: 'Metadata may have been saved. Could not refresh' })
     .waitFor();
   await evaluate(
-    'app.vault.read=window.tcOriginalRead;app.fileManager.processFrontMatter=window.tcOriginalFM;true',
+    'app.vault.read=window.tcOriginalRead;app.vault.process=window.tcOriginalProcess;true',
   );
   await action(
     `${plugin}.repository.syncFile(app.vault.getAbstractFileByPath(${JSON.stringify(third.filePath)}))`,

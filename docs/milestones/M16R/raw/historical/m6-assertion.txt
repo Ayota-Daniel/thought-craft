@@ -1,0 +1,13 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/smoke-m6.mjs:443:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Diagnostics: /home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m6-1795971550729

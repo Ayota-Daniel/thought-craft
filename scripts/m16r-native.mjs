@@ -8,16 +8,25 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
 import { storyMatrix, portableMigration } from './m16r-matrix.mjs';
 import { volume, boardGestures } from './m16r-performance.mjs';
-import { noteInterop } from './m16r-interop.mjs';
+import { legacyYamlWrite, noteInterop } from './m16r-interop.mjs';
 import { location, workspaces } from './m16r-priority.mjs';
 
 const [run, phase = 'priority'] = process.argv.slice(2);
 const runRemaining = ['all', 'remaining', 'resume'].includes(phase);
 assert.match(run ?? '', /^run-[A-Za-z0-9]{6}$/);
 assert.ok(
-  ['priority', 'all', 'matrix', 'volume', 'interop', 'remaining', 'resume', 'location'].includes(
-    phase,
-  ),
+  [
+    'priority',
+    'all',
+    'matrix',
+    'volume',
+    'interop',
+    'remaining',
+    'resume',
+    'location',
+    'verify',
+    'yaml-guard',
+  ].includes(phase),
 );
 const root = await realpath('.');
 const fixtureRoot = join(root, '.artifacts/m15-fixtures');
@@ -78,7 +87,7 @@ async function getPort(profile, child, log) {
 
 async function withVault(name, options, test) {
   const vault = await checkFixture(name);
-  const folder = join(evidence, name + (options.restart ? '-restart' : ''));
+  const folder = join(evidence, options.caseName ?? name + (options.restart ? '-restart' : ''));
   const profile = options.profile ?? join(folder, 'profile');
   const log = join(folder, 'process.log');
   const rendererLog = join(folder, 'renderer.log');
@@ -215,7 +224,9 @@ async function record(name, fixture, action) {
 
 let bootFailed = false;
 if (['priority', 'all', 'resume', 'location'].includes(phase)) {
-  await record('location', 'historical-v1', () => withVault('historical-v1', {}, location));
+  await record('location', 'historical-v1', () =>
+    withVault('historical-v1', { caseName: 'location' }, location),
+  );
   bootFailed = report.cases.location.message?.includes('before the window');
   if (!bootFailed && ['priority', 'all'].includes(phase)) {
     await record('first-workspace', 'first-workspace', async () => {
@@ -248,11 +259,26 @@ if (!bootFailed && (phase === 'matrix' || runRemaining)) {
       withVault('portable-migration', {}, portableMigration),
     );
 }
-if (!bootFailed && (phase === 'volume' || runRemaining)) {
+if (phase === 'verify') {
+  await record('historical-v1', 'historical-v1', () => withVault('historical-v1', {}, storyMatrix));
+  await record('legacy-yaml-write', 'historical-v1', () =>
+    withVault('historical-v1', { caseName: 'legacy-yaml-write' }, legacyYamlWrite),
+  );
+}
+if (phase === 'yaml-guard') {
+  await record('legacy-yaml-guard', 'historical-v1', () =>
+    withVault('historical-v1', { caseName: 'legacy-yaml-guard' }, (page, vault, folder) =>
+      legacyYamlWrite(page, vault, folder, true),
+    ),
+  );
+}
+if (!bootFailed && (phase === 'volume' || phase === 'verify' || runRemaining)) {
   await record('volume', 'volume', () => withVault('volume', {}, volume));
   if (!report.cases.volume.message?.includes('before the window')) {
     for (const name of ['historical-mixed', 'portable-mixed']) {
-      await record(name + '-gestures', name, () => withVault(name, {}, boardGestures));
+      await record(name + '-gestures', name, () =>
+        withVault(name, { caseName: name + '-gestures' }, boardGestures),
+      );
     }
   }
 }

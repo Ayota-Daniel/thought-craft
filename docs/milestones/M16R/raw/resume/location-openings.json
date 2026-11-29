@@ -1,0 +1,62 @@
+[
+  {
+    "sequence": 1,
+    "openedWith": "click",
+    "lastState": {
+      "windowFocused": true,
+      "activeWorkspace": "default",
+      "storyDialogPresent": true,
+      "storyDialogOpen": true,
+      "modals": [
+        "New Location"
+      ],
+      "notices": [],
+      "events": [
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ]
+    }
+  },
+  {
+    "sequence": 2,
+    "openedWith": "click",
+    "lastState": {
+      "windowFocused": true,
+      "activeWorkspace": "default",
+      "storyDialogPresent": true,
+      "storyDialogOpen": true,
+      "modals": [
+        "New Location"
+      ],
+      "notices": [],
+      "events": [
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ]
+    }
+  },
+  {
+    "sequence": 3,
+    "openedWith": "click",
+    "lastState": {
+      "windowFocused": true,
+      "activeWorkspace": "default",
+      "storyDialogPresent": true,
+      "storyDialogOpen": true,
+      "modals": [
+        "New Location"
+      ],
+      "notices": [],
+      "events": [
+        {
+          "type": "click",
+          "trusted": true
+        }
+      ]
+    }
+  }
+]

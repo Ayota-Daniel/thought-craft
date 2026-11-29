@@ -1,0 +1,289 @@
+{
+  "start": "2026-11-29T17:07:31.188Z",
+  "phase": "verify",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-oNVCBo",
+  "cases": {
+    "historical-v1": {
+      "status": "passed",
+      "result": {
+        "portable": false,
+        "mixed": false,
+        "search": "passed",
+        "threads": "passed",
+        "protections": {
+          "missing": true,
+          "boardBefore": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "boardDuringFailure": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "conflict": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "refused": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "duplicateUnchanged": true,
+          "recovered": "A promise at the orchard.md",
+          "boardAfter": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          }
+        }
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972051187/historical-v1/profile",
+      "name": "historical-v1",
+      "title": "Thoughtcraft story - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1081
+    },
+    "legacy-yaml-write": {
+      "status": "passed",
+      "result": {
+        "relationAdded": true,
+        "keptAlias": false,
+        "keptComment": false,
+        "keptAnchor": false,
+        "keptBody": true
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972051187/legacy-yaml-write/profile",
+      "name": "historical-v1",
+      "title": "Thoughtcraft story - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1068
+    },
+    "volume": {
+      "status": "passed",
+      "result": {
+        "counts": {
+          "notes": 25000,
+          "scenes": 500,
+          "threads": 100
+        },
+        "rebuildMs": [
+          2443,
+          2451,
+          2382
+        ],
+        "openPlotMs": 92,
+        "openThreadsMs": 83,
+        "searchesMs": [
+          50,
+          61,
+          63
+        ],
+        "filtersMs": [
+          110,
+          110,
+          111
+        ]
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972051187/volume/profile",
+      "name": "volume",
+      "title": "Thoughtcraft story - vault - Obsidian 1.15.1",
+      "startToReadyMs": 4636
+    },
+    "historical-mixed-gestures": {
+      "status": "passed",
+      "result": {
+        "gestures": [
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          }
+        ],
+        "sceneUnchanged": true
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972051187/historical-mixed-gestures/profile",
+      "name": "historical-mixed",
+      "title": "Thoughtcraft story - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1207
+    },
+    "portable-mixed-gestures": {
+      "status": "passed",
+      "result": {
+        "gestures": [
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          }
+        ],
+        "sceneUnchanged": true
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972051187/portable-mixed-gestures/profile",
+      "name": "portable-mixed",
+      "title": "Thoughtcraft story - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1076
+    }
+  }
+}

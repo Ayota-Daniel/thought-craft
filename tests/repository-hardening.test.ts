@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { App } from 'obsidian';
 import { ObsidianEntityRepository } from '../src/infrastructure/obsidian-entity-repository';
+import { readMarkdown } from '../src/infrastructure/data-model-v2/markdown';
 import { EntityIndex } from '../src/infrastructure/entity-index';
 import { EntityTypeRegistry } from '../src/application/entity-type-registry';
 import { RelationTypeRegistry } from '../src/application/relation-type-registry';
@@ -30,17 +31,18 @@ async function setup() {
       bs_relations: [],
     });
   }
-  const read = vi.fn(async (file: TFile) => JSON.stringify(data.get(file.path)));
-  const processFrontMatter = vi.fn(
-    async (file: TFile, mutate: (metadata: Record<string, unknown>) => void) => {
-      const copy = structuredClone(data.get(file.path)!);
-      mutate(copy);
-      data.set(file.path, copy);
-    },
-  );
+  const storedText = new Map<string, string>();
+  const raw = (path: string) =>
+    storedText.get(path) ?? '---\n' + JSON.stringify(data.get(path)) + '\n---\n\nFixture body.\n';
+  const read = vi.fn(async (file: TFile) => raw(file.path));
+  const process = vi.fn(async (file: TFile, mutate: (text: string) => string) => {
+    const written = mutate(raw(file.path));
+    data.set(file.path, readMarkdown(written).fields);
+    storedText.delete(file.path);
+    return written;
+  });
   const app = {
-    vault: { read, getAbstractFileByPath: (path: string) => files.get(path) },
-    fileManager: { processFrontMatter },
+    vault: { read, process, getAbstractFileByPath: (path: string) => files.get(path) },
   } as unknown as App;
   const index = new EntityIndex();
   const types = new EntityTypeRegistry();
@@ -62,7 +64,7 @@ async function setup() {
     );
   const membership = (associated: boolean) =>
     setThreadMembership(index, repository, 'novel', SOURCE_ID, TARGET_ID, associated);
-  return { files, data, read, processFrontMatter, index, repository, add, membership };
+  return { files, data, read, process, storedText, index, repository, add, membership };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -91,10 +93,10 @@ describe('repository commit and refresh hardening', () => {
   });
   it('rejects a target deleted after preparation but before the source callback', async () => {
     const context = await setup();
-    const original = context.processFrontMatter.getMockImplementation()!;
-    context.processFrontMatter.mockImplementationOnce(async (file, mutate) => {
+    const original = context.process.getMockImplementation()!;
+    context.process.mockImplementationOnce(async (file, mutate) => {
       context.files.delete('Thread.md');
-      await original(file, mutate);
+      return original(file, mutate);
     });
     await expect(context.add()).rejects.toThrow('target entity is no longer available');
     expect(context.data.get('Scene.md')!.bs_relations).toEqual([]);
@@ -115,13 +117,13 @@ describe('repository commit and refresh hardening', () => {
     finishRead(oldContent);
     await expect(refreshing).rejects.toThrow('changed during refresh');
     expect(context.index.getById(SOURCE_ID)!.type).toBe('idea');
-    expect(context.processFrontMatter).not.toHaveBeenCalled();
+    expect(context.process).not.toHaveBeenCalled();
   });
   it('does not claim success if post-write refresh cannot read persisted data', async () => {
     const context = await setup();
     context.read.mockImplementation(async (file) => {
       if (file.path === 'Scene.md') throw new Error('Read failed');
-      return JSON.stringify(context.data.get(file.path));
+      return '---\n' + JSON.stringify(context.data.get(file.path)) + '\n---\n';
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(context.add()).rejects.toThrow(/refresh|read/i);
@@ -129,13 +131,51 @@ describe('repository commit and refresh hardening', () => {
   });
   it('preserves both original rejection and refresh failure in the error', async () => {
     const context = await setup();
-    context.processFrontMatter.mockRejectedValueOnce(new Error('Disk full'));
+    context.process.mockRejectedValueOnce(new Error('Disk full'));
     context.read.mockImplementation(async (file) => {
       if (file.path === 'Scene.md') throw new Error('Read failed');
-      return JSON.stringify(context.data.get(file.path));
+      return '---\n' + JSON.stringify(context.data.get(file.path)) + '\n---\n';
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(context.add()).rejects.toThrow(/Disk full.*refresh|refresh.*Disk full/i);
+  });
+  it.each(['# keep this comment', 'user_anchor: &anchor { keep: true }\nuser_alias: *anchor'])(
+    'leaves a V1 note unchanged if YAML annotations appear before the atomic write: %s',
+    async (annotation) => {
+      const context = await setup();
+      const metadata = Object.entries(context.data.get('Scene.md')!)
+        .map(([key, value]) => key + ': ' + JSON.stringify(value))
+        .join('\r\n');
+      const original =
+        '\uFEFF---\r\n' +
+        metadata +
+        '\r\n' +
+        annotation.replace(/\n/g, '\r\n') +
+        '\r\n---\r\n\r\nKeep body.\r\n';
+      const process = context.process.getMockImplementation()!;
+      context.process.mockImplementationOnce(async (file, mutate) => {
+        context.storedText.set(file.path, original);
+        return process(file, mutate);
+      });
+      await expect(context.add()).rejects.toThrow(/comment|anchor|alias/i);
+      expect(await context.read(context.files.get('Scene.md')!)).toBe(original);
+      expect(context.index.getById(SOURCE_ID)?.relations).toEqual([]);
+    },
+  );
+  it('keeps V1 body, BOM, line endings and foreign data when an edit is safe', async () => {
+    const context = await setup();
+    const body = '\r\nKeep # body only.\r\n';
+    context.storedText.set(
+      'Scene.md',
+      '\uFEFF---\r\n' + JSON.stringify(context.data.get('Scene.md')) + '\r\n---\r\n' + body,
+    );
+    await context.add();
+    const written = (await context.process.mock.results[0]!.value) as string;
+    expect(written.startsWith('\uFEFF---\r\n')).toBe(true);
+    expect(readMarkdown(written).body).toBe(body);
+    expect(readMarkdown(written).newline).toBe('\r\n');
+    expect(readMarkdown(written).fields.user).toEqual({ keep: true });
+    expect(readMarkdown(written).fields.bs_relations).toHaveLength(1);
   });
   it('serializes two additions and rejects the duplicate without losing the first', async () => {
     const context = await setup();
@@ -188,15 +228,15 @@ describe('repository commit and refresh hardening', () => {
     });
     const beforeScene = structuredClone(context.data.get('Scene.md')!);
     const beforeThread = structuredClone(context.data.get('Thread.md')!);
-    const original = context.processFrontMatter.getMockImplementation()!;
-    context.processFrontMatter.mockImplementation(async (file, mutate) => {
+    const original = context.process.getMockImplementation()!;
+    context.process.mockImplementation(async (file, mutate) => {
       if (file.path === 'Thread.md') throw new Error('Read only');
-      await original(file, mutate);
+      return original(file, mutate);
     });
     await expect(context.membership(false)).rejects.toThrow('Removed 1 of 2');
     expect(context.index.getById(SOURCE_ID)!.relations).toHaveLength(0);
     expect(context.index.getById(TARGET_ID)!.relations).toHaveLength(1);
-    context.processFrontMatter.mockImplementation(original);
+    context.process.mockImplementation(original);
     // Rebuild the disposable projection from actual files, as a restart does.
     for (const file of context.files.values()) await context.repository.syncFile(file);
     await context.membership(false);

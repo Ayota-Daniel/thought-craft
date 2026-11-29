@@ -1,0 +1,15 @@
+{
+  "result": "passed",
+  "kind": "historical-m7",
+  "checks": [
+    "Executed rebuilt M7 source f1bf711 with its real v7 writer/configuration, creating notes, a custom type/schema, custom Workspace relation, stored related-to membership and spatial placement. No historical published binary is available; toolchain uses current installed dependencies.",
+    "Candidate install and restart preserve exact bytes of all 3 Markdown files. Configuration migration is idempotent; Workspace definitions, enabled experiences, custom schema, generic relations, unknown fields and board layout stay intact. No note rewrite or automatic Story activation."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m11-upgrade-historical-m7-1795971659721/vault",
+  "distribution": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m11-upgrade-package-1795971659466/thought-craft",
+  "screenshots": [
+    "upgraded-state-dark.png"
+  ],
+  "pluginErrors": []
+}

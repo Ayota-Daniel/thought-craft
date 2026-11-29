@@ -1,0 +1,37 @@
+{
+  "result": "passed",
+  "syntheticFileCreationBudgetMs": 8000,
+  "distribution": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m11-package-install-1795972128082/thought-craft",
+  "freshInstall": true,
+  "desktopRuntimeVersion": "1.15.1",
+  "checks": [
+    "RC1 fresh install: no prior data.json; packaged files initialize configuration v8, Default Workspace, seven built-ins and Story disabled. Candidate compatibility manifest is loaded.",
+    "RC1 full creative project adds a Character and Location through Story forms, plus three connected Ideas and an independent Brainstorm arrangement. Automated discovery/navigation is verified; human beginner acceptance remains pending.",
+    "Journeys A/D: fresh Workspace captures an incomplete idea and explores Brainstorm without Story; explicit Story setup, native Scene writing, Unplaced and Section/Scene reordering work with no Threads or required narrative template.",
+    "Journey B: original story develops through native writing, generic Focus/Back, real Section and Scene reorder, multiple Threads, filter/reset and canonical progression.",
+    "Critical recovery: opposite links, first removal committed, second rejected by actual processFrontMatter; actionable partial alert; actual survivor persists across restart; UI retry removes only the survivor, leaves the already-written Scene byte-identical and preserves unrelated membership/body/board.",
+    "Native fault cases: successful write + failed read-back reports uncertain persistence; reread restores real membership. Fresh target validation rejects deleted/changed-type/changed-Workspace notes despite deliberately stale index entries.",
+    "Journey E and accessibility: custom Motif/property/Echoes relation coexist with Story, no conversion or rewrite. Checkbox Space, Tab-to-Focus, contextual Guide, light/dark narrow panels and no horizontal overflow verified.",
+    "Journey C/scale: real 500-Scene/100-Thread vault, search/filter/progression/reset and restart latencies recorded. Restart preserves configuration v8, ranks, multi-membership, custom properties/relations and independent Brainstorm positions. External move preserves UUID and narrative metadata."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m11-fresh-1795972128346/vault",
+  "screenshots": [
+    "free-brainstorm-dark.png",
+    "glass-orchard-connected-ideas-dark.png",
+    "story-without-threads-dark.png",
+    "partial-removal-recovery-dark.png",
+    "story-narrow-light.png",
+    "story-narrow-dark.png",
+    "large-500-scenes-100-threads-dark.png"
+  ],
+  "pluginErrors": [],
+  "expectedFaultLogs": [],
+  "timings": {
+    "syntheticFileCreationMs": 4980,
+    "titleSearchAndPaintMs": 48,
+    "threadFilterAndProgressionPaintMs": 37,
+    "filterResetPaintMs": 77,
+    "restartAndStoryVisibleMs": 1368
+  }
+}

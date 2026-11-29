@@ -15,8 +15,7 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM):
     pass
 PY
 
-# M11's historical bootstrap expects a known 1.14.5 archive. The launcher also
-# seeds the owner's newer installed 1.15.1 cache and Obsidian selects its runtime.
+# M11 Fresh asserts the retained 1.14.5 runtime. Other suites can use the local runtime.
 if [[ -z "${THOUGHTCRAFT_TEST_RUNTIME_ASAR:-}" ]]; then
   retained="$(find "$PWD/../.." -path '*/profile/obsidian-1.14.5.asar' -print -quit)"
   if [[ -n "$retained" ]]; then
@@ -28,8 +27,18 @@ if ! npm run build > "$evidence/build.txt" 2>&1; then
   cat "$evidence/build.txt"
   exit 1
 fi
+if (( $# == 0 )); then
+  set -- m6 m6-5 m6-6 m7 m8 m9 m10 m11-fresh m11-upgrade
+fi
+for milestone in "$@"; do
+  case "$milestone" in
+    m6|m6-5|m6-6|m7|m8|m9|m10|m11-fresh|m11-upgrade) ;;
+    *) printf 'Unknown historical suite: %s\n' "$milestone" >&2; exit 2 ;;
+  esac
+done
+
 rc=0
-for milestone in m6 m6-5 m6-6 m7 m8 m9 m10 m11-fresh m11-upgrade; do
+for milestone in "$@"; do
   printf 'M16R historique %s\n' "$milestone"
   script="scripts/smoke-$milestone.mjs"
   if [[ "$milestone" == m11-* && -z "${THOUGHTCRAFT_TEST_RUNTIME_ASAR:-}" ]]; then
@@ -45,7 +54,11 @@ for milestone in m6 m6-5 m6-6 m7 m8 m9 m10 m11-fresh m11-upgrade; do
     fi
   fi
   start="$(mktemp "$evidence/since-XXXXXX")"
-  if node "$script" > "$evidence/$milestone.txt" 2>&1; then
+  runtime="$M16R_OBSIDIAN_RUNTIME"
+  if [[ "$milestone" == m11-fresh ]]; then
+    runtime="$THOUGHTCRAFT_TEST_RUNTIME_ASAR"
+  fi
+  if M16R_OBSIDIAN_RUNTIME="$runtime" node "$script" > "$evidence/$milestone.txt" 2>&1; then
     printf '%s\tpassed\n' "$milestone" >> "$evidence/status.tsv"
   else
     status=$?

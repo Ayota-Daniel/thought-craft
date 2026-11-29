@@ -1,0 +1,38 @@
+[
+  {
+    "name": "card drag",
+    "observedEvents": [
+      "CLOSE_WRITE,CLOSE"
+    ]
+  },
+  {
+    "name": "zoom",
+    "observedEvents": [
+      "CLOSE_WRITE,CLOSE"
+    ]
+  },
+  {
+    "name": "card drag",
+    "observedEvents": [
+      "CLOSE_WRITE,CLOSE"
+    ]
+  },
+  {
+    "name": "zoom",
+    "observedEvents": [
+      "CLOSE_WRITE,CLOSE"
+    ]
+  },
+  {
+    "name": "card drag",
+    "observedEvents": [
+      "CLOSE_WRITE,CLOSE"
+    ]
+  },
+  {
+    "name": "zoom",
+    "observedEvents": [
+      "CLOSE_WRITE,CLOSE"
+    ]
+  }
+]

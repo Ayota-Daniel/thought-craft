@@ -261,9 +261,18 @@ async function makeGroup(ids, label) {
 }
 async function selectGroup(id) {
   await fit();
-  await node(id)
-    .locator('.tc-board-group-title')
-    .click({ position: { x: 18, y: 16 } });
+  const title = node(id).locator('.tc-board-group-title');
+  await title.waitFor();
+  const hit = await title.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const y = rect.top + rect.height / 2;
+    for (const fraction of [0.15, 0.3, 0.5, 0.7, 0.85]) {
+      const x = rect.left + rect.width * fraction;
+      if (element.contains(document.elementFromPoint(x, y))) return { x, y };
+    }
+  });
+  assert.ok(hit, 'At least one point of the group title must receive pointer input.');
+  await page.mouse.click(hit.x, hit.y);
   await board().getByRole('button', { name: 'Rename group', exact: true }).waitFor();
 }
 async function memberAction(id, name) {
@@ -428,9 +437,17 @@ try {
   assert.deepEqual(await saved(), beforeRestart);
   assert.equal(await board().locator('.tc-board-context').count(), 0);
   await selectGroup(group.id);
-  await evaluate(
-    `window.tcWrites=0; window.tcSave=${plugin}.saveData.bind(${plugin}); ${plugin}.saveData=async function(data){window.tcWrites++; return window.tcSave(data);}; true`,
-  );
+  await evaluate(`
+    window.tcWrites = 0;
+    const adapter = app.vault.adapter;
+    const technicalPath = app.vault.configDir + '/plugins/thought-craft/data.json';
+    const originalProcess = adapter.process.bind(adapter);
+    adapter.process = async (path, callback, options) => {
+      if (path === technicalPath) window.tcWrites++;
+      return originalProcess(path, callback, options);
+    };
+    true
+  `);
   const titleBox = await node(group.id).locator('.tc-board-group-title').boundingBox();
   const beforeMove = await saved();
   await page.mouse.move(titleBox.x + 35, titleBox.y + 18);
@@ -438,7 +455,7 @@ try {
   await page.mouse.move(titleBox.x + 135, titleBox.y + 68, { steps: 12 });
   assert.equal(await evaluate('window.tcWrites'), 0);
   await page.mouse.up();
-  await delay(300);
+  await page.waitForFunction(() => window.tcWrites !== 0);
   const afterMove = await saved();
   assert.equal(await evaluate('window.tcWrites'), 1);
   const moved = afterMove.groups.find((item) => item.id === group.id);
@@ -474,10 +491,17 @@ try {
   for (const id of group.entityIds) {
     const memberDelta = afterArrow.nodes[id].x - beforeArrow.nodes[id].x;
     // Subtraction at different absolute canvas coordinates can differ by a few ULPs.
-    const scale = Math.max(1, Math.abs(beforeArrow.nodes[id].x), Math.abs(afterArrow.nodes[id].x),
-      Math.abs(beforeArrow.groups[0].x), Math.abs(afterArrow.groups[0].x));
-    assert.ok(Math.abs(memberDelta - arrowDelta) <= 4 * Number.EPSILON * scale,
-      `Member moved by ${memberDelta}; group moved by ${arrowDelta}.`);
+    const scale = Math.max(
+      1,
+      Math.abs(beforeArrow.nodes[id].x),
+      Math.abs(afterArrow.nodes[id].x),
+      Math.abs(beforeArrow.groups[0].x),
+      Math.abs(afterArrow.groups[0].x),
+    );
+    assert.ok(
+      Math.abs(memberDelta - arrowDelta) <= 4 * Number.EPSILON * scale,
+      `Member moved by ${memberDelta}; group moved by ${arrowDelta}.`,
+    );
   }
   await board().getByRole('button', { name: 'Rename group', exact: true }).focus();
   await page.keyboard.press('Enter');

@@ -130,3 +130,58 @@ export async function noteInterop(page, vault, folder) {
     },
   };
 }
+
+export async function legacyYamlWrite(page, _vault, folder, requirePreservation = false) {
+  const result = await page.evaluate(async () => {
+    const app = globalThis.app;
+    const repository = app.plugins.plugins['thought-craft'].repository;
+    const index = app.plugins.plugins['thought-craft'].entityIndex;
+    const id = globalThis.crypto.randomUUID();
+    const target = index.getByPath('A promise at the orchard.md');
+    const original = [
+      '---',
+      'bs_id: ' + id,
+      'bs_type: location',
+      'bs_workspace: default',
+      'bs_status: exploring',
+      'bs_created: 2026-11-20T00:00:00.000Z',
+      'bs_updated: 2026-11-20T00:00:00.000Z',
+      'foreign: &m16r_legacy # M16R legacy annotation',
+      '  preserved: true',
+      'alias: *m16r_legacy',
+      '---',
+      '',
+      'Legacy repository fixture body.',
+      '',
+    ].join('\n');
+    const file = await app.vault.create('M16R V1 relation ' + id + '.md', original);
+    await repository.syncFile(file, true);
+    let rejected;
+    try {
+      await repository.addRelation(id, { type: 'related-to', targetEntityId: target.id });
+    } catch (error) {
+      rejected = error.message;
+    }
+    const after = await app.vault.read(file);
+    const relationAdded = index
+      .getById(id)
+      .relations.some((relation) => relation.targetEntityId === target.id);
+    return { original, after, rejected, relationAdded };
+  });
+  await writeFile(join(folder, 'yaml-before.md'), result.original);
+  await writeFile(join(folder, 'yaml-after.md'), result.after);
+  assert.ok(result.relationAdded || /comment|anchor|alias/i.test(result.rejected ?? ''));
+  if (requirePreservation) {
+    assert.match(result.rejected, /comment|anchor|alias/i);
+    assert.equal(result.relationAdded, false);
+    assert.equal(result.after, result.original);
+  }
+  return {
+    relationAdded: result.relationAdded,
+    rejected: result.rejected,
+    keptAlias: result.after.includes('*m16r_legacy'),
+    keptComment: result.after.includes('# M16R legacy annotation'),
+    keptAnchor: result.after.includes('&m16r_legacy'),
+    keptBody: result.after.includes('Legacy repository fixture body.'),
+  };
+}

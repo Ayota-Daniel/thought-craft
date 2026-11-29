@@ -23,7 +23,15 @@ async function measure(page, action) {
   return Math.round(performance.now() - start);
 }
 
-export async function volume(page) {
+export async function volume(page, _vault, folder) {
+  const results = {};
+  async function checkpoint(values) {
+    Object.assign(results, values);
+    await writeFile(
+      join(folder, 'volume-checkpoints.json'),
+      JSON.stringify(results, null, 2) + '\n',
+    );
+  }
   const counts = await page.evaluate(() => {
     const app = globalThis.app;
     const entities = app.plugins.plugins['thought-craft'].entityIndex.getAll();
@@ -35,6 +43,7 @@ export async function volume(page) {
   });
   assert.deepEqual(counts, { notes: 25000, scenes: 500, threads: 100 });
 
+  await checkpoint({ counts });
   const rebuildMs = [];
   for (let run = 0; run < 3; run++) {
     rebuildMs.push(
@@ -45,6 +54,7 @@ export async function volume(page) {
       }),
     );
   }
+  await checkpoint({ rebuildMs });
   const plot = page.locator('.tc-story:visible').getByRole('region', { name: 'Plot Board' });
   const threads = plot.locator('.tc-plot-threads');
   const openPlotMs = await measure(page, async () => {
@@ -56,6 +66,7 @@ export async function volume(page) {
       await threads.locator('summary').click();
     await threads.getByRole('checkbox', { name: 'Select thread Thread 2', exact: true }).waitFor();
   });
+  await checkpoint({ openPlotMs, openThreadsMs });
   const search = plot.getByRole('searchbox', { name: 'Search Plot scenes' });
   const searchesMs = [];
   const filtersMs = [];
@@ -63,9 +74,10 @@ export async function volume(page) {
     searchesMs.push(
       await measure(page, async () => {
         await search.fill('Scene 499');
-        await plot.getByRole('button', { name: 'Scene 499', exact: true }).waitFor();
+        await plot.locator('.tc-plot-title').getByText('Scene 499', { exact: true }).waitFor();
       }),
     );
+    await checkpoint({ searchesMs });
     await search.fill('');
     filtersMs.push(
       await measure(page, async () => {
@@ -78,6 +90,7 @@ export async function volume(page) {
           .waitFor();
       }),
     );
+    await checkpoint({ filtersMs });
     await threads.getByRole('button', { name: 'Show full Plot', exact: true }).click();
     await threads.getByRole('combobox', { name: 'Thread view mode' }).selectOption('highlight');
   }
@@ -135,6 +148,9 @@ export async function boardGestures(page, vault, folder, details) {
   const board = page.locator('.tc-brainstorm:visible');
   const card = board.locator(`[data-entity-id="${sceneId}"] h3`);
   await card.waitFor();
+  await board.getByRole('button', { name: 'Fit', exact: true }).click();
+  await nextPaint(page);
+  await delay(450);
   const watcher = await watchWrites(config);
   const steps = [];
   async function gesture(name, action) {

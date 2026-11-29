@@ -547,7 +547,7 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 
 - **Décision :** Préserver le corps, BOM, fins de ligne et valeurs étrangères. Si les commentaires, ancres ou constructions YAML ne peuvent être conservés de façon sûre, bloquer la conversion plutôt que les supprimer. Ne pas présumer que processFrontMatter conserve les annotations.
 - **Alternatives et compromis :** Certains fichiers valides peuvent être refusés, y compris faux positifs conservateurs. La normalisation du YAML n'est pas équivalente à une préservation de syntaxe.
-- **Implémentation et preuves :** M13A détecte et bloque des constructions ; pilote M13B teste conservation de valeurs/corps ; comportement de l'éditeur réel Obsidian et annotations à vérifier.
+- **Implémentation et preuves :** M13A détecte et bloque des constructions. La recette M16R confirme que le réécriveur hôte supprimait les annotations d’une note V1 lors de l’ajout d’une relation. Le correctif valide désormais le texte brut dans la transformation atomique `Vault.process` pour les éditions V1 existantes, avec les mêmes limites conservatrices du codec.
 - **Réexamen lors de l'autonomie :** Adaptateur. L'autonome pourra utiliser un éditeur YAML préservant les tokens/CST ou un format interne distinct. Assouplir un blocage uniquement après preuve de conservation ; ne pas sacrifier les annotations.
 - **Preuves et références.** [plan M13A](../milestones/M13A/MIGRATION-PLAN.md) · [codec](../../src/infrastructure/data-model-v2/markdown.ts) · [validation M13B](../milestones/M13B/VALIDATION.md).
 

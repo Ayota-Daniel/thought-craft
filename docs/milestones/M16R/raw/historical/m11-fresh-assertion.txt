@@ -1,0 +1,13 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'1.15.1' !== '1.14.5'
+
+    at file:///home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/smoke-m10.mjs:378:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '1.15.1',
+  expected: '1.14.5',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Diagnostics: /home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m11-fresh-1795971651501

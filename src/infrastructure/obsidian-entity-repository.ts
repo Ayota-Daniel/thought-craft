@@ -521,8 +521,12 @@ export class ObsidianEntityRepository
           if (entity.storage === 'v2') {
             await this.mutateNativeNote(entityId, file, mutate, updateTimestamp, nativeEdit);
           } else {
-            await this.app.fileManager.processFrontMatter(file, (frontmatter: Fields) => {
+            // Check the same raw text that will be replaced. The host frontmatter
+            // writer can lose comments and anchors before its callback sees them.
+            await this.app.vault.process(file, (current) => {
               this.assertCurrentFile(entityId, file);
+              const note = readMarkdown(current);
+              const frontmatter = note.fields;
               if (
                 noteFormat(frontmatter) !== 'v1' ||
                 entityFromFrontmatter(frontmatter, file.path)?.id !== entityId
@@ -531,6 +535,7 @@ export class ObsidianEntityRepository
               }
               mutate(frontmatter);
               if (updateTimestamp) frontmatter.bs_updated = new Date().toISOString();
+              return renderMarkdown(note, frontmatter);
             });
           }
         } catch (failure) {
