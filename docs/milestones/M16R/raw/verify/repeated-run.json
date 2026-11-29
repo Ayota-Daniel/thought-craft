@@ -1,0 +1,235 @@
+{
+  "start": "2026-11-29T17:14:21.496Z",
+  "phase": "verify",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-oNVCBo",
+  "cases": {
+    "historical-v1": {
+      "status": "passed",
+      "result": {
+        "portable": false,
+        "mixed": false,
+        "search": "passed",
+        "threads": "passed",
+        "protections": {
+          "missing": true,
+          "boardBefore": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "boardDuringFailure": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "conflict": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "refused": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "duplicateUnchanged": true,
+          "recovered": "A promise at the orchard.md",
+          "boardAfter": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          }
+        }
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972461495/historical-v1/profile",
+      "name": "historical-v1",
+      "title": "Thoughtcraft story - vault - Obsidian 1.15.1",
+      "startToReadyMs": 987
+    },
+    "legacy-yaml-write": {
+      "status": "failed",
+      "message": "AssertionError [ERR_ASSERTION]: The \"string\" argument must be of type string. Received type undefined (undefined)\n    at legacyYamlWrite (file:///home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-interop.mjs:175:12)\n    at async withVault (file:///home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-native.mjs:176:20)\n    at async record (file:///home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-native.mjs:205:50)\n    at async file:///home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-native.mjs:264:3"
+    },
+    "volume": {
+      "status": "passed",
+      "result": {
+        "counts": {
+          "notes": 25000,
+          "scenes": 500,
+          "threads": 100
+        },
+        "rebuildMs": [
+          2473,
+          2297,
+          2357
+        ],
+        "openPlotMs": 83,
+        "openThreadsMs": 84,
+        "searchesMs": [
+          50,
+          57,
+          48
+        ],
+        "filtersMs": [
+          112,
+          97,
+          113
+        ]
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972461495/volume/profile",
+      "name": "volume",
+      "title": "Thoughtcraft story - vault - Obsidian 1.15.1",
+      "startToReadyMs": 4685
+    },
+    "historical-mixed-gestures": {
+      "status": "passed",
+      "result": {
+        "gestures": [
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          }
+        ],
+        "sceneUnchanged": true
+      },
+      "profile": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/evidence/run-oNVCBo/native-1795972461495/historical-mixed-gestures/profile",
+      "name": "historical-mixed",
+      "title": "Thoughtcraft brainstorm - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1131
+    },
+    "portable-mixed-gestures": {
+      "status": "failed",
+      "message": "locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.tc-brainstorm:visible').locator('[data-entity-id=\"dd88b164-14cd-4963-93aa-5069e6166e20\"] h3') to be visible\u001b[22m\n\u001b[2m    20 × locator resolved to hidden <h3 title=\"A promise at the orchard\">A promise at the orchard</h3>\u001b[22m\n\n    at boardGestures (/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-performance.mjs:150:14)\n    at async withVault (/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-native.mjs:176:20)\n    at async record (/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-native.mjs:205:50)\n    at async file:///home/lordaction/Projects/thought-craft/.artifacts/M16R/code/scripts/m16r-native.mjs:279:7"
+    }
+  }
+}

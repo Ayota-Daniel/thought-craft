@@ -1,0 +1,24 @@
+{
+  "result": "passed",
+  "checks": [
+    "M5 configuration upgrades to v6 with positions, viewport, membership, definitions and unrelated settings preserved; groups begin empty and Markdown is untouched.",
+    "Focus Brainstorm around opens the root Workspace, preserves existing position or explicitly places an absent root, centers measured card geometry and distinguishes incoming/outgoing neighbors from unrelated cards (hidden in M6.5). Exit preserves layout.",
+    "Connected Idea dialog explicitly defaults to new Idea → Related to → root. Real UUID Markdown, alternate valid Workspace kind, type restrictions, derived edges and unchanged root bytes verified. Escape dismisses the modal before context.",
+    "Real Ctrl-click multi-selection creates Act I with fitted bounds. Restart retains stable group ID/membership. Dragging its title moves members with stable offsets, with zero writes during motion and one at release; another restart preserves all positions.",
+    "Keyboard group rename, explicit join/leave and group-inherited connected creation pass. Removing a group leaves context active, every card at its absolute position, and exact Markdown/relations unchanged.",
+    "External member deletion prunes only stale placement/membership and preserves the group. Remove from board cleans membership without touching Markdown. Focus can contextually restore the root placement.",
+    "Workspace switching isolates layouts and clears temporary context without resurrecting it on return. Dark/light, narrow width, reduced motion, final restart, Markdown purity and no renderer errors verified."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m6-1795972634240/vault",
+  "screenshots": [
+    "focus-actions.png",
+    "connected-idea-dialog.png",
+    "context-dark.png",
+    "group-dark.png",
+    "context-group-dark.png",
+    "context-group-light.png",
+    "narrow-context-group.png"
+  ],
+  "pluginErrors": []
+}

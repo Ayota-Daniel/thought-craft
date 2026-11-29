@@ -1,0 +1,24 @@
+{
+  "result": "passed",
+  "checks": [
+    "Existing v8 Story opens with 107 Scenes and unchanged exact Markdown. No migration, mandatory threads or auto-structure. Empty feature does not block Plot.",
+    "Native creation uses generic Focus with Back to Plot. One Scene gains two memberships; removal preserves the other and all unrelated content. Incoming edges work. Highlight, filter, multi-selection, keyboard Space, reset and cross-Section/Unplaced progression are verified.",
+    "Write rejection yields an explicit alert and no false membership/success. A two-direction removal failing on its second write reports 1 of 2, retains actual remaining membership, and supports explicit retry. Duplicate requests are rejected by the existing mapper.",
+    "Actual pointer movement under a thread filter and native earlier action preserve relationships and independent Brainstorm coordinates. Progression follows the new canonical order. Thread/Scene Focus, Back and native Markdown editing reuse existing navigation.",
+    "Missing/deleted references remain visible as unavailable links without deleting surviving relations. A 39-Thread dataset uses search and paging; initial 107 Scenes remain usable. Light/dark/narrow screenshots, no horizontal clipping, and the concept-first contextual Guide are verified.",
+    "Workspace discovery and writes are isolated, including commit-time rejection of a cross-Workspace association. Restart restores generic associations, bs_story ranks, unknown fields and Brainstorm state; untouched notes remain byte-identical. Configuration stays v8 with no membership JSON or renderer errors."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m9-1795971615838/vault",
+  "screenshots": [
+    "threads-empty-dark.png",
+    "multi-thread-scene-dark.png",
+    "threads-filter-dark.png",
+    "threads-progression-dark.png",
+    "threads-progression-light.png",
+    "threads-narrow-dark.png",
+    "threads-narrow-light.png",
+    "threads-guide-light.png"
+  ],
+  "pluginErrors": []
+}

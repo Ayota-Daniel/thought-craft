@@ -1,15 +1,7 @@
-# Reprise de M16R
+# Passation M16R
 
-Location et premier Workspace sont confirmés dans Obsidian 1.15.1. Les quatre configurations, le grand coffre, les écritures Brainstorm et le budget M10 ont des preuves natives. Le dernier lot cible le correctif YAML V1 sur une fixture neuve avec le ZIP corrigé et les suites M6 et M10.
+Le dernier lot natif est terminé. La protection YAML V1 passe avec le ZIP standard corrigé, M6 et M10 passent sur le build corrigé, et le budget M10 est respecté. Les résultats historiques précédents et la matrice servent de référence pour le périmètre qui n’a pas été rejoué sur ce build.
 
-```bash
-cd /home/lordaction/Projects/thought-craft/.artifacts/M16R/code
-node scripts/m16r-native.mjs run-1fGWce yaml-guard
-bash scripts/m16r-historical.sh m6 m10
-```
+Le commit produit testé et livré est `4ffbfa6` sur `test/m16r-native-acceptance`. Le bundle, le ZIP standard, le ZIP pilote et le manifeste d’empreintes sont ceux de cette révision. Les comptes rendus consolidés et les preuves finales sont postérieurs au bundle et disponibles avec le rapport.
 
-Les captures, journaux et `report.json` restent sous `../evidence/run-1fGWce/native-*`. Les empreintes après exécution restent dans `.artifacts/m16-recette/run-1fGWce/`. Le script historique archive ses rapports sous `../evidence/historical-*`. Le lanceur Obsidian et son sandbox habituel restent actifs.
-
-Pour rejouer un scénario qui a consommé son état initial, créer une nouvelle série avec `node scripts/m16-recette.mjs prepare ../candidate` et le nouvel identifiant. Ajouter `--volume` pour le grand coffre. Les fixtures portables restent dans les chemins générés. Le dossier `../candidate` fournit les ZIP corrigés aux noms attendus par le préparateur.
-
-Compléter l’interopérabilité et le transfert selon les [points ouverts](OPEN-ISSUES.md) et le [guide M16](../M16/NATIVE-TEST-GUIDE.md). Les preuves de l’interface, du graphe et de la conversion doivent rester distinguées des preuves API déjà acquises.
+Pour examiner la recette, commencer par le [rapport complet](NATIVE-ACCEPTANCE-REPORT.md), puis les [résultats](NATIVE-TEST-RESULTS.md), les [mesures](PERFORMANCE.md) et les [points ouverts](OPEN-ISSUES.md). Si un rejeu est décidé, préparer une fixture neuve dans le clone M16R avec `node scripts/m16-recette.mjs prepare ../candidate`. Ajouter `--volume` si le grand coffre est nécessaire. Lancer les essais natifs depuis le terminal graphique habituel et utiliser les chemins générés pour les fixtures portables.

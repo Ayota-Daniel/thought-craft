@@ -1,0 +1,32 @@
+{
+  "result": "passed",
+  "checks": [
+    "M6.6 → v7 preserves exact Markdown, board, enabled types and unrelated settings. Story is opt-in through Workspace Manager; recommended type setup is explicit.",
+    "All five generic creation flows write real Markdown. Scene creates and Continue Writing open the native editor; native edits change the latest Scene without rewriting bs_updated. Character schemas/local properties and collection-specific Focus Back work.",
+    "Shared search/sort/pagination handle 107 Scenes, zero results and 25/50/100 sizes. Story entities use normal relations, generic cards and primary keyboard tabs without changing Workspace.",
+    "M11 UI polish: Overview has no redundant Open Plot/Brainstorm buttons; the single main Guide opens Story, Plot or Plot Threads by context. Native topic navigation, keyboard activation and Escape focus return pass.",
+    "Workspace isolation, disabling/re-enabling without data loss, restart persistence, light/dark/narrow UI, keyboard creation/secondary navigation and Guide Story passed. No renderer errors."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft/.artifacts/M16R/code/.artifacts/m7-1795971584633/vault",
+  "screenshots": [
+    "story-disabled-dark.png",
+    "story-activation-dark.png",
+    "story-setup-dark.png",
+    "story-create-character-dark.png",
+    "story-characters-dark.png",
+    "story-overview-dark.png",
+    "story-continue-writing-dark.png",
+    "story-scenes-dark.png",
+    "story-enabled-dark.png",
+    "story-overview-light.png",
+    "story-scenes-light.png",
+    "story-create-scene-light.png",
+    "story-setup-light.png",
+    "story-overview-narrow-light.png",
+    "story-scenes-narrow-light.png",
+    "story-characters-light.png",
+    "story-create-character-light.png"
+  ],
+  "pluginErrors": []
+}
