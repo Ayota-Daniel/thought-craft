@@ -348,13 +348,18 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 ### ADR-020 — Templates distincts des spécialisations programmées
 
 **Identifiant :** ADR-020  
-**Statut / origine :** Validée pour l'objectif · M17/M18 à venir
+**Statut / origine :** Orientation conceptuelle validée par le propriétaire après M16R
 
-- **Décision :** Un template configure types, propriétés, relations, vues et workflows existants et doit idéalement être partageable sans code. Une spécialisation peut ajouter une fonctionnalité métier (ex. Plot). Construire d'autres usages après consolidation.
+- **Décision initiale :** Un template configure types, propriétés, relations, vues et workflows existants et doit idéalement être partageable sans code. Une spécialisation peut ajouter une fonctionnalité métier (ex. Plot). Construire d'autres usages après consolidation.
+- **Orientation confirmée après M16R.** Le propriétaire valide trois niveaux conceptuels.
+  1. **Thoughtcraft Core** réunit le moteur générique commun aux environnements créatifs.
+  2. **Templates** désigne les configurations créatives réutilisables qui s'appuient sur le Core.
+  3. **Specialized Capabilities** désigne les fonctionnalités propres à certains usages, comme Plot pour Story.
+- **Limites et réexamen.** Les contrats techniques, formats de templates, mécanismes d'installation et interfaces restent à concevoir. Les premiers cas réels devront éprouver les frontières entre les trois niveaux avant de stabiliser ces contrats.
 - **Alternatives et compromis :** Un framework universel immédiat serait prématuré ; des modules indépendants par domaine dupliqueraient le moteur. Tester les mécanismes génériques par plusieurs cas réels.
 - **Implémentation et preuves :** Fixtures conceptuelles Game Design, Research, Project Design M13A ; pas de templates disponibles au-delà des capacités existantes.
 - **Réexamen lors de l'autonomie :** Invariant pour la configurabilité. Réévaluer formats et extension de vues quand de vrais templates sont construits.
-- **Preuves et références.** [exemples M13A](../milestones/M13A/EXAMPLES.md) (`0e7a544`) · M14 §§ 2 et 15. Les numéros de milestones futurs restent indicatifs.
+- **Preuves et références.** [exemples M13A](../milestones/M13A/EXAMPLES.md) (`0e7a544`) · M14 §§ 2 et 15 · mandat de synchronisation GitHub post-M16R, § 8. Les numéros de milestones futurs restent indicatifs.
 
 
 <a id="adr-021"></a>
@@ -608,11 +613,12 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 ### ADR-040 — Documentation publique, licence et décisions historiques
 
 **Identifiant :** ADR-040  
-**Statut / origine :** Validée pour les orientations · à appliquer
+**Statut / origine :** Choix du propriétaire appliqué après M16R
 
 - **Décision :** README public court (vision, slogan, fonctionnalités, installation), archiver le README historique. Licence MPL-2.0 retenue, à vérifier dans le dépôt avant publication. Conserver les rapports et ce registre dans le dépôt. La licence réelle et les droits des dépendances/contributions devront être vérifiés avant une exploitation autonome.
 - **Alternatives et compromis :** Le README historique est utile aux développeurs mais trop long pour le public. MPL-2.0 représente un choix distinct de l'architecture et du modèle économique.
-- **Implémentation et preuves :** Choix MPL-2.0 exprimé le 26 novembre ; Le commit M13B ne contient aucun fichier LICENSE à la racine. Le registre est intégré en M14. Le README n’est pas modifié par M14.
+- **Historique.** Choix MPL-2.0 exprimé le 26 novembre 2026. Le commit M13B ne contient aucun fichier de licence à la racine. M14 intègre le registre et conserve le README de l'époque.
+- **Implémentation et preuves.** Le commit `4d8f41b76181328971e3514843b0c990dd762335` ajoute le [texte officiel intégral](../../LICENSE), harmonise le manifeste npm et son verrou, archive [l'ancien README](../history/README-before-mpl-2.0.md) et actualise [la présentation du dépôt](../../README.md). Les [notices tierces](../../THIRD_PARTY_NOTICES.txt) sont conservées. Le relevé des dépendances et les limites figurent dans le [dossier de synchronisation](../milestones/M16R/GITHUB-SYNC.md).
 - **Réexamen lors de l'autonomie :** Réévaluer les implications de distribution, dépendances et contributions avant l'application autonome, sans supposer que les droits d'auteur de tiers appartiennent au projet.
 - **Preuves et références.** [M11](../m11-validation.md) et [liste de publication](../community-submission-checklist.md) · échange du 26 novembre « Quel type de licence… » (MPL-2.0) · mandat M14 § 4.
 
@@ -775,3 +781,5 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - 2026-11-29 · M15. Inventaire du stockage historique et quatre ADR sur le format portable, les sauvegardes, la migration et le transfert. Les 47 entrées antérieures sont conservées.
 
 - 2026-11-29 · M16. Ajout de l’ADR-052 après reproduction simulée d’une mise à jour Workspace manquée.
+
+- 2026-11-29 · Après M16R. ADR-020 précise les trois niveaux validés par le propriétaire. ADR-040 référence le commit d'intégration de la licence et l'archive du README.
