@@ -2,6 +2,8 @@
 
 **Version initiale rétrospective : 27 novembre 2026 · référence M13B (`af23deb4edf3655791b490bbc2122af2d12f5af5`).**
 
+**Dernière révision · 29 novembre 2026 · M15.**
+
 > Donner forme aux idées, quelles qu’elles soient, en toute liberté.
 
 ## Objet et mode d'emploi
@@ -85,6 +87,10 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - [ADR-045 — Calcul relationnel limité à la projection demandée](#adr-045)
 - [ADR-046 — Maintenir la lecture directe pour l’inventaire des identités](#adr-046)
 - [ADR-047 — Événements de fichier ciblés et révisions en vol](#adr-047)
+- [ADR-048 — Projet portable unique et versionné](#adr-048)
+- [ADR-049 — Écritures sérialisées et contrôle des instantanés](#adr-049)
+- [ADR-050 — Migration par journal vérifié et basculement explicite](#adr-050)
+- [ADR-051 — Attachement explicite et références dormantes lors du transfert](#adr-051)
 
 
 ## Décisions détaillées
@@ -334,7 +340,7 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - **Alternatives et compromis :** Tout dans `data.json` est simple mais moins portable ; plusieurs fichiers facilitent sauvegarde et partage, augmentent les risques de conflits et la complexité de persistance.
 - **Implémentation et preuves :** M13B conserve le stockage de configuration ; séparation générale non implémentée.
 - **Réexamen lors de l'autonomie :** Adaptateur/réévaluer. L'autonome peut définir un répertoire de projet et son format sans suivre `.obsidian/plugins`, tout en important le stockage plugin.
-- **Preuves et références.** [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [rapport M13B](../milestones/M13B/REPORT.md) · périmètre M14 § 15. L’emplacement futur relève de M15.
+- **Preuves et références.** [contrat M13A](../milestones/M13A/DATA-MODEL-V2.md) · [rapport M13B](../milestones/M13B/REPORT.md) · périmètre M14 § 15. Suites dans [ADR-048](#adr-048) et [ADR-051](#adr-051).
 
 
 <a id="adr-020"></a>
@@ -617,7 +623,7 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - **Contexte et décision.** Types, Workspaces et dispositions ont des writers distincts. Les fusionner dans une file de sauvegarde commune évite qu’un instantané périmé écrase une autre section. Les services publient après succès et conservent les entrées inconnues.
 - **Alternatives, limites et réexamen.** Des écritures concurrentes directes peuvent perdre des données. Des fichiers indépendants limiteraient le couplage mais nécessiteraient des garanties de reprise. Réexaminer en M15 après inventaire, conservation des champs inconnus et tests d’interruption, sans présumer d’atomicité.
 - **Autonomie.** Le stockage peut changer. La séparation métier et l’ordre publication/persistance doivent rester.
-- **Preuves.** [M4](../m4-validation.md) (`999879a`) · [M10](../m10-validation.md) · [tests des Workspaces](../../tests/workspaces.test.ts) · [tests des boards](../../tests/boards.test.ts).
+- **Preuves.** [M4](../m4-validation.md) (`999879a`) · [M10](../m10-validation.md) · [tests des Workspaces](../../tests/workspaces.test.ts) · [tests des boards](../../tests/boards.test.ts). Précisé par [ADR-049](#adr-049).
 
 <a id="adr-042"></a>
 ### ADR-042 — Conserver les interactions sûres dans les vues volumineuses
@@ -679,12 +685,52 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - **Autonomie.** Adapter le signal fichier/dossier et le handle d’identité à l’hôte. Garder le contrôle des événements obsolètes et des lectures en concurrence.
 - **Preuves.** [Adaptateur Obsidian](../../src/infrastructure/obsidian-entity-repository.ts) · [banc](../milestones/M14/PERFORMANCE.md) · [tests M14](../../tests/m14-performance-safety.test.ts).
 
+<a id="adr-048"></a>
+### ADR-048 — Projet portable unique et versionné
+
+**Statut.** Direction de portabilité validée par le propriétaire dans M15. Granularité et classification retenues techniquement.
+
+- **Contexte et décision.** Adopter `Thoughtcraft/project.json` v1 avec un UUID de projet. Types, Workspace, vocabulaire, schémas et placements sont créatifs. Le dossier de capture est nécessaire pour retrouver le comportement du projet. Le dernier Workspace ouvert et le pointeur sont locaux. Les champs racine inconnus restent dans la configuration technique et sa sauvegarde.
+- **Alternatives, limites et réexamen.** Les documents par Workspace limiteraient les octets d’un changement de viewport mais multiplieraient les états partiels. Envisager la granularité seulement si les tailles mesurées ou le partage l’exigent. Le versionnement du projet demeure distinct de `configVersion`, de la version du plugin et du frontmatter.
+- **Autonomie.** Un moteur autonome peut ouvrir le document directement, garder ses préférences ailleurs et conserver les UUID existants.
+- **Preuves.** [Inventaire](../milestones/M15/STORAGE-INVENTORY.md) · [contrat du projet](../milestones/M15/PORTABLE-CONFIG.md). Précise [ADR-019](#adr-019).
+
+<a id="adr-049"></a>
+### ADR-049 — Écritures sérialisées et contrôle des instantanés
+
+**Statut.** Compromis technique implémenté. Garanties natives à vérifier.
+
+- **Contexte et décision.** Une configuration v9 identifie l’unique document créatif actif par chemin et UUID. Une intention ordinaire écrit soit les préférences soit le projet. La file partagée vérifie les fragments, utilise un remplacement comparé et relit avant publication. En cas de divergence, les writers s’arrêtent. Une version future, une ancienne copie créative concurrente ou un projet manquant ne déclenchent ni repli ni fusion.
+- **Alternatives, limites et réexamen.** La double écriture rendrait ambigu le document à retenir. La surveillance vivante ou une fusion implicite ne prouveraient pas la causalité. Le contrôle observe les octets autour de chaque commit. Réexaminer après recette hôte et tests de synchronisation. Deux fichiers ne constituent pas une transaction et un retour aux mêmes octets n’est pas visible.
+- **Autonomie.** Un autre hôte peut ajouter verrouillage ou journal d’opérations, tout en conservant l’unicité et la publication après confirmation.
+- **Preuves.** [Persistance](../milestones/M15/PORTABLE-CONFIG.md) · [tests de concurrence](../../tests/m15-portability.test.ts). Précise [ADR-041](#adr-041).
+
+<a id="adr-050"></a>
+### ADR-050 — Migration par journal vérifié et basculement explicite
+
+**Statut.** Compromis technique implémenté pour les fixtures. Activation réelle en attente.
+
+- **Contexte et décision.** Préparer et confirmer un plan, conserver les octets historiques et leur digest dans un journal vérifié, créer la destination et relire avant d’inscrire le pointeur. Reprendre uniquement si les états correspondent exactement. L’archive conserve la copie portable lors de la restauration sur place. Les divergences imposent une copie séparée.
+- **Alternatives, limites et réexamen.** L’activation au chargement et la sélection par date ne donnent aucune preuve de confirmation. La bascule est séquentielle. Un document invalide ou altéré bloque les écritures. Le protocole ne modifie aucune note. Les migrations de notes restent sur le protocole distinct M13B. Réexaminer avec la recette de durabilité Obsidian, de création du fichier caché et de récupération après arrêt brutal.
+- **Autonomie.** Le même journal peut servir à l’import historique. Un hôte maîtrisé pourrait offrir création exclusive et restauration transactionnelle.
+- **Preuves.** [Migration](../milestones/M15/MIGRATION.md) · [validation](../milestones/M15/VALIDATION.md).
+
+<a id="adr-051"></a>
+### ADR-051 — Attachement explicite et références dormantes lors du transfert
+
+**Statut.** Compromis technique implémenté. Interopérabilité native en attente.
+
+- **Contexte et décision.** Transférer le document portable et, pour un transfert complet, les notes. Le coffre d’arrivée choisit explicitement un chemin et crée son propre pointeur. Un déménagement local exige le même UUID et un ancien chemin absent. La configuration seule conserve ses références aux notes absentes. Le pilote exige un coffre de fixture identifié.
+- **Alternatives, limites et réexamen.** Une fusion automatique de Workspaces pourrait masquer des ID contradictoires. Le dossier par défaut sert à la création et un emplacement existant peut être rattaché. Réexaminer partage, sélection et transport sur plusieurs appareils après validation native. Sans trace d’aucun des fichiers, un nouveau coffre ne se distingue pas d’un coffre dont toutes les traces ont été supprimées.
+- **Autonomie.** Le dialogue et le marqueur relèvent de l’hôte de recette. Les identités, les références dormantes et l’attachement explicite restent pertinents en autonome.
+- **Preuves.** [Scénarios de portabilité](../milestones/M15/PORTABILITY-TESTS.md) · [tests P0 et P1](../../tests/m15-portability.test.ts).
+
 ## Arbitrages à suivre en priorité
 
 | ADR | Question | Condition avant changement |
 |---|---|---|
 | 015–017, 043–047 | Optimisation M14 | Mesures documentées. Revoir les contraintes natives et mesurer les nouveaux volumes avant d’étendre les structures. |
-| 019 | Portabilité M15 | Inventaire réel de `data.json`, choix de granularité et compatibilité des sauvegardes |
+| 019, 048–051 | Portabilité | Recette native du pointeur, des conflits externes et de la restauration avant activation. |
 | 030–031 | Catalogue et liaisons natives | API/types Obsidian vérifiés, collision et cohérence des nouvelles notes |
 | 033–034 | `tc_related_notes` | Recette Properties, graphe et rétroliens, résolution West/East, renommages, provenance et gestion des changements manuels |
 | 035 | Annotations YAML | Preuve de préservation de commentaires/ancres dans l'adaptateur réellement utilisé, sinon maintenir le blocage |
@@ -714,3 +760,5 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 
 - 2026-11-27 : première reconstitution historique jusqu'à M13B ; 40 décisions.
 - 2026-11-28 · M14. Vérification ciblée des rapports M0–M13B, références pour les 40 reprises, deux décisions historiques ajoutées et cinq décisions M14. Les corrections documentaires portent sur les statuts M7/M8, les appartenances Plot, le plafond visuel des fils, la licence effective et les validations natives.
+
+- 2026-11-29 · M15. Inventaire du stockage historique et quatre ADR sur le format portable, les sauvegardes, la migration et le transfert. Les 47 entrées antérieures sont conservées.

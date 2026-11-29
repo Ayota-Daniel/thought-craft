@@ -1,0 +1,36 @@
+Plan /home/lordaction/Projects/thought-craft/.artifacts/M15/code/.artifacts/m15-fixtures/fixture-f6phgQ/control/m15-plan.json Thoughtcraft/project.json
+Plan SHA-256: 1d6b7b313e88b142503d798f0c0334360884629f4bdc36404ca94835c7f50350
+Verified portable activation.
+Verified portable activation.
+Source Markdown SHA-256 intact.
+Verified portable selection.
+{
+  path: 'Thoughtcraft/project.json',
+  id: '633c9448-0202-4f4d-8f86-24291776b022'
+} [
+  'configVersion',
+  'portableProject',
+  'entitiesFolder',
+  'entityTypes',
+  'workspaces',
+  'boards'
+]
+full: project identical, Markdown files: 8
+Verified portable selection.
+{
+  path: 'Thoughtcraft/project.json',
+  id: '633c9448-0202-4f4d-8f86-24291776b022'
+} [
+  'configVersion',
+  'portableProject',
+  'entitiesFolder',
+  'entityTypes',
+  'workspaces',
+  'boards'
+]
+config-only: project identical, Markdown files: 0
+Verified separate copy: fixture-i1Afgs
+Original configuration restored and verified.
+Original configuration and Markdown bytes restored and verified.
+Verified portable activation.
+Empty fixture activated explicitly without creating Markdown.
