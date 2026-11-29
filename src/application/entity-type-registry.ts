@@ -152,6 +152,7 @@ export class EntityTypeRegistry {
   updateType(
     id: string,
     changes: { label?: string; folderName?: string; retired?: boolean },
+    persist = this.persist,
   ): Promise<void> {
     return this.change(() => {
       const current = this.require(id);
@@ -161,7 +162,7 @@ export class EntityTypeRegistry {
         label: (changes.label ?? current.label).trim(),
         folderName: validateFolderPath(changes.folderName ?? current.folderName),
       };
-    });
+    }, persist);
   }
 
   addProperty(id: string, property: PropertySchema): Promise<void> {
@@ -201,7 +202,7 @@ export class EntityTypeRegistry {
     return definition;
   }
 
-  private change(build: () => EntityTypeDefinition): Promise<void> {
+  private change(build: () => EntityTypeDefinition, persist = this.persist): Promise<void> {
     const operation = this.writes
       .catch(() => undefined)
       .then(async () => {
@@ -211,7 +212,7 @@ export class EntityTypeRegistry {
         if (!this.get(next.id)) {
           definitions.push(next);
         }
-        await this.persist(definitions);
+        await persist(definitions);
         this.definitions.set(next.id, freezeDefinition(next));
         this.listeners.forEach((listener) => listener());
       });

@@ -69,6 +69,7 @@ export class ObsidianEntityRepository
     private relationTypes: RelationTypeRegistry,
     private reportConflict: (message: string) => void = () => undefined,
     private pilot?: V2Pilot,
+    private guardConfiguration?: () => Promise<void>,
   ) {}
 
   dispose(): void {
@@ -186,6 +187,7 @@ export class ObsidianEntityRepository
   }
 
   async createEntity(input: NewEntity): Promise<Entity> {
+    if (this.guardConfiguration) await this.guardConfiguration();
     if (
       !isEntityType(input.type) ||
       !this.registry.get(input.type) ||
@@ -420,6 +422,7 @@ export class ObsidianEntityRepository
   }
 
   async renameEntity(entityId: string, title: string): Promise<void> {
+    if (this.guardConfiguration) await this.guardConfiguration();
     if (!title.trim()) throw new Error('Enter a name.');
     const entity = this.index.requireEntity(entityId);
     const file = this.app.vault.getAbstractFileByPath(entity.filePath);
@@ -496,6 +499,7 @@ export class ObsidianEntityRepository
     const operation = previousWrite
       .catch(() => undefined)
       .then(async () => {
+        if (this.guardConfiguration) await this.guardConfiguration();
         if (!this.active) {
           throw new Error('Thought Craft is no longer active.');
         }
@@ -625,6 +629,7 @@ export class ObsidianEntityRepository
     const operation = previous
       .catch(() => undefined)
       .then(async () => {
+        if (this.guardConfiguration) await this.guardConfiguration();
         if (!this.active) throw new Error('Thought Craft is no longer active.');
         const entity = this.index.requireEntity(entityId);
         const file = this.app.vault.getAbstractFileByPath(entity.filePath);

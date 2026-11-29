@@ -21,6 +21,7 @@ const context = await esbuild.context({
   sourcemap: production ? false : 'inline',
   define: {
     'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
+    __THOUGHTCRAFT_PORTABLE_PILOT__: JSON.stringify(process.env.THOUGHTCRAFT_M15_PILOT === '1'),
     __THOUGHTCRAFT_V2_PILOT__: JSON.stringify(process.env.THOUGHTCRAFT_M13B_PILOT === '1'),
   },
   banner: {

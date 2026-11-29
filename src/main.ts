@@ -39,6 +39,16 @@ import { createEntity, createFrom } from './application/create-entity';
 import { MigrationPreviewModal } from './ui/migration-preview-modal';
 import { readFixtureMode, readVaultPreview } from './infrastructure/data-model-v2/obsidian-preview';
 import { isDeepStrictEqual } from './infrastructure/data-model-v2/equality';
+import {
+  ConfigurationStore,
+  loadConfiguration,
+  type ConfigIO,
+} from './infrastructure/portable-config/persistence';
+import {
+  allowPortablePilot,
+  obsidianConfigurationIO,
+} from './infrastructure/portable-config/obsidian';
+import { PortableConfigurationModal } from './ui/portable-configuration-modal';
 
 export default class ThoughtCraftPlugin extends Plugin {
   settings: BrainstormSettings = { ...DEFAULT_SETTINGS };
@@ -50,7 +60,8 @@ export default class ThoughtCraftPlugin extends Plugin {
   plot!: PlotService;
   private plotDialog: PlotDialog | null = null;
   private workspaceManager: WorkspaceManagerModal | null = null;
-  private configWrites: Promise<void> = Promise.resolve();
+  private configuration?: ConfigurationStore;
+  private portableDialog?: PortableConfigurationModal;
   private typeManager: TypeManagerModal | null = null;
   private repository!: ObsidianEntityRepository;
   private disposed = false;
@@ -59,7 +70,20 @@ export default class ThoughtCraftPlugin extends Plugin {
   private captureModal: QuickCaptureModal | null = null;
 
   async onload(): Promise<void> {
-    const data: unknown = await this.loadData();
+    const vault = this.app.vault;
+    const technicalPath = `${this.manifest.dir ?? `${vault.configDir}/plugins/${this.manifest.id}`}/data.json`;
+    const io = obsidianConfigurationIO(vault, technicalPath);
+    let data: Record<string, unknown>;
+    try {
+      const portablePilot = await allowPortablePilot(vault);
+      if (portablePilot) this.registerPortableCommands(io, technicalPath);
+      const loaded = await loadConfiguration(io, technicalPath, portablePilot);
+      this.configuration = new ConfigurationStore(io, technicalPath, loaded);
+      data = loaded.data;
+    } catch (error) {
+      new Notice(`Thoughtcraft configuration is unavailable. ${String(error)}`, 0);
+      return;
+    }
     this.settings = settingsFromData(data);
     const rawTypes = isRecord(data) ? data.entityTypes : undefined;
     this.registry = new EntityTypeRegistry(rawTypes, (types) => this.persistTypes(types));
@@ -76,11 +100,21 @@ export default class ThoughtCraftPlugin extends Plugin {
       migrated.workspaces,
       migrated.activeWorkspaceId,
       this.registry.getActive().map((type) => type.id),
-      (configuration) =>
-        this.saveConfiguration({
-          workspaces: [...configuration.workspaces, ...this.workspaces.unreadableDefinitions],
-          activeWorkspaceId: configuration.activeWorkspaceId,
-        }),
+      (configuration) => {
+        const workspaces = [...configuration.workspaces, ...this.workspaces.unreadableDefinitions];
+        if (!this.configuration?.portable) {
+          return this.saveConfiguration({
+            workspaces,
+            activeWorkspaceId: configuration.activeWorkspaceId,
+          });
+        }
+        if (!isDeepStrictEqual(configuration.workspaces, this.workspaces.getAll())) {
+          // If the active Workspace is retired, the registry falls back locally.
+          // The old technical choice remains harmless and falls back on reload too.
+          return this.saveConfiguration({ workspaces });
+        }
+        return this.saveConfiguration({ activeWorkspaceId: configuration.activeWorkspaceId });
+      },
     );
     this.relationTypes = new RelationTypeRegistry(this.workspaces, this.registry);
     this.boards = new WorkspaceBoardStore(
@@ -106,19 +140,21 @@ export default class ThoughtCraftPlugin extends Plugin {
     if (this.workspaces.issues.length) {
       new Notice('Some workspace definitions could not be read. Their configuration is preserved.');
     }
-    const ideaFolderName = this.settings.entitiesFolder.split('/').pop() ?? 'Ideas';
-    if (this.registry.get('idea')?.folderName !== ideaFolderName) {
-      await this.registry.updateType('idea', { folderName: ideaFolderName });
+    if (!this.configuration.portable) {
+      const ideaFolderName = this.settings.entitiesFolder.split('/').pop() ?? 'Ideas';
+      if (this.registry.get('idea')?.folderName !== ideaFolderName) {
+        await this.registry.updateType('idea', { folderName: ideaFolderName });
+      }
+      await this.saveConfiguration({
+        ...this.settings,
+        ...(data.boards !== undefined
+          ? { boards: [...this.boards.getSavedBoards(), ...this.boards.unreadableBoards] }
+          : {}),
+        workspaces: [...this.workspaces.getAll(), ...this.workspaces.unreadableDefinitions],
+        activeWorkspaceId: this.workspaces.getActive().id,
+        entityTypes: [...this.registry.getAll(), ...this.registry.unreadableDefinitions],
+      });
     }
-    await this.saveConfiguration({
-      ...this.settings,
-      ...(isRecord(data) && data.boards !== undefined
-        ? { boards: [...this.boards.getSavedBoards(), ...this.boards.unreadableBoards] }
-        : {}),
-      workspaces: [...this.workspaces.getAll(), ...this.workspaces.unreadableDefinitions],
-      activeWorkspaceId: this.workspaces.getActive().id,
-      entityTypes: [...this.registry.getAll(), ...this.registry.unreadableDefinitions],
-    });
     const pilot = await readFixtureMode(this.app.vault).catch((error: unknown) => {
       new Notice(error instanceof Error ? error.message : 'Invalid V2 fixture mode.');
       return undefined;
@@ -132,6 +168,7 @@ export default class ThoughtCraftPlugin extends Plugin {
       this.relationTypes,
       (message) => new Notice(message, 12000),
       pilot,
+      () => this.configuration!.assertNoteWritesAllowed(),
     );
     this.register(() => this.repository.dispose());
     this.plot = new PlotService(this.entityIndex, this.repository, this.workspaces, this.registry);
@@ -351,10 +388,17 @@ export default class ThoughtCraftPlugin extends Plugin {
     this.addCommand({
       id: 'preview-data-model-v2',
       name: 'Preview Data Model V2 migration',
-      callback: () =>
+      callback: () => {
+        if (this.configuration?.portable) {
+          new Notice(
+            'V2 note migration requires its own legacy pilot snapshot. Portable configuration does not convert notes.',
+          );
+          return;
+        }
         new MigrationPreviewModal(this.app, () =>
           readVaultPreview(this.app.vault, this.manifest.id, pilot, this.manifest.dir),
-        ).open(),
+        ).open();
+      },
     });
     this.addRibbonIcon('inbox', 'Thoughtcraft inbox', () => {
       void this.showInbox();
@@ -408,9 +452,17 @@ export default class ThoughtCraftPlugin extends Plugin {
     this.captureModal?.close();
     this.typeManager?.close();
     this.workspaceManager?.close();
+    this.portableDialog?.close();
   }
 
   async updateSettings(settings: BrainstormSettings): Promise<void> {
+    if (this.configuration?.portable) {
+      const folderName = settings.entitiesFolder.split('/').pop() ?? 'Ideas';
+      await this.registry.updateType('idea', { folderName }, (types) =>
+        this.persistTypes(types, settings.entitiesFolder),
+      );
+      return;
+    }
     await this.saveConfiguration(settings);
     const folderName = this.settings.entitiesFolder.split('/').pop() ?? 'Ideas';
     if (this.registry.get('idea')?.folderName !== folderName) {
@@ -443,14 +495,18 @@ export default class ThoughtCraftPlugin extends Plugin {
     this.typeManager.open();
   }
 
-  private async persistTypes(types: readonly EntityTypeDefinition[]): Promise<void> {
+  private async persistTypes(
+    types: readonly EntityTypeDefinition[],
+    captureFolder?: string,
+  ): Promise<void> {
     const idea = types.find((type) => type.id === 'idea');
     const ideaFolderChanged = idea?.folderName !== this.registry.get('idea')?.folderName;
     await this.saveConfiguration((existing) => {
       const changes: Record<string, unknown> = {
         entityTypes: [...types, ...this.registry.unreadableDefinitions],
       };
-      if (idea && ideaFolderChanged) {
+      if (captureFolder !== undefined) changes.entitiesFolder = captureFolder;
+      else if (idea && ideaFolderChanged) {
         const parts = settingsFromData(existing).entitiesFolder.split('/');
         parts.pop();
         parts.push(idea.folderName);
@@ -460,30 +516,41 @@ export default class ThoughtCraftPlugin extends Plugin {
     });
   }
 
-  private saveConfiguration(
+  private async saveConfiguration(
     changes:
       | Record<string, unknown>
       | BrainstormSettings
       | ((existing: Record<string, unknown>) => Record<string, unknown>),
   ): Promise<void> {
-    const operation = this.configWrites
-      .catch(() => undefined)
-      .then(async () => {
-        const raw: unknown = await this.loadData();
-        const existing = isRecord(raw) ? raw : {};
-        if (typeof existing.configVersion === 'number' && existing.configVersion > 8) {
-          throw new Error('This configuration was created by a newer Thought Craft version.');
-        }
-        const next = {
-          ...existing,
-          ...(typeof changes === 'function' ? changes(existing) : changes),
-          configVersion: 8,
-        };
-        if (!isDeepStrictEqual(existing, next)) await this.saveData(next);
-        this.settings = settingsFromData(next);
+    const data = await this.configuration!.save(
+      typeof changes === 'function' ? changes : { ...changes },
+    );
+    this.settings = settingsFromData(data);
+  }
+
+  private registerPortableCommands(io: ConfigIO, technicalPath: string): void {
+    const commands = [
+      { mode: 'migrate', name: 'Prepare or resume portable configuration migration' },
+      { mode: 'select', name: 'Select or relocate a portable project' },
+      { mode: 'restore', name: 'Restore the original portable migration configuration' },
+    ] as const;
+    for (const { mode, name } of commands) {
+      this.addCommand({
+        id: `portable-configuration-${mode}`,
+        name,
+        callback: () => {
+          this.portableDialog?.close();
+          this.portableDialog = new PortableConfigurationModal(
+            this.app,
+            mode,
+            io,
+            technicalPath,
+            (work) => (this.configuration ? this.configuration.transition(work) : work()),
+          );
+          this.portableDialog.open();
+        },
       });
-    this.configWrites = operation;
-    return operation;
+    }
   }
 
   private openCapture(): void {
