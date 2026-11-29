@@ -1,3 +1,4 @@
+import { RegistryWrites } from './registry-writes';
 import type {
   WorkspaceDefinition,
   WorkspaceExperienceId,
@@ -23,7 +24,7 @@ function validateIds(ids: readonly string[]): void {
   }
 }
 
-function validateRelationDefinition(relation: WorkspaceRelationTypeDefinition): void {
+export function validateRelationDefinition(relation: WorkspaceRelationTypeDefinition): void {
   if (
     !isEntityType(relation.id) ||
     !relation.label.trim() ||
@@ -38,7 +39,7 @@ function validateRelationDefinition(relation: WorkspaceRelationTypeDefinition): 
   validateIds(relation.targetEntityTypeIds);
 }
 
-function validateWorkspace(workspace: WorkspaceDefinition): void {
+export function validateWorkspace(workspace: WorkspaceDefinition): void {
   if (
     !isEntityType(workspace.id) ||
     !workspace.label.trim() ||
@@ -64,6 +65,29 @@ function validateWorkspace(workspace: WorkspaceDefinition): void {
     throw new Error('Choose distinct, supported experiences.');
   }
   validateIds(workspace.enabledEntityTypeIds);
+  if (workspace.collections !== undefined) {
+    validateIds(workspace.collections.map((collection) => collection.id));
+    for (const collection of workspace.collections) {
+      if (
+        !isEntityType(collection.typeId) ||
+        !collection.label.trim() ||
+        (collection.hint !== undefined && typeof collection.hint !== 'string')
+      ) {
+        throw new Error('Invalid Workspace collection.');
+      }
+    }
+  }
+  if (
+    workspace.template !== undefined &&
+    (!isEntityType(workspace.template.id) ||
+      !Number.isSafeInteger(workspace.template.version) ||
+      workspace.template.version < 1)
+  ) {
+    throw new Error('Invalid Workspace template provenance.');
+  }
+  if (workspace.introduction !== undefined && typeof workspace.introduction !== 'string') {
+    throw new Error('Workspace introduction must be text.');
+  }
   const ids = new Set<string>();
   for (const relation of workspace.relationTypes) {
     validateRelationDefinition(relation);
@@ -77,6 +101,12 @@ function validateWorkspace(workspace: WorkspaceDefinition): void {
 function freezeWorkspace(workspace: WorkspaceDefinition): WorkspaceDefinition {
   return Object.freeze({
     ...workspace,
+    ...(workspace.collections && {
+      collections: Object.freeze(
+        workspace.collections.map((collection) => Object.freeze({ ...collection })),
+      ),
+    }),
+    ...(workspace.template && { template: Object.freeze({ ...workspace.template }) }),
     enabledExperiences: Object.freeze([...workspace.enabledExperiences]),
     enabledEntityTypeIds: Object.freeze([...workspace.enabledEntityTypeIds]),
     relationTypes: Object.freeze(
@@ -96,7 +126,6 @@ export class WorkspaceRegistry {
   private definitions = new Map<string, WorkspaceDefinition>();
   private activeId: string;
   private revision = 0;
-  private writes: Promise<void> = Promise.resolve();
   private listeners = new Set<() => void>();
   readonly unreadableDefinitions: unknown[] = [];
   readonly issues: string[] = [];
@@ -107,6 +136,7 @@ export class WorkspaceRegistry {
     initialTypeIds: readonly string[],
     private persist: (configuration: WorkspaceConfiguration) => Promise<void> = async () =>
       undefined,
+    readonly writes = new RegistryWrites(),
   ) {
     if (data !== undefined && !Array.isArray(data)) {
       throw new Error(
@@ -232,6 +262,22 @@ export class WorkspaceRegistry {
     }));
   }
 
+  setCollections(
+    expected: WorkspaceDefinition,
+    collections: NonNullable<WorkspaceDefinition['collections']>,
+  ): Promise<void> {
+    return this.commit(() => {
+      const workspace = this.require(expected.id);
+      if (workspace !== expected)
+        throw new Error('Workspace changed. Reopen the collection editor.');
+      for (const { typeId } of collections) {
+        if (!workspace.enabledEntityTypeIds.includes(typeId))
+          throw new Error(`Enable ${typeId} in this Workspace before assigning its collection.`);
+      }
+      return { ...workspace, collections };
+    });
+  }
+
   enableEntityType(workspaceId: string, typeId: string, types: EntityTypeRegistry): Promise<void> {
     return this.commit(() => {
       const workspace = this.require(workspaceId);
@@ -301,34 +347,35 @@ export class WorkspaceRegistry {
     build: () => WorkspaceDefinition | undefined,
     requestedActive?: string,
   ): Promise<void> {
-    const operation = this.writes
-      .catch(() => undefined)
-      .then(async () => {
-        const next = build();
-        if (next) {
-          validateWorkspace(next);
-        }
-        const definitions = this.getAll().map((workspace) =>
-          workspace.id === next?.id ? next : workspace,
-        );
-        if (next && !this.get(next.id)) {
-          definitions.push(next);
-        }
-        let activeWorkspaceId = requestedActive ?? this.activeId;
-        if (
-          !definitions.some((workspace) => workspace.id === activeWorkspaceId && !workspace.retired)
-        ) {
-          activeWorkspaceId = 'default';
-        }
-        await this.persist({ workspaces: definitions, activeWorkspaceId });
-        if (next) {
-          this.definitions.set(next.id, freezeWorkspace(next));
-        }
-        this.activeId = activeWorkspaceId;
-        this.revision++;
-        this.listeners.forEach((listener) => listener());
-      });
-    this.writes = operation;
-    return operation;
+    return this.writes.run(async () => {
+      const next = build();
+      if (next) {
+        validateWorkspace(next);
+      }
+      const definitions = this.getAll().map((workspace) =>
+        workspace.id === next?.id ? next : workspace,
+      );
+      if (next && !this.get(next.id)) {
+        definitions.push(next);
+      }
+      let activeWorkspaceId = requestedActive ?? this.activeId;
+      if (
+        !definitions.some((workspace) => workspace.id === activeWorkspaceId && !workspace.retired)
+      ) {
+        activeWorkspaceId = 'default';
+      }
+      await this.persist({ workspaces: definitions, activeWorkspaceId });
+      this.acceptConfirmed(next, activeWorkspaceId)();
+    });
+  }
+
+  acceptConfirmed(
+    workspace: WorkspaceDefinition | undefined,
+    activeWorkspaceId = this.activeId,
+  ): () => void {
+    if (workspace) this.definitions.set(workspace.id, freezeWorkspace(workspace));
+    this.activeId = activeWorkspaceId;
+    this.revision++;
+    return () => this.listeners.forEach((listener) => listener());
   }
 }

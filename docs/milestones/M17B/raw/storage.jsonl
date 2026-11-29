@@ -1,0 +1,7 @@
+{"node":"v26.13.0","cpu":"AMD Ryzen 5 5600G with Radeon Graphics","platform":"linux"}
+{"id":"historical-v1","repetition":1,"created":595,"elapsedMs":123.32331,"scenes":500,"threads":100}
+{"id":"historical-v1","repetition":2,"created":595,"elapsedMs":103.468073,"scenes":500,"threads":100}
+{"id":"historical-v1","repetition":3,"created":595,"elapsedMs":93.749167,"scenes":500,"threads":100}
+{"id":"portable-mixed","repetition":1,"created":595,"elapsedMs":161.70538299999998,"scenes":500,"threads":100}
+{"id":"portable-mixed","repetition":2,"created":595,"elapsedMs":157.92194200000006,"scenes":500,"threads":100}
+{"id":"portable-mixed","repetition":3,"created":595,"elapsedMs":153.087625,"scenes":500,"threads":100}

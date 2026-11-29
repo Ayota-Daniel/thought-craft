@@ -1,3 +1,5 @@
+import type { CollectionDefinition } from './template';
+
 export type WorkspaceId = string;
 export type WorkspaceExperienceId = 'story';
 
@@ -17,5 +19,8 @@ export interface WorkspaceDefinition {
   readonly retired: boolean;
   readonly enabledExperiences: readonly WorkspaceExperienceId[];
   readonly enabledEntityTypeIds: readonly string[];
+  readonly collections?: readonly CollectionDefinition[];
+  readonly template?: { readonly id: string; readonly version: number };
+  readonly introduction?: string;
   readonly relationTypes: readonly WorkspaceRelationTypeDefinition[];
 }

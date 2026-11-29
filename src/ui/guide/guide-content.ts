@@ -36,6 +36,8 @@ export const GUIDE_TOPICS = {
     'Type properties reuse a schema. Properties under This card only belong to one card. Defaults stay virtual until you choose a value. Use Manage entity types to configure reusable fields.',
   Workspaces:
     'A Workspace scopes your current list and board. Switching Workspace does not move notes. Each Workspace enables entity types and may define custom relations.',
+  Templates:
+    'Use Manage workspaces to create an empty Workspace or choose a template. Review types, collections and conflicts before creating. To share structure, save your Workspace as a template and export its JSON. Notes and layouts stay in the vault. Collections list notes from the selected Workspace. A newer template never edits your installed Workspace.',
   Brainstorm:
     'Create an idea or use Add Existing to place notes. Rectangle-select cards, then drag any selected card to move the block. Groups persist spatial organization; selection is temporary. Explore around shows the selected cards plus their direct neighbors. Show all restores every placed card. Handles or Connect create real relations; connected ideas link new idea → chosen root. Pan and zoom without changing card positions.',
   Story:

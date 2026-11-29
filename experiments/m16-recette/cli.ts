@@ -23,7 +23,11 @@ const assets = ['main.js', 'manifest.json', 'styles.css'] as const;
 const [action, arg, oneCase] = process.argv.slice(2);
 
 function verifyArchive(location: string, edition: string) {
-  const filename = join(location, `Thoughtcraft-M16-${edition}.zip`);
+  const prefix = process.env.THOUGHTCRAFT_RECIPE_ARCHIVES ?? 'Thoughtcraft-M16';
+  if (!['Thoughtcraft-M16', 'Thoughtcraft-M17B'].includes(prefix)) {
+    throw new Error('Unsupported recipe archive prefix.');
+  }
+  const filename = join(location, `${prefix}-${edition}.zip`);
   const members = execFileSync('unzip', ['-Z1', filename], { encoding: 'utf8' })
     .trim()
     .split('\n')

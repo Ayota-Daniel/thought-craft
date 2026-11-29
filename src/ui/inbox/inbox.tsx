@@ -29,6 +29,7 @@ export interface InboxProps {
   capture: () => void;
   showBrainstorm: () => void;
   showStory: () => void;
+  showCollections?: () => void;
   open: (id: string) => void;
   add: (ids: readonly string[]) => Promise<void>;
   trash: (ids: readonly string[]) => void;
@@ -150,6 +151,7 @@ export function Inbox(props: InboxProps) {
         navigation={{
           inbox: () => undefined,
           brainstorm: props.showBrainstorm,
+          collections: active.collections?.length ? props.showCollections : undefined,
           story: active.enabledExperiences.includes('story') ? props.showStory : undefined,
         }}
         guide={props.guide}

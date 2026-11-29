@@ -352,6 +352,7 @@ describe('concise product documentation', () => {
       'Entities',
       'Properties',
       'Workspaces',
+      'Templates',
       'Brainstorm',
       'Story',
       'Plot',

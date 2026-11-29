@@ -29,7 +29,7 @@ export class BrainstormView extends ItemView {
     private services: BoardServices,
     navigation: Pick<
       BoardCommands,
-      'openFocus' | 'showInbox' | 'showStory' | 'manageWorkspaces' | 'capture'
+      'openFocus' | 'showInbox' | 'showStory' | 'showCollections' | 'manageWorkspaces' | 'capture'
     >,
   ) {
     super(leaf);

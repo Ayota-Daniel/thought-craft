@@ -37,6 +37,7 @@ export function BrainstormApp({
         navigation={{
           inbox: commands.showInbox,
           brainstorm: () => undefined,
+          collections: workspace.collections?.length ? commands.showCollections : undefined,
           story: workspace.enabledExperiences.includes('story') ? commands.showStory : undefined,
         }}
         guide={commands.showGuide}

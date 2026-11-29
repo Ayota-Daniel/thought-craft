@@ -1,3 +1,4 @@
+import { RegistryWrites } from './registry-writes';
 import { ENTITY_TYPES, isEntityType, type EntityTypeDefinition } from '../domain/entity-type';
 import { validateSchema, type PropertySchema } from '../domain/property-schema';
 import { validateFolderPath } from '../shared/note-path';
@@ -13,7 +14,7 @@ export function typeIdForLabel(label: string): string {
   return /^[a-z]/.test(id) ? id : `type-${id || 'entity'}`;
 }
 
-function validateDefinition(definition: EntityTypeDefinition): void {
+export function validateDefinition(definition: EntityTypeDefinition): void {
   if (!isEntityType(definition.id) || !definition.label.trim()) {
     throw new Error('Enter a label and a safe type ID.');
   }
@@ -67,7 +68,6 @@ function freezeDefinition(definition: EntityTypeDefinition): EntityTypeDefinitio
 export class EntityTypeRegistry {
   private definitions = new Map<string, EntityTypeDefinition>();
   private listeners = new Set<() => void>();
-  private writes: Promise<void> = Promise.resolve();
   readonly issues: string[] = [];
   readonly unreadableDefinitions: unknown[] = [];
 
@@ -75,6 +75,7 @@ export class EntityTypeRegistry {
     data: unknown = undefined,
     private persist: (types: readonly EntityTypeDefinition[]) => Promise<void> = async () =>
       undefined,
+    readonly writes = new RegistryWrites(),
   ) {
     if (data !== undefined && !Array.isArray(data)) {
       throw new Error(
@@ -203,20 +204,19 @@ export class EntityTypeRegistry {
   }
 
   private change(build: () => EntityTypeDefinition, persist = this.persist): Promise<void> {
-    const operation = this.writes
-      .catch(() => undefined)
-      .then(async () => {
-        const next = build();
-        validateDefinition(next);
-        const definitions = this.getAll().map((type) => (type.id === next.id ? next : type));
-        if (!this.get(next.id)) {
-          definitions.push(next);
-        }
-        await persist(definitions);
-        this.definitions.set(next.id, freezeDefinition(next));
-        this.listeners.forEach((listener) => listener());
-      });
-    this.writes = operation;
-    return operation;
+    return this.writes.run(async () => {
+      const next = build();
+      validateDefinition(next);
+      const definitions = this.getAll().map((type) => (type.id === next.id ? next : type));
+      if (!this.get(next.id)) definitions.push(next);
+      await persist(definitions);
+      this.acceptConfirmed([next])();
+    });
+  }
+
+  /** Update the snapshot now and defer the notifications until all registries agree. */
+  acceptConfirmed(types: readonly EntityTypeDefinition[]): () => void {
+    for (const type of types) this.definitions.set(type.id, freezeDefinition(type));
+    return () => this.listeners.forEach((listener) => listener());
   }
 }

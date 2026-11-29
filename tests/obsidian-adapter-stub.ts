@@ -19,3 +19,13 @@ export function parseYaml(content: string): unknown {
 export function normalizePath(path: string): string {
   return path;
 }
+
+export class Menu {
+  constructor() {
+    throw new Error('Obsidian Menu is unavailable in this harness.');
+  }
+}
+
+export function setIcon(): never {
+  throw new Error('Obsidian DOM icons are unavailable in this harness.');
+}

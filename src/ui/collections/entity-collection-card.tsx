@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+
 import { Menu } from 'obsidian';
 import type { MouseEvent } from 'react';
 import type { Entity } from '../../domain/entity';
@@ -7,11 +9,11 @@ import { Icon } from '../shared/icon';
 const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 /**
- * One card of a Story collection. It shows only data already in the index
+ * One card of an entity collection. It shows only data already in the index
  * (type, title, update date, stored relations, board placement) and offers the
  * same three actions as the former collection rows.
  */
-export function StoryCard({
+export function EntityCollectionCard({
   entity,
   typeLabel,
   onBoard,

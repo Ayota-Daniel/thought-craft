@@ -92,6 +92,9 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - [ADR-050 — Migration par journal vérifié et basculement explicite](#adr-050)
 - [ADR-051 — Attachement explicite et références dormantes lors du transfert](#adr-051)
 - [ADR-052 — Instantané cohérent des Workspaces dans les vues React](#adr-052)
+- [ADR-053 — Templates déclaratifs et facultatifs](#adr-053)
+- [ADR-054 — Catalogue indépendant et installation créative confirmée](#adr-054)
+- [ADR-055 — Collections comme projections du Core](#adr-055)
 
 
 ## Décisions détaillées
@@ -742,6 +745,35 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - [Banc M16](../milestones/M16/VALIDATION.md) et `tests/workspaces.test.ts` couvrent l’intervalle initial, deux sélecteurs et une écriture rejetée. La validation dans les feuilles Obsidian reste ouverte.
 - **Autonomie — Réévaluer.** Un autre hôte React peut garder le contrat d’instantané. Une interface avec son propre ordonnanceur pourrait consommer le registre directement. Réexaminer si les Workspaces passent à un store à transactions partagées ou si une mesure montre un coût de rendu significatif.
 
+<a id="adr-053"></a>
+### ADR-053 — Templates déclaratifs et facultatifs
+
+**Choix du propriétaire · M17A · contractuel.**
+
+- Un Workspace vide reste accessible. Chacun peut personnaliser un Workspace, enregistrer sa structure et importer ou exporter un template sans programmer. Le JSON est déclaratif, portable et versionné. Le template n'exécute aucun code.
+- Les types restent globaux. Une installation peut réutiliser des définitions compatibles ou créer des variantes indépendantes. Les conflits demandent une décision explicite. Une nouvelle version du template ne se répercute pas sur les Workspaces déjà créés.
+- Les collections sont configurables et les Workspaces ainsi que l'expérience Story existants sont préservés. Les trois niveaux d'[ADR-020](#adr-020) continuent de s'appliquer.
+- Un système de scripts ou un lien permanent entre Workspace et template compliquerait les garanties de partage et d'écriture. Réexaminer les extensions du format avec un usage éprouvé et un contrat séparé. Un autre hôte peut conserver les mêmes définitions. [Contrat M17B](../milestones/M17B/TEMPLATE-MODEL.md)
+
+<a id="adr-054"></a>
+### ADR-054 — Catalogue indépendant et installation créative confirmée
+
+**Compromis technique · M17B · révisable.**
+
+- Stocker les templates locaux dans `Thoughtcraft/templates`. Les Workspaces reçoivent une copie effective avec des champs facultatifs. Comparer schéma et destination avant réemploi. Autoriser un remappage explicite sauf pour les identités que l'expérience active interprète directement.
+- La confirmation utilise une file commune aux deux registres et une écriture créative vérifiée. Reporter le choix actif à une action distincte pour conserver une seule destination d'écriture en mode portable. Deux créations séparées laisseraient des définitions orphelines en cas d'échec. Un catalogue inclus dans le projet lierait inutilement mise à jour et transfert.
+- Les contrôles portent sur le plan, les octets et les références lisibles. Ils ne remplacent ni un verrou multi-appareils ni un inventaire exhaustif des valeurs V2 au moment de créer une liaison. Réexaminer après les tests natifs et les exigences réelles de collaboration. Un hôte autonome pourrait remplacer l'adaptateur de fichiers et conserver le protocole de confirmation.
+- [Écritures](../milestones/M17B/INSTALLATION-AND-CONFLICTS.md) · [Stockage](../milestones/M17B/STORAGE.md) · [Tests](../../tests/m17b-templates.test.ts)
+
+<a id="adr-055"></a>
+### ADR-055 — Collections comme projections du Core
+
+**Compromis technique · M17B · révisable.**
+
+- Une collection désigne un type dans un Workspace. Son identifiant et sa position sont indépendants de ses notes. Les vues réutilisent le filtrage, le tri, la pagination, les actions Core et les abonnements existants. Story conserve ses niveaux narratifs. Une collection autonome stockant les entités dupliquerait les données.
+- Le modèle initial accepte un type par collection et aucun prédicat programmable. Réexaminer si des collections réellement multi-types deviennent nécessaires. Le débit du rendu interactif demande une recette native.
+- Les requêtes et définitions sont indépendantes d'Obsidian. Les commandes de navigation, menus et création passent par les adaptateurs hôte. [Collections M17B](../milestones/M17B/GENERIC-COLLECTIONS.md) · [Mesures](../milestones/M17B/PERFORMANCE.md)
+
 ## Arbitrages à suivre en priorité
 
 | ADR | Question | Condition avant changement |
@@ -783,3 +815,5 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - 2026-11-29 · M16. Ajout de l’ADR-052 après reproduction simulée d’une mise à jour Workspace manquée.
 
 - 2026-11-29 · Après M16R. ADR-020 précise les trois niveaux validés par le propriétaire. ADR-040 référence le commit d'intégration de la licence et l'archive du README.
+
+- 2026-11-29 · M17B. Confirmation des décisions M17A dans ADR-053 et documentation des compromis de persistance et de navigation dans ADR-054 et ADR-055.

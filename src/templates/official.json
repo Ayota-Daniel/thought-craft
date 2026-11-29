@@ -1,0 +1,406 @@
+[
+  {
+    "kind": "thoughtcraft-template",
+    "formatVersion": 1,
+    "id": "free-thinking",
+    "version": 1,
+    "name": "Free Thinking",
+    "description": "An open space to collect and connect ideas.",
+    "types": [
+      {
+        "id": "idea",
+        "useBuiltin": true
+      }
+    ],
+    "relations": [],
+    "collections": [
+      {
+        "id": "ideas",
+        "typeId": "idea",
+        "label": "Ideas"
+      }
+    ],
+    "capabilities": [],
+    "introduction": "Capture an Idea or start with a collection."
+  },
+  {
+    "kind": "thoughtcraft-template",
+    "formatVersion": 1,
+    "id": "game-design",
+    "version": 1,
+    "name": "Game Design",
+    "description": "Describe a game through its rules, objects, skills and quests.",
+    "types": [
+      {
+        "id": "idea",
+        "useBuiltin": true
+      },
+      {
+        "id": "mechanic",
+        "label": "Mechanic",
+        "folderName": "Mechanics",
+        "properties": []
+      },
+      {
+        "id": "item",
+        "label": "Item",
+        "folderName": "Items",
+        "properties": [
+          {
+            "key": "damage",
+            "label": "Damage",
+            "type": "number",
+            "retired": false
+          },
+          {
+            "key": "cost",
+            "label": "Cost",
+            "type": "number",
+            "retired": false
+          },
+          {
+            "key": "rarity",
+            "label": "Rarity",
+            "type": "select",
+            "retired": false,
+            "options": ["Common", "Rare", "Unique"]
+          }
+        ]
+      },
+      {
+        "id": "skill",
+        "label": "Skill",
+        "folderName": "Skills",
+        "properties": [
+          {
+            "key": "cost",
+            "label": "Cost",
+            "type": "number",
+            "retired": false
+          }
+        ]
+      },
+      {
+        "id": "quest",
+        "label": "Quest",
+        "folderName": "Quests",
+        "properties": [
+          {
+            "key": "difficulty",
+            "label": "Difficulty",
+            "type": "rating",
+            "retired": false,
+            "max": 5
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "id": "requires",
+        "label": "Requires",
+        "sourceEntityTypeIds": ["quest", "skill"],
+        "targetEntityTypeIds": ["item", "skill"],
+        "retired": false
+      },
+      {
+        "id": "rewards",
+        "label": "Rewards",
+        "sourceEntityTypeIds": ["quest"],
+        "targetEntityTypeIds": ["item"],
+        "retired": false
+      },
+      {
+        "id": "counters",
+        "label": "Counters",
+        "sourceEntityTypeIds": ["mechanic", "skill"],
+        "targetEntityTypeIds": ["mechanic", "skill"],
+        "retired": false
+      }
+    ],
+    "collections": [
+      {
+        "id": "ideas",
+        "typeId": "idea",
+        "label": "Ideas"
+      },
+      {
+        "id": "mechanic",
+        "typeId": "mechanic",
+        "label": "Mechanics"
+      },
+      {
+        "id": "item",
+        "typeId": "item",
+        "label": "Items"
+      },
+      {
+        "id": "skill",
+        "typeId": "skill",
+        "label": "Skills"
+      },
+      {
+        "id": "quest",
+        "typeId": "quest",
+        "label": "Quests"
+      }
+    ],
+    "capabilities": [],
+    "introduction": "Capture an Idea or start with a collection."
+  },
+  {
+    "kind": "thoughtcraft-template",
+    "formatVersion": 1,
+    "id": "scientific-research",
+    "version": 1,
+    "name": "Scientific Research",
+    "description": "Track questions, hypotheses, experiments, results and references.",
+    "types": [
+      {
+        "id": "idea",
+        "useBuiltin": true
+      },
+      {
+        "id": "research-question",
+        "label": "Research Question",
+        "folderName": "Research Questions",
+        "properties": []
+      },
+      {
+        "id": "hypothesis",
+        "label": "Hypothesis",
+        "folderName": "Hypotheses",
+        "properties": [
+          {
+            "key": "confidence",
+            "label": "Confidence",
+            "type": "rating",
+            "retired": false,
+            "max": 5
+          }
+        ]
+      },
+      {
+        "id": "experiment",
+        "label": "Experiment",
+        "folderName": "Experiments",
+        "properties": [
+          {
+            "key": "experiment_status",
+            "label": "Status",
+            "type": "select",
+            "retired": false,
+            "options": ["Planned", "Running", "Complete"]
+          },
+          {
+            "key": "number_of_runs",
+            "label": "Number of runs",
+            "type": "number",
+            "retired": false
+          }
+        ]
+      },
+      {
+        "id": "result",
+        "label": "Result",
+        "folderName": "Results",
+        "properties": []
+      },
+      {
+        "id": "reference",
+        "label": "Reference",
+        "folderName": "References",
+        "properties": []
+      }
+    ],
+    "relations": [
+      {
+        "id": "tests",
+        "label": "Tests",
+        "sourceEntityTypeIds": ["experiment"],
+        "targetEntityTypeIds": ["hypothesis"],
+        "retired": false
+      },
+      {
+        "id": "evidence-supports",
+        "label": "Evidence supports",
+        "sourceEntityTypeIds": ["result", "reference"],
+        "targetEntityTypeIds": ["hypothesis"],
+        "retired": false
+      },
+      {
+        "id": "contradicts",
+        "label": "Contradicts",
+        "sourceEntityTypeIds": ["result"],
+        "targetEntityTypeIds": ["hypothesis"],
+        "retired": false
+      }
+    ],
+    "collections": [
+      {
+        "id": "ideas",
+        "typeId": "idea",
+        "label": "Ideas"
+      },
+      {
+        "id": "research-question",
+        "typeId": "research-question",
+        "label": "Research Questions"
+      },
+      {
+        "id": "hypothesis",
+        "typeId": "hypothesis",
+        "label": "Hypotheses"
+      },
+      {
+        "id": "experiment",
+        "typeId": "experiment",
+        "label": "Experiments"
+      },
+      {
+        "id": "result",
+        "typeId": "result",
+        "label": "Results"
+      },
+      {
+        "id": "reference",
+        "typeId": "reference",
+        "label": "References"
+      }
+    ],
+    "capabilities": [],
+    "introduction": "Capture an Idea or start with a collection."
+  },
+  {
+    "kind": "thoughtcraft-template",
+    "formatVersion": 1,
+    "id": "project-design",
+    "version": 1,
+    "name": "Project Design",
+    "description": "Connect objectives, requirements, decisions, tasks and milestones.",
+    "types": [
+      {
+        "id": "idea",
+        "useBuiltin": true
+      },
+      {
+        "id": "objective",
+        "label": "Objective",
+        "folderName": "Objectives",
+        "properties": []
+      },
+      {
+        "id": "requirement",
+        "label": "Requirement",
+        "folderName": "Requirements",
+        "properties": []
+      },
+      {
+        "id": "decision",
+        "label": "Decision",
+        "folderName": "Decisions",
+        "properties": []
+      },
+      {
+        "id": "task",
+        "label": "Task",
+        "folderName": "Tasks",
+        "properties": []
+      },
+      {
+        "id": "milestone",
+        "label": "Milestone",
+        "folderName": "Milestones",
+        "properties": []
+      }
+    ],
+    "relations": [
+      {
+        "id": "addresses",
+        "label": "Addresses",
+        "sourceEntityTypeIds": ["decision", "task"],
+        "targetEntityTypeIds": ["requirement"],
+        "retired": false
+      },
+      {
+        "id": "contributes-to",
+        "label": "Contributes to",
+        "sourceEntityTypeIds": ["task", "milestone"],
+        "targetEntityTypeIds": ["objective"],
+        "retired": false
+      }
+    ],
+    "collections": [
+      {
+        "id": "ideas",
+        "typeId": "idea",
+        "label": "Ideas"
+      },
+      {
+        "id": "objective",
+        "typeId": "objective",
+        "label": "Objectives"
+      },
+      {
+        "id": "requirement",
+        "typeId": "requirement",
+        "label": "Requirements"
+      },
+      {
+        "id": "decision",
+        "typeId": "decision",
+        "label": "Decisions"
+      },
+      {
+        "id": "task",
+        "typeId": "task",
+        "label": "Tasks"
+      },
+      {
+        "id": "milestone",
+        "typeId": "milestone",
+        "label": "Milestones"
+      }
+    ],
+    "capabilities": [],
+    "introduction": "Capture an Idea or start with a collection."
+  },
+  {
+    "kind": "thoughtcraft-template",
+    "formatVersion": 1,
+    "id": "story",
+    "version": 1,
+    "name": "Story",
+    "description": "Write with Story Overview, Plot and Plot Threads.",
+    "types": [
+      {
+        "id": "idea",
+        "useBuiltin": true
+      },
+      {
+        "id": "character",
+        "useBuiltin": true
+      },
+      {
+        "id": "scene",
+        "useBuiltin": true
+      },
+      {
+        "id": "location",
+        "useBuiltin": true
+      },
+      {
+        "id": "plot-thread",
+        "useBuiltin": true
+      },
+      {
+        "id": "story-section",
+        "useBuiltin": true
+      }
+    ],
+    "relations": [],
+    "collections": [],
+    "capabilities": ["story"],
+    "introduction": "Open Story to develop characters, scenes and Plot."
+  }
+]

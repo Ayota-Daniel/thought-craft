@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core';
 import { storyMatrix, portableMigration } from './m16r-matrix.mjs';
 import { volume, boardGestures } from './m16r-performance.mjs';
 import { legacyYamlWrite, noteInterop } from './m16r-interop.mjs';
+import { templateAcceptance } from './m17b-native.mjs';
 import { location, workspaces } from './m16r-priority.mjs';
 
 const [run, phase = 'priority'] = process.argv.slice(2);
@@ -16,6 +17,7 @@ const runRemaining = ['all', 'remaining', 'resume'].includes(phase);
 assert.match(run ?? '', /^run-[A-Za-z0-9]{6}$/);
 assert.ok(
   [
+    'templates',
     'priority',
     'all',
     'matrix',
@@ -258,6 +260,12 @@ if (!bootFailed && (phase === 'matrix' || runRemaining)) {
     await record('portable-migration', 'portable-migration', () =>
       withVault('portable-migration', {}, portableMigration),
     );
+}
+if (phase === 'templates') {
+  for (const name of ['historical-v1', 'historical-mixed', 'portable-v1', 'portable-mixed']) {
+    await record('templates-' + name, name, () => withVault(name, {}, templateAcceptance));
+    if (report.cases['templates-' + name].message?.includes('before the window')) break;
+  }
 }
 if (phase === 'verify') {
   await record('historical-v1', 'historical-v1', () => withVault('historical-v1', {}, storyMatrix));

@@ -1,12 +1,13 @@
 import { type KeyboardEvent } from 'react';
 import { Icon } from './icon';
 
-export type WorkspaceView = 'Inbox' | 'Brainstorm' | 'Story';
+export type WorkspaceView = 'Inbox' | 'Brainstorm' | 'Story' | 'Collections';
 
 const VIEW_ICONS: Readonly<Record<WorkspaceView, string>> = {
   Inbox: 'inbox',
   Brainstorm: 'layout-dashboard',
   Story: 'book-open',
+  Collections: 'layout-list',
 };
 
 export function WorkspaceTabs({
@@ -14,18 +15,22 @@ export function WorkspaceTabs({
   inbox,
   brainstorm,
   story,
+  collections,
 }: {
   active: WorkspaceView;
   inbox: () => void;
   brainstorm: () => void;
   story?: () => void;
+  collections?: () => void;
 }) {
   const views: WorkspaceView[] = story ? ['Inbox', 'Brainstorm', 'Story'] : ['Inbox', 'Brainstorm'];
+  if (collections) views.push('Collections');
   function navigate(label: WorkspaceView, keyboard = false): void {
     if (label !== active) {
       if (label === 'Inbox') inbox();
       if (label === 'Brainstorm') brainstorm();
       if (label === 'Story') story?.();
+      if (label === 'Collections') collections?.();
     }
     if (keyboard) {
       // Native ItemViews are separate mounted panels. Restore focus in the revealed view.

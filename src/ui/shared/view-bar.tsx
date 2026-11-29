@@ -9,6 +9,7 @@ export interface ViewBarNavigation {
   brainstorm: () => void;
   /** Present only when Story is enabled in the active Workspace. */
   story?: () => void;
+  collections?: () => void;
 }
 
 /**
@@ -47,6 +48,7 @@ export function ViewBar({
         inbox={navigation.inbox}
         brainstorm={navigation.brainstorm}
         story={navigation.story}
+        collections={navigation.collections}
       />
       <div className="tc-view-bar-end">
         {children}

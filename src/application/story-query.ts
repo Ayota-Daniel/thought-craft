@@ -1,6 +1,7 @@
 import type { Entity } from '../domain/entity';
 import type { WorkspaceDefinition } from '../domain/workspace';
-import { sortEntities, type InboxSort } from './inbox-query';
+import type { InboxSort } from './inbox-query';
+import { queryCollection } from './collection-query';
 
 export const STORY_COLLECTIONS = [
   {
@@ -43,14 +44,7 @@ export function queryStory(
   search = '',
   sort: StorySort = 'updated',
 ): Entity[] {
-  const titleSearch = search.trim().toLocaleLowerCase();
-  const candidates = entities.filter(
-    (entity) =>
-      entity.workspaceId === workspaceId &&
-      entity.type === type &&
-      entity.title.toLocaleLowerCase().includes(titleSearch),
-  );
-  return sortEntities(candidates, sort);
+  return queryCollection(entities, workspaceId, type, search, sort);
 }
 
 export function storyCounts(entities: readonly Entity[], workspaceId: string) {

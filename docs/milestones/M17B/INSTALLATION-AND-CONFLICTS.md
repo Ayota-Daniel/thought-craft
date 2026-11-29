@@ -1,0 +1,9 @@
+# Conflits et confirmation
+
+L'aperçu affiche les types réutilisés, les définitions ajoutées, les chemins proposés et l'ordre des collections. Une définition présente portant le même ID exige une décision explicite, sauf les références natives déclarées par `useBuiltin: true`, dont le réemploi figure dans l'aperçu. La réutilisation d'une définition complète exige le même dossier et le même schéma, valeurs et contraintes comprises. Une variante permet de choisir un ID et un dossier distincts. Les associations de types des collections et des relations suivent le remappage. Les identités utilisées par Story et la capture sont protégées.
+
+Les collisions de dossier entre types sont vérifiées sans sensibilité à la casse et après normalisation Unicode. Une clé Markdown déjà utilisée par un type de stockage incompatible impose un autre nom. Les protections V2 existantes sur les valeurs réelles et le catalogue natif restent applicables quand l'utilisateur crée effectivement une liaison dans une note. La vérification du template porte sur les définitions de configuration.
+
+Les modifications ordinaires des deux registres et la confirmation passent par une file commune. Le plan est recalculé au moment de confirmer. Un changement de définition, une revendication d'identité déjà indexée ou un changement externe détecté par ConfigurationStore bloque la confirmation. L'installation attend que le scan initial soit terminé et que les échecs de lecture connus soient résolus. Aucun fichier de note ou de tableau n'est chargé pour être muté.
+
+Les deux instantanés observables sont installés en mémoire après l'écriture vérifiée. Un échec de relecture peut laisser le disque dans un nouvel état alors que les panneaux gardent l'ancien. Recharger et examiner le fichier créatif avant une nouvelle tentative. Les tests couvrent cette situation. [Stockage](STORAGE.md)

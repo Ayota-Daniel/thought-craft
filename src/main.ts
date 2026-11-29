@@ -1,5 +1,11 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 
+import { RegistryWrites } from './application/registry-writes';
+import { TemplateInstallation } from './application/template-installation';
+import { TemplateCatalog } from './infrastructure/template-catalog';
+import { TemplateManagerModal } from './ui/templates/template-manager';
+import { CollectionsView, COLLECTIONS_VIEW_TYPE } from './ui/collections/collections-view';
+import type { WorkspaceDefinition } from './domain/workspace';
 import { PlotService } from './application/plot-service';
 import { projectPlot } from './application/plot-query';
 import { PlotDialog } from './ui/plot/plot-dialog';
@@ -61,6 +67,9 @@ export default class ThoughtCraftPlugin extends Plugin {
   boards!: WorkspaceBoardStore;
   plot!: PlotService;
   private plotDialog: PlotDialog | null = null;
+  private templates!: TemplateCatalog;
+  private templateInstallation!: TemplateInstallation;
+  private templateManager?: TemplateManagerModal;
   private workspaceManager: WorkspaceManagerModal | null = null;
   private configuration?: ConfigurationStore;
   private portableDialog?: PortableConfigurationModal;
@@ -88,7 +97,12 @@ export default class ThoughtCraftPlugin extends Plugin {
     }
     this.settings = settingsFromData(data);
     const rawTypes = isRecord(data) ? data.entityTypes : undefined;
-    this.registry = new EntityTypeRegistry(rawTypes, (types) => this.persistTypes(types));
+    const registryWrites = new RegistryWrites();
+    this.registry = new EntityTypeRegistry(
+      rawTypes,
+      (types) => this.persistTypes(types),
+      registryWrites,
+    );
     if (this.registry.issues.length) {
       new Notice(
         'Some entity type definitions could not be read. Their configuration is preserved.',
@@ -116,6 +130,20 @@ export default class ThoughtCraftPlugin extends Plugin {
           return this.saveConfiguration({ workspaces });
         }
         return this.saveConfiguration({ activeWorkspaceId: configuration.activeWorkspaceId });
+      },
+      registryWrites,
+    );
+    this.templates = new TemplateCatalog(io, () => vault.getFiles().map(({ path }) => path));
+    this.templateInstallation = new TemplateInstallation(
+      this.registry,
+      this.workspaces,
+      (types, workspaces) => this.saveConfiguration({ entityTypes: types, workspaces }),
+      () => {
+        if (!this.entityIndex.canResolveLinks())
+          throw new Error(
+            'Wait for indexing and resolve unreadable notes before installing a template.',
+          );
+        return this.entityIndex.configurationReferences();
       },
     );
     this.relationTypes = new RelationTypeRegistry(this.workspaces, this.registry);
@@ -193,6 +221,7 @@ export default class ThoughtCraftPlugin extends Plugin {
         () => {
           void this.showStory();
         },
+        () => void this.showCollections(),
       );
       this.register(() => view.dispose());
       return view;
@@ -255,6 +284,7 @@ export default class ThoughtCraftPlugin extends Plugin {
           showStory: () => {
             void this.showStory();
           },
+          showCollections: () => void this.showCollections(),
           showInbox: () => {
             void this.showInbox();
           },
@@ -285,6 +315,7 @@ export default class ThoughtCraftPlugin extends Plugin {
           },
           manageWorkspaces: () => this.openWorkspaceManager(),
           capture: () => this.openCapture(),
+          collections: () => void this.showCollections(),
           manageTypes: (id) => this.openTypeManager(id),
           open: (id, origin) => {
             void this.openEntityFocus(id, origin);
@@ -316,6 +347,49 @@ export default class ThoughtCraftPlugin extends Plugin {
       );
       this.register(() => view.disposeStory());
       return view;
+    });
+    this.registerView(COLLECTIONS_VIEW_TYPE, (leaf) => {
+      const view = new CollectionsView(
+        leaf,
+        {
+          index: this.entityIndex,
+          types: this.registry,
+          workspaces: this.workspaces,
+          relations: this.relationTypes,
+          boards: this.boards,
+          writer: this.repository,
+        },
+        {
+          inbox: () => void this.showInbox(),
+          brainstorm: () => void this.showBrainstorm(),
+          story: () => void this.showStory(),
+          collections: () => undefined,
+          manageWorkspaces: () => this.openWorkspaceManager(),
+          manageTypes: (id) => this.openTypeManager(id),
+          capture: () => this.openCapture(),
+          create: (workspaceId, collectionId) =>
+            this.openCollectionCreation(workspaceId, collectionId),
+          open: (id) => void this.openEntityFocus(id),
+          add: (id) => void this.openInBrainstorm(id),
+          trash: (id) => this.trashStoryEntity(id),
+        },
+      );
+      this.register(() => view.disposeCollections());
+      return view;
+    });
+    this.addCommand({
+      id: 'manage-templates',
+      name: 'Manage workspace templates',
+      callback: () => this.openTemplates(),
+    });
+    this.addCommand({
+      id: 'open-collections',
+      name: 'Open collections',
+      checkCallback: (checking) => {
+        const available = Boolean(this.workspaces.getActive().collections?.length);
+        if (available && !checking) void this.showCollections();
+        return available;
+      },
     });
     this.addCommand({
       id: 'open-story',
@@ -454,6 +528,7 @@ export default class ThoughtCraftPlugin extends Plugin {
     this.captureModal?.close();
     this.typeManager?.close();
     this.workspaceManager?.close();
+    this.templateManager?.close();
     this.portableDialog?.close();
   }
 
@@ -483,8 +558,65 @@ export default class ThoughtCraftPlugin extends Plugin {
       () => {
         this.workspaceManager = null;
       },
+      (workspace) => this.openTemplates(workspace),
     );
     this.workspaceManager.open();
+  }
+
+  private openTemplates(workspace = this.workspaces.getActive()): void {
+    if (this.templateManager) return;
+    this.workspaceManager?.close();
+    this.templateManager = new TemplateManagerModal(
+      this.app,
+      {
+        catalogue: this.templates,
+        installation: this.templateInstallation,
+        types: this.registry,
+        workspace,
+      },
+      () => {
+        this.templateManager = undefined;
+      },
+    );
+    this.templateManager.open();
+  }
+
+  private async showCollections(): Promise<void> {
+    try {
+      const leaf =
+        this.app.workspace.getLeavesOfType(COLLECTIONS_VIEW_TYPE)[0] ??
+        this.app.workspace.getLeaf('tab');
+      if (leaf.view.getViewType() !== COLLECTIONS_VIEW_TYPE)
+        await leaf.setViewState({ type: COLLECTIONS_VIEW_TYPE, active: true });
+      await this.app.workspace.revealLeaf(leaf);
+    } catch (error) {
+      new Notice(error instanceof Error ? error.message : 'Could not open collections.');
+    }
+  }
+
+  private openCollectionCreation(workspaceId: string, collectionId: string): void {
+    if (this.storyDialog) return;
+    const workspace: WorkspaceDefinition | undefined = this.workspaces.get(workspaceId);
+    const collection = workspace?.collections?.find(({ id }) => id === collectionId);
+    if (!workspace || !collection) return;
+    this.storyDialog = new StoryCreateDialog(
+      this.app,
+      collection.typeId,
+      this.registry.label(collection.typeId),
+      workspace.label,
+      async (input) => {
+        const current = this.workspaces
+          .get(workspaceId)
+          ?.collections?.find(({ id }) => id === collectionId);
+        if (current?.typeId !== collection.typeId) throw new Error('This collection has changed.');
+        await createEntity(input, workspaceId, this.repository, this.registry, this.workspaces);
+      },
+      () => {
+        this.storyDialog = null;
+      },
+      false,
+    );
+    this.storyDialog.open();
   }
 
   openTypeManager(typeId?: string): void {

@@ -1,3 +1,4 @@
+import { CollectionEditor } from '../collections/collection-editor';
 import { useWorkspaceRevision } from './use-workspace-revision';
 import { Modal, type App } from 'obsidian';
 import { createRoot, type Root } from 'react-dom/client';
@@ -5,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { WorkspaceRegistry } from '../../application/workspace-registry';
 import { typeIdForLabel, type EntityTypeRegistry } from '../../application/entity-type-registry';
 import type {
+  WorkspaceDefinition,
   WorkspaceExperienceId,
   WorkspaceRelationTypeDefinition,
 } from '../../domain/workspace';
@@ -16,6 +18,7 @@ export class WorkspaceManagerModal extends Modal {
     private workspaces: WorkspaceRegistry,
     private types: EntityTypeRegistry,
     private closed: () => void,
+    private openTemplates?: (workspace: WorkspaceDefinition) => void,
   ) {
     super(app);
   }
@@ -23,7 +26,13 @@ export class WorkspaceManagerModal extends Modal {
     this.titleEl.setText('Workspaces');
     this.modalEl.addClass('thoughtcraft-modal', 'tc-workspace-manager');
     this.root = createRoot(this.contentEl);
-    this.root.render(<WorkspaceManager workspaces={this.workspaces} types={this.types} />);
+    this.root.render(
+      <WorkspaceManager
+        workspaces={this.workspaces}
+        types={this.types}
+        openTemplates={this.openTemplates}
+      />,
+    );
   }
   onClose(): void {
     this.root?.unmount();
@@ -71,9 +80,11 @@ function TypeChoices({
 function WorkspaceManager({
   workspaces,
   types,
+  openTemplates,
 }: {
   workspaces: WorkspaceRegistry;
   types: EntityTypeRegistry;
+  openTemplates?: (workspace: WorkspaceDefinition) => void;
 }) {
   const [, refresh] = useState(0);
   const [selectedId, setSelectedId] = useState(workspaces.getActive().id);
@@ -127,6 +138,11 @@ function WorkspaceManager({
         >
           + Create workspace
         </button>
+        {openTemplates && (
+          <button type="button" onClick={() => openTemplates(workspace ?? workspaces.getActive())}>
+            Workspace templates…
+          </button>
+        )}
       </nav>
       <section className="tc-type-detail" aria-label="Workspace definition">
         <p className="tc-inspector-hint">
@@ -177,6 +193,15 @@ function WorkspaceManager({
                   {workspace.retired ? 'Restore workspace' : 'Retire workspace'}
                 </button>
               )}
+              <CollectionEditor
+                key={JSON.stringify(workspace)}
+                workspace={workspace}
+                types={types}
+                pending={pending}
+                submit={(collections) =>
+                  save(() => workspaces.setCollections(workspace, collections))
+                }
+              />
               <h3>Workspace relations</h3>
               <p className="tc-inspector-hint">
                 Universal relations are always available. Custom relations stay within this

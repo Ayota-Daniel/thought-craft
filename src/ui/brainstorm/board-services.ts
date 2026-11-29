@@ -23,6 +23,7 @@ export interface BoardCommands {
   openFocus: (entityId: string) => void;
   showInbox: () => void;
   showStory: () => void;
+  showCollections?: () => void;
   manageWorkspaces: () => void;
   /** Opens the shared Quick Capture used by every view bar. */
   capture: () => void;

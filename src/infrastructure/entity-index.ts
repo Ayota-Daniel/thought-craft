@@ -88,6 +88,12 @@ export class EntityIndex {
     return available;
   }
 
+  *configurationReferences(): Iterable<Pick<Entity, 'type' | 'workspaceId'>> {
+    for (const { entity } of this.notesByPath.values()) {
+      if (entity) yield entity;
+    }
+  }
+
   getOutgoingRelations(entityId: string): readonly OutgoingRelation[] {
     const entity = this.getById(entityId);
     return (entity?.relations ?? []).map((relation) => ({

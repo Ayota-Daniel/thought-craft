@@ -21,6 +21,7 @@ export interface StoryCommands {
   inbox: () => void;
   brainstorm: () => void;
   manageWorkspaces: () => void;
+  collections?: () => void;
   manageTypes: (id: string) => void;
   open: (id: string, origin: StoryOrigin) => void;
   write: (id: string) => void;
@@ -92,6 +93,7 @@ export function StoryApp({
         navigation={{
           inbox: commands.inbox,
           brainstorm: commands.brainstorm,
+          collections: workspace.collections?.length ? commands.collections : undefined,
           story: enabled ? () => undefined : undefined,
         }}
         guide={enabled ? openGuide : undefined}

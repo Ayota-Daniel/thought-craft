@@ -25,6 +25,7 @@ export class InboxView extends ItemView {
     private boards: WorkspaceBoardStore,
     private writer: EntityTrashWriter,
     private showStory: () => void,
+    private showCollections?: () => void,
   ) {
     super(leaf);
   }
@@ -68,6 +69,7 @@ export class InboxView extends ItemView {
         capture={this.capture}
         showBrainstorm={this.showBrainstorm}
         showStory={this.showStory}
+        showCollections={this.showCollections}
         open={this.openIdea}
       />,
     );
