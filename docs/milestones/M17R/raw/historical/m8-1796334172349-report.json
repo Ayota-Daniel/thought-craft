@@ -1,0 +1,24 @@
+{
+  "result": "passed",
+  "checks": [
+    "M7 → v8 preserves 107 exact Scene files, Story configuration, board/groups and enabled types. Story Section seeds once and is enabled explicitly; three real Sections receive sparse Markdown ranks.",
+    "Real pointer placement and reorder persist only after drop, with zero writes before release and one normal write. Restart restores ranks; cross-Section drag and return to Unplaced preserve body/properties/schema/user fields, bs_updated and independent Brainstorm layout.",
+    "Contextual Scene and unplaced creation open the actual editor; Focus returns to Plot. Section UUID rename leaves Scene bytes intact. Pointer Section reorder and keyboard menus work. Deleted Sections leave safe unresolved Scenes, and explicit reassignment repairs only placement.",
+    "107 original Scenes plus new creations remain usable across ordered Sections, with scoped title search, compact paged lists, light/dark/narrow layouts, Guide and keyboard alternatives. Second Workspace is isolated; final restart retains Section/Scene order and independent Brainstorm state without a narrative config store. No renderer errors."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft-m17c-audit/.artifacts/m8-1796334172349/vault",
+  "screenshots": [
+    "unplaced-107-dark.png",
+    "section-creation-dark.png",
+    "drag-state-dark.png",
+    "structured-plot-dark.png",
+    "structured-107-dark.png",
+    "structured-107-light.png",
+    "drag-state-light.png",
+    "scene-menu-light.png",
+    "plot-narrow-light.png",
+    "plot-narrow-sequence-light.png"
+  ],
+  "pluginErrors": []
+}

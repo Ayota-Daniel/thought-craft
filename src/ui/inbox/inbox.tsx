@@ -133,7 +133,7 @@ export function Inbox(props: InboxProps) {
   }
   const availableTypes = [
     ...new Set(inboxCandidates(all, active.id).map((entity) => entity.type)),
-  ].map((id) => ({ id, label: types.label(id) }));
+  ].map((id) => ({ id, label: types.distinctLabel(id) }));
   const board = boards.getBoard(active.id);
   const hasCandidates = totalCandidates > 0;
   const groups = groupInboxPage(entities, sort);

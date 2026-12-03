@@ -1,5 +1,7 @@
 # Recette Obsidian M17B
 
+> **Remplacé par M17R.** Utiliser le [guide de recette M17R](../M17R/MANUAL-ACCEPTANCE-GUIDE.md) et la [recette native M17R](../M17R/NATIVE-ACCEPTANCE.md). `scripts/m17b-native.mjs` a été remplacé par `scripts/m17r-native.mjs`, et `package-m17b.mjs` délègue à `package-editions.mjs`.
+
 Depuis le clone M17B dans un terminal graphique autorisé, utiliser les ZIP validés par le manifeste. Les scripts réutilisent les profils isolés M16R. Les coffres générés ne doivent être ni déplacés ni synchronisés.
 
 ```bash

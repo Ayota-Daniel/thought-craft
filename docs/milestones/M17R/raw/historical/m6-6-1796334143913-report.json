@@ -1,0 +1,27 @@
+{
+  "result": "passed",
+  "checks": [
+    "M6.5 layout/configuration remain intact. 130 current-Workspace results paginate to 50 by default; Previous/Next/direct pages and 25/100 sizes work. Search/filter/sort reset safely before slicing, combinations/counts and zero-result pagination work.",
+    "Native top-layer Filters opens from keyboard, does not move the search/results layout, preserves filter values, closes on outside click and Escape, returns Escape focus to its trigger and stays inside the viewport during scrolling/narrow resizing.",
+    "Checkbox and native row menu do not open an Entity; main content does. Hover covers the whole row, with independent selected/focus states. Select this page selects 25 only; page navigation clears hidden selection. Batch Add and recoverable trash preserve source Markdown and dangling links.",
+    "Light/dark/narrow popover, row states, pagination and Controls were inspected. Controls opens by keyboard and matches actual right-drag pan, left rectangle and multi-card movement. Full Guide includes the same concise controls; Focus, Groups and tabs remain functional."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft-m17c-audit/.artifacts/m6-6-1796334143913/vault",
+  "screenshots": [
+    "filters-closed-dark.png",
+    "filters-open-dark.png",
+    "filters-narrow-dark.png",
+    "filters-flipped-dark.png",
+    "row-hover-dark.png",
+    "row-selected-dark.png",
+    "row-hover-light.png",
+    "row-selected-light.png",
+    "filters-open-light.png",
+    "pagination-light.png",
+    "pagination-narrow.png",
+    "canvas-controls-light.png",
+    "canvas-controls-dark.png"
+  ],
+  "pluginErrors": []
+}

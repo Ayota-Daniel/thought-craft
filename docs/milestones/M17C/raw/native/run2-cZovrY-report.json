@@ -1,0 +1,129 @@
+{
+  "start": "2026-12-03T20:08:48.870Z",
+  "phase": "templates",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-cZovrY",
+  "cases": {
+    "templates-historical-v1": {
+      "status": "failed",
+      "message": "locator.selectOption: Timeout 8000ms exceeded.\nCall log:\n  - waiting for getByLabel('Choose template')\n\n    at templateAcceptance (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m17b-native.mjs:32:44)\n    at async withVault (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:178:20)\n    at async record (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:207:50)\n    at async file:///home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:266:5"
+    },
+    "templates-historical-mixed": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-b2ec4df5-2dc",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-cZovrY/native-1796328528870/historical-mixed/profile",
+      "name": "historical-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1074
+    },
+    "templates-portable-v1": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-0aad94e0-cc5",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-cZovrY/native-1796328528870/portable-v1/profile",
+      "name": "portable-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1041
+    },
+    "templates-portable-mixed": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-fb1f2a53-a55",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-cZovrY/native-1796328528870/portable-mixed/profile",
+      "name": "portable-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1113
+    }
+  }
+}

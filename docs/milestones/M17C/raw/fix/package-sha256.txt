@@ -1,0 +1,2 @@
+49843840db8737fd88d686c1e52c04b856fb92fade51602ca219fb2288e94b05  Thoughtcraft-M17B-test.zip
+1b0051112c003a027dd197ce907f510702cf2db03af4f4aaf34d640caee5eb98  Thoughtcraft-M17B-pilot.zip

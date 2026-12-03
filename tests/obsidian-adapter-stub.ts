@@ -29,3 +29,19 @@ export class Menu {
 export function setIcon(): never {
   throw new Error('Obsidian DOM icons are unavailable in this harness.');
 }
+
+/** Records notices so interface tests can assert what the user was told. */
+export class Notice {
+  static messages: string[] = [];
+  constructor(public message: string) {
+    Notice.messages.push(message);
+  }
+}
+
+/** Enough of Modal for React components rendered inside one; not an Obsidian emulator. */
+export class Modal {
+  containerEl = { isConnected: false };
+  constructor(public app: unknown) {}
+  open(): void {}
+  close(): void {}
+}

@@ -1,0 +1,162 @@
+{
+  "kind": "thoughtcraft-template",
+  "formatVersion": 1,
+  "id": "portable-game",
+  "name": "Portable Game",
+  "version": 1,
+  "description": "Describe a game through its rules, objects, skills and quests.",
+  "types": [
+    {
+      "id": "idea",
+      "useBuiltin": true
+    },
+    {
+      "id": "mechanic",
+      "label": "Mechanic",
+      "folderName": "Mechanics",
+      "properties": []
+    },
+    {
+      "id": "item",
+      "label": "Item",
+      "folderName": "Items",
+      "properties": [
+        {
+          "key": "damage",
+          "label": "Damage",
+          "type": "number",
+          "retired": false
+        },
+        {
+          "key": "cost",
+          "label": "Cost",
+          "type": "number",
+          "retired": false
+        },
+        {
+          "key": "rarity",
+          "label": "Rarity",
+          "type": "select",
+          "retired": false,
+          "options": [
+            "Common",
+            "Rare",
+            "Unique"
+          ]
+        },
+        {
+          "key": "weight",
+          "label": "Weight",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "skill",
+      "label": "Skill",
+      "folderName": "Skills",
+      "properties": [
+        {
+          "key": "cost",
+          "label": "Cost",
+          "type": "number",
+          "retired": false
+        }
+      ]
+    },
+    {
+      "id": "quest",
+      "label": "Quest",
+      "folderName": "Quests",
+      "properties": [
+        {
+          "key": "difficulty",
+          "label": "Difficulty",
+          "type": "rating",
+          "retired": false,
+          "max": 5
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "requires",
+      "label": "Requires",
+      "retired": false,
+      "sourceEntityTypeIds": [
+        "quest",
+        "skill"
+      ],
+      "targetEntityTypeIds": [
+        "item",
+        "skill"
+      ]
+    },
+    {
+      "id": "rewards",
+      "label": "Rewards",
+      "retired": false,
+      "sourceEntityTypeIds": [
+        "quest"
+      ],
+      "targetEntityTypeIds": [
+        "item"
+      ]
+    },
+    {
+      "id": "counters",
+      "label": "Counters",
+      "retired": false,
+      "sourceEntityTypeIds": [
+        "mechanic",
+        "skill"
+      ],
+      "targetEntityTypeIds": [
+        "mechanic",
+        "skill"
+      ]
+    },
+    {
+      "id": "crafted-from",
+      "label": "Crafted from",
+      "retired": false,
+      "sourceEntityTypeIds": [
+        "item"
+      ],
+      "targetEntityTypeIds": [
+        "item"
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "id": "ideas",
+      "typeId": "idea",
+      "label": "Ideas"
+    },
+    {
+      "id": "mechanic",
+      "typeId": "mechanic",
+      "label": "Mechanics"
+    },
+    {
+      "id": "item",
+      "typeId": "item",
+      "label": "Items"
+    },
+    {
+      "id": "skill",
+      "typeId": "skill",
+      "label": "Skills"
+    },
+    {
+      "id": "quest",
+      "typeId": "quest",
+      "label": "Quests"
+    }
+  ],
+  "capabilities": [],
+  "introduction": "Capture an Idea or start with a collection."
+}

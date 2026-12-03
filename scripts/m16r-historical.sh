@@ -9,6 +9,18 @@ export THOUGHTCRAFT_V8_FIXTURE="$PWD/.artifacts/m16r-historical-v8"
 test -f "$M16R_OBSIDIAN_RUNTIME"
 test -f "$THOUGHTCRAFT_V8_FIXTURE/.obsidian/plugins/thought-craft/data.json"
 
+# Refuse to run from a synchronised folder: the suites create vaults under .artifacts/.
+node --input-type=module -e "
+import { realpathSync } from 'node:fs';
+import { syncedFolders } from './scripts/obsidian-launch-guard.mjs';
+const here = realpathSync('.');
+for (const folder of await syncedFolders()) {
+  if (here === folder || here.startsWith(folder + '/')) {
+    console.error('Refusing to run inside the synchronised folder ' + folder);
+    process.exit(1);
+  }
+}"
+
 python3 - <<'PY'
 import socket
 with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM):

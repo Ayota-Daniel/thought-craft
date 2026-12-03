@@ -2,7 +2,7 @@
 
 **Version initiale rétrospective : 27 novembre 2026 · référence M13B (`af23deb4edf3655791b490bbc2122af2d12f5af5`).**
 
-**Dernière révision · 29 novembre 2026 · M16.**
+**Dernière révision · 3 décembre 2026 · M17R.**
 
 > Donner forme aux idées, quelles qu’elles soient, en toute liberté.
 
@@ -95,6 +95,9 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - [ADR-053 — Templates déclaratifs et facultatifs](#adr-053)
 - [ADR-054 — Catalogue indépendant et installation créative confirmée](#adr-054)
 - [ADR-055 — Collections comme projections du Core](#adr-055)
+- [ADR-056 — Modales non affichées par l'hôte](#adr-056)
+- [ADR-057 — Éditions standard et pilote vérifiables dans le binaire](#adr-057)
+- [ADR-058 — Lancements Obsidian isolés pour les agents](#adr-058)
 
 
 ## Décisions détaillées
@@ -763,6 +766,8 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - Stocker les templates locaux dans `Thoughtcraft/templates`. Les Workspaces reçoivent une copie effective avec des champs facultatifs. Comparer schéma et destination avant réemploi. Autoriser un remappage explicite sauf pour les identités que l'expérience active interprète directement.
 - La confirmation utilise une file commune aux deux registres et une écriture créative vérifiée. Reporter le choix actif à une action distincte pour conserver une seule destination d'écriture en mode portable. Deux créations séparées laisseraient des définitions orphelines en cas d'échec. Un catalogue inclus dans le projet lierait inutilement mise à jour et transfert.
 - Les contrôles portent sur le plan, les octets et les références lisibles. Ils ne remplacent ni un verrou multi-appareils ni un inventaire exhaustif des valeurs V2 au moment de créer une liaison. Réexaminer après les tests natifs et les exigences réelles de collaboration. Un hôte autonome pourrait remplacer l'adaptateur de fichiers et conserver le protocole de confirmation.
+- **Révision M17R (2026-12-03).** *Open Workspace* sélectionne le Workspace créé par une écriture distincte, après l'installation. Un échec de sélection ne remet pas l'installation en cause. *Remove from catalogue* place un seul fichier local à la corbeille, après confirmation et contrôle de son contenu. Les templates officiels sont protégés. L'orientation P1-1 et P1-2 a été acceptée pour la suite du développement (revue ChatGPT de la PR #1).
+- **Révision M17C (2026-12-03, correctif technique, à valider par le propriétaire).** L'export d'un Workspace référence les types natifs par `useBuiltin` au lieu de les copier. Sinon, un dossier de capture différent ou une Idea personnalisée rendait le template impossible à installer, car les identités natives ne peuvent pas devenir des variantes. Coût : les personnalisations natives ne voyagent pas, et l'aperçu le dit. Les modifications d'un type actif dans plusieurs Workspaces sont annoncées et confirmées dans *Manage entity types*. [Revue M17C](../milestones/M17C/REPORT.md) · [tests](../../tests/m17c-template-fixes.test.ts)
 - [Écritures](../milestones/M17B/INSTALLATION-AND-CONFLICTS.md) · [Stockage](../milestones/M17B/STORAGE.md) · [Tests](../../tests/m17b-templates.test.ts)
 
 <a id="adr-055"></a>
@@ -773,6 +778,44 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - Une collection désigne un type dans un Workspace. Son identifiant et sa position sont indépendants de ses notes. Les vues réutilisent le filtrage, le tri, la pagination, les actions Core et les abonnements existants. Story conserve ses niveaux narratifs. Une collection autonome stockant les entités dupliquerait les données.
 - Le modèle initial accepte un type par collection et aucun prédicat programmable. Réexaminer si des collections réellement multi-types deviennent nécessaires. Le débit du rendu interactif demande une recette native.
 - Les requêtes et définitions sont indépendantes d'Obsidian. Les commandes de navigation, menus et création passent par les adaptateurs hôte. [Collections M17B](../milestones/M17B/GENERIC-COLLECTIONS.md) · [Mesures](../milestones/M17B/PERFORMANCE.md)
+
+<a id="adr-056"></a>
+### ADR-056 — Modales non affichées par l'hôte
+
+**Retenue techniquement · M17R · correctif.** Origine : défaut P2-2 de la revue M17C, cause établie en M17R.
+
+- **Contexte.** Obsidian 1.15.1 n'attache pas une modale tant que sa fenêtre n'a pas le focus, et n'appelle alors jamais `onClose`. Le plugin conservait chaque modale ouverte pour éviter les doublons. La commande restait donc inactive jusqu'au rechargement du plugin. Mesure M17R : 3 échecs sur 20 scénarios natifs, tous fenêtre sans focus. L'expérience contrôlée reproduit l'absence de modale et le blocage de la commande suivante.
+- **Décision.** `openModal()` vérifie après `open()` que la modale est attachée. Sinon, l'appelant oublie la modale et affiche une notification demandant de ramener Obsidian au premier plan. La règle s'applique à toutes les modales singletons de `main.ts`.
+- **Alternatives.** Réessayer ou différer l'ouverture masquerait le comportement de l'hôte et pourrait afficher une modale plus tard, hors contexte. Retirer le garde anti-doublon réintroduirait des fenêtres en double.
+- **Preuves.** `tests/m17r-template-acceptance.test.ts` et la phase native `modal-focus`. [Recette M17R](../milestones/M17R/NATIVE-ACCEPTANCE.md)
+- **Autonomie.** Adaptateur : un hôte autonome a sa propre politique de fenêtres. L'invariant est de ne jamais laisser une commande bloquée par un état d'interface fantôme.
+
+<a id="adr-057"></a>
+### ADR-057 — Éditions standard et pilote vérifiables dans le binaire
+
+**Retenue techniquement · M17R · correctif P2-7.**
+
+- **Contexte.** Le packaging construisait l'édition pilote en dernier. `install:dev` pouvait ensuite copier ce binaire dans un coffre ordinaire et activer V2 et le stockage portable.
+- **Décision.**
+  - Un marqueur d'édition est compilé à partir des mêmes constantes que les verrous pilotes.
+  - `scripts/package-editions.mjs` construit le pilote d'abord et l'édition standard en dernier, puis vérifie le marqueur dans chaque ZIP et dans le `main.js` laissé dans l'arbre.
+  - `install:dev` refuse un binaire pilote sans `--allow-pilot`.
+- **Alternatives.** Comparer les noms de ZIP ne prouve pas les options réellement compilées. Reconstruire systématiquement dans `install:dev` masquerait un état ambigu au lieu de le signaler.
+- **Preuves.** `tests/m17r-build-separation.test.ts` rejoue la séquence packaging → installation standard et lit les options du binaire installé. La CI vérifie aussi l'édition du build standard.
+
+<a id="adr-058"></a>
+### ADR-058 — Lancements Obsidian isolés pour les agents
+
+**Choix du propriétaire (mandat M17R) · implémenté.**
+
+- **Contexte.** En M17C, `obsidian --version` a démarré Obsidian avec le profil personnel, puis rouvert une ancienne fixture.
+- **Décision.**
+  - Les agents ne lancent Obsidian que par les runners de recette.
+  - `scripts/obsidian-launch-guard.mjs` refuse : un profil qui chevauche le profil personnel, un profil ou un coffre hors des dossiers de recette, un coffre sans marqueur de fixture, tout chemin situé dans un dossier Syncthing, l'absence de `--user-data-dir` et les options qui affaiblissent Electron.
+  - La version du runtime se lit dans le nom de l'ASAR conservé.
+  - Le protocole est documenté dans `AGENTS.md`.
+- **Limites.** Le garde-fou s'appuie sur la configuration Syncthing locale. Un autre outil de synchronisation n'est pas détecté.
+- **Preuves.** `tests/m17r-launch-guard.test.ts`.
 
 ## Arbitrages à suivre en priorité
 
@@ -786,6 +829,7 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 | 036–038 | Activation V2 | Migration, interruption, reprise, restauration natives et acceptation humaine sur coffre isolé |
 | 023 | Design | Maquettes originales conservées, comparaison réelle écran par écran ; UX-001 à UX-004 |
 | 020 | Templates | Cas réels après stabilisation ; éviter une spécialisation implicite de tout le moteur |
+| 053–054 | Personnalisations natives dans un template exporté | Cas concret, aperçu et résolution explicite des différences ; voir le [backlog](../BACKLOG.md#export-facultatif-des-personnalisations-des-types-natifs) |
 
 ## Modèle de nouvelle entrée
 
@@ -817,3 +861,7 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - 2026-11-29 · Après M16R. ADR-020 précise les trois niveaux validés par le propriétaire. ADR-040 référence le commit d'intégration de la licence et l'archive du README.
 
 - 2026-11-29 · M17B. Confirmation des décisions M17A dans ADR-053 et documentation des compromis de persistance et de navigation dans ADR-054 et ADR-055.
+
+- 2026-12-03 · M17C. Révision de l'ADR-054 : export des types natifs par référence et confirmation des modifications de types partagés.
+
+- 2026-12-03 · M17R. ADR-056 (modales non affichées), ADR-057 (éditions vérifiables), ADR-058 (lancements isolés) et révision de l'ADR-054.

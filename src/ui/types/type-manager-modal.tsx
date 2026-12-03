@@ -2,6 +2,13 @@ import { Modal, type App } from 'obsidian';
 import { createRoot, type Root } from 'react-dom/client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { EntityTypeRegistry, typeIdForLabel } from '../../application/entity-type-registry';
+import type { WorkspaceRegistry } from '../../application/workspace-registry';
+import {
+  sharedChangeContext,
+  sharedChangeIsCurrent,
+  type SharedChangeContext,
+} from '../../application/shared-type-change';
+import { useWorkspaceRevision } from '../workspaces/use-workspace-revision';
 import {
   propertyKeyForLabel,
   type PropertyType,
@@ -14,6 +21,7 @@ export class TypeManagerModal extends Modal {
   constructor(
     app: App,
     private registry: EntityTypeRegistry,
+    private workspaces: WorkspaceRegistry,
     private selectedId: string | undefined,
     private closed: () => void,
   ) {
@@ -23,7 +31,13 @@ export class TypeManagerModal extends Modal {
     this.titleEl.setText('Entity types');
     this.modalEl.addClass('thoughtcraft-modal', 'tc-type-manager');
     this.root = createRoot(this.contentEl);
-    this.root.render(<TypeManager registry={this.registry} initialId={this.selectedId} />);
+    this.root.render(
+      <TypeManager
+        registry={this.registry}
+        workspaces={this.workspaces}
+        initialId={this.selectedId}
+      />,
+    );
   }
   onClose(): void {
     this.root?.unmount();
@@ -32,11 +46,13 @@ export class TypeManagerModal extends Modal {
   }
 }
 
-function TypeManager({
+export function TypeManager({
   registry,
+  workspaces,
   initialId,
 }: {
   registry: EntityTypeRegistry;
+  workspaces: WorkspaceRegistry;
   initialId?: string;
 }) {
   const [, refresh] = useState(0);
@@ -45,8 +61,51 @@ function TypeManager({
   const [editingProperty, setEditingProperty] = useState<PropertySchema | 'new' | null>(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  // A change to a definition shared by several Workspaces waits here for explicit approval.
+  const [sharedChange, setSharedChange] = useState<{
+    operation: () => Promise<void>;
+    context: SharedChangeContext;
+  } | null>(null);
   useEffect(() => registry.subscribe(() => refresh((version) => version + 1)), [registry]);
+  useWorkspaceRevision(workspaces);
   const selected = registry.get(selectedId);
+  const usedBy = selected ? workspaces.usingType(selected.id) : [];
+  const shared = usedBy.length > 1;
+  const sharedChangeStale =
+    sharedChange !== null && !sharedChangeIsCurrent(sharedChange.context, registry, workspaces);
+
+  function selectType(id: string): void {
+    setSelectedId(id);
+    setCreating(false);
+    setEditingProperty(null);
+    setSharedChange(null);
+    setError('');
+  }
+
+  /** Saves a definition change, after confirmation when other Workspaces also use it. */
+  async function saveDefinition(operation: () => Promise<void>): Promise<void> {
+    if (shared && selected) {
+      setSharedChange({
+        operation,
+        context: sharedChangeContext(registry, workspaces, selected.id),
+      });
+      return;
+    }
+    await save(operation);
+  }
+
+  async function applySharedChange(): Promise<void> {
+    if (!sharedChange || pending) {
+      return;
+    }
+    // Re-check at click time: the approval must match what is saved.
+    if (!sharedChangeIsCurrent(sharedChange.context, registry, workspaces)) {
+      return;
+    }
+    const { operation } = sharedChange;
+    setSharedChange(null);
+    await save(operation);
+  }
 
   async function save(operation: () => Promise<void>): Promise<void> {
     if (pending) {
@@ -70,14 +129,9 @@ function TypeManager({
           <button
             key={type.id}
             aria-current={!creating && selectedId === type.id ? 'page' : undefined}
-            onClick={() => {
-              setSelectedId(type.id);
-              setCreating(false);
-              setEditingProperty(null);
-              setError('');
-            }}
+            onClick={() => selectType(type.id)}
           >
-            {type.label}
+            {registry.distinctLabel(type.id)}
             {type.retired ? ' · Retired' : ''}
           </button>
         ))}
@@ -118,13 +172,14 @@ function TypeManager({
                 ID: <code>{selected.id}</code>
                 {selected.builtIn ? ' · Built-in' : ''}
               </p>
+              <TypeUsage usedBy={usedBy.map(({ label }) => label)} />
               <form
                 className="tc-property-form"
                 key={selected.id + selected.label + selected.folderName}
                 onSubmit={(event) => {
                   event.preventDefault();
                   const data = new FormData(event.currentTarget);
-                  void save(() =>
+                  void saveDefinition(() =>
                     registry.updateType(selected.id, {
                       label: String(data.get('label')),
                       folderName: String(data.get('folder')),
@@ -154,7 +209,7 @@ function TypeManager({
                       type="button"
                       disabled={pending}
                       onClick={() =>
-                        void save(() =>
+                        void saveDefinition(() =>
                           registry.updateType(selected.id, { retired: !selected.retired }),
                         )
                       }
@@ -203,7 +258,7 @@ function TypeManager({
                   pending={pending}
                   cancel={() => setEditingProperty(null)}
                   submit={(property) =>
-                    save(async () => {
+                    saveDefinition(async () => {
                       if (editingProperty === 'new') {
                         await registry.addProperty(selected.id, property);
                       } else {
@@ -216,6 +271,15 @@ function TypeManager({
               )}
             </>
           )
+        )}
+        {sharedChange && (
+          <SharedChangeConfirmation
+            usedBy={usedBy.map(({ label }) => label)}
+            stale={sharedChangeStale}
+            pending={pending}
+            confirm={() => void applySharedChange()}
+            cancel={() => setSharedChange(null)}
+          />
         )}
         {pending && <p role="status">Saving…</p>}
         {error && (
@@ -231,6 +295,63 @@ function TypeManager({
         )}
       </section>
     </div>
+  );
+}
+
+/** Types are global: say which Workspaces see this definition before anyone edits it. */
+function TypeUsage({ usedBy }: { usedBy: readonly string[] }) {
+  if (usedBy.length === 0) {
+    return <p className="tc-inspector-hint">Not enabled in any active Workspace.</p>;
+  }
+  if (usedBy.length === 1) {
+    return <p className="tc-inspector-hint">Enabled in the Workspace {usedBy[0]}.</p>;
+  }
+  // The list names active Workspaces only. Notes in retired Workspaces also follow the change.
+  return (
+    <p className="tc-type-shared" role="note">
+      Shared definition. Changes here apply to {usedBy.length} active Workspaces (
+      {usedBy.join(', ')}) and to every note of this type, including notes in retired Workspaces. To
+      change only one Workspace, create a separate type for it.
+    </p>
+  );
+}
+
+function SharedChangeConfirmation({
+  usedBy,
+  stale,
+  pending,
+  confirm,
+  cancel,
+}: {
+  usedBy: readonly string[];
+  stale: boolean;
+  pending: boolean;
+  confirm: () => void;
+  cancel: () => void;
+}) {
+  // Focus starts on Cancel, so pressing Enter never approves a shared change by accident.
+  return (
+    <section className="tc-type-shared" role="alertdialog" aria-label="Confirm shared change">
+      {stale ? (
+        <p>
+          This type or the Workspaces using it changed while this confirmation was open. Cancel,
+          then save your change again to review it.
+        </p>
+      ) : (
+        <p>
+          This change applies to every active Workspace using this type ({usedBy.join(', ')}) and to
+          all notes of this type.
+        </p>
+      )}
+      <div className="tc-property-form-footer">
+        <button type="button" disabled={pending} autoFocus onClick={cancel}>
+          Cancel
+        </button>
+        <button className="mod-warning" type="button" disabled={pending || stale} onClick={confirm}>
+          Apply to {usedBy.length} Workspaces
+        </button>
+      </div>
+    </section>
   );
 }
 

@@ -1,0 +1,23 @@
+{
+  "start": "2026-12-03T21:25:45.724Z",
+  "phase": "yaml-guard",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-63ha9C",
+  "cases": {
+    "legacy-yaml-guard": {
+      "status": "passed",
+      "result": {
+        "relationAdded": false,
+        "rejected": "Shared or recursive YAML alias.",
+        "keptAlias": true,
+        "keptComment": true,
+        "keptAnchor": true,
+        "keptBody": true
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-63ha9C/native-1796333145722/legacy-yaml-guard/profile",
+      "name": "historical-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1175
+    }
+  }
+}

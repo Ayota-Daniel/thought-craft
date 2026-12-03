@@ -192,6 +192,17 @@ export class WorkspaceRegistry {
   getSelectable(): readonly WorkspaceDefinition[] {
     return this.getAll().filter((workspace) => !workspace.retired);
   }
+
+  /**
+   * Entity types are global. Lists the Workspaces an edit of this definition would reach,
+   * so the interface can say so before a shared change is saved.
+   */
+  usingType(typeId: string): readonly WorkspaceDefinition[] {
+    return this.getSelectable().filter((workspace) =>
+      workspace.enabledEntityTypeIds.includes(typeId),
+    );
+  }
+
   getActive = (): WorkspaceDefinition => this.get(this.activeId)!;
   label(id: string): string {
     return this.get(id)?.label ?? `Unknown Workspace: ${id}`;

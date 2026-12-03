@@ -1,0 +1,584 @@
+{
+  "start": "2026-12-03T21:25:35.199Z",
+  "phase": "matrix",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-AgzYxx",
+  "cases": {
+    "historical-v1": {
+      "status": "passed",
+      "result": {
+        "portable": false,
+        "mixed": false,
+        "search": "passed",
+        "threads": "passed",
+        "protections": {
+          "missing": true,
+          "boardBefore": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "boardDuringFailure": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "conflict": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "refused": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "duplicateUnchanged": true,
+          "recovered": "A promise at the orchard.md",
+          "boardAfter": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          }
+        }
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AgzYxx/native-1796333135198/historical-v1/profile",
+      "name": "historical-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1739
+    },
+    "historical-mixed": {
+      "status": "passed",
+      "result": {
+        "portable": false,
+        "mixed": true,
+        "search": "passed",
+        "threads": "passed",
+        "protections": {
+          "missing": true,
+          "boardBefore": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "boardDuringFailure": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "conflict": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "refused": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "duplicateUnchanged": true,
+          "recovered": "A promise at the orchard.md",
+          "boardAfter": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          }
+        }
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AgzYxx/native-1796333135198/historical-mixed/profile",
+      "name": "historical-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1159
+    },
+    "portable-v1": {
+      "status": "passed",
+      "result": {
+        "portable": true,
+        "mixed": false,
+        "search": "passed",
+        "threads": "passed",
+        "protections": {
+          "missing": true,
+          "boardBefore": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "boardDuringFailure": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "conflict": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "refused": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "duplicateUnchanged": true,
+          "recovered": "A promise at the orchard.md",
+          "boardAfter": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          }
+        },
+        "externalChange": "Thoughtcraft configuration changed or is unavailable. Reload before editing."
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AgzYxx/native-1796333135198/portable-v1/profile",
+      "name": "portable-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1124
+    },
+    "portable-mixed": {
+      "status": "passed",
+      "result": {
+        "portable": true,
+        "mixed": true,
+        "search": "passed",
+        "threads": "passed",
+        "protections": {
+          "missing": true,
+          "boardBefore": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "boardDuringFailure": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          },
+          "conflict": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "refused": "Duplicate Thoughtcraft ID dd88b164-14cd-4963-93aa-5069e6166e20: A promise at the orchard.md, M16R Duplicate Scene.md. Review these notes in Obsidian before using this entity.",
+          "duplicateUnchanged": true,
+          "recovered": "A promise at the orchard.md",
+          "boardAfter": {
+            "workspaceId": "default",
+            "nodes": {
+              "c78d7851-bcea-47e2-a0a9-9ebb48c107ab": {
+                "x": 320,
+                "y": 40
+              },
+              "00000000-0000-4000-8000-000000006000": {
+                "x": 1000,
+                "y": 300
+              },
+              "00000000-0000-4000-8000-000000006001": {
+                "x": 1300,
+                "y": 300
+              },
+              "dd88b164-14cd-4963-93aa-5069e6166e20": {
+                "x": 40,
+                "y": 40
+              }
+            },
+            "groups": [
+              {
+                "id": "group-00000000-0000-4000-8000-000000000017",
+                "label": "Orchard beats",
+                "x": 0,
+                "y": 0,
+                "width": 700,
+                "height": 300,
+                "entityIds": [
+                  "dd88b164-14cd-4963-93aa-5069e6166e20",
+                  "c78d7851-bcea-47e2-a0a9-9ebb48c107ab"
+                ]
+              }
+            ],
+            "viewport": {
+              "x": -424,
+              "y": -7.5,
+              "zoom": 1
+            }
+          }
+        },
+        "externalChange": "Thoughtcraft configuration changed or is unavailable. Reload before editing."
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AgzYxx/native-1796333135198/portable-mixed/profile",
+      "name": "portable-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1159
+    },
+    "portable-migration": {
+      "status": "passed",
+      "result": {
+        "preview": "no writes",
+        "interruption": "journal retained and exact plan resumed",
+        "projectBytes": 4092,
+        "configRestored": true,
+        "sceneUnchanged": true
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AgzYxx/native-1796333135198/portable-migration/profile",
+      "name": "portable-migration",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1149
+    }
+  }
+}

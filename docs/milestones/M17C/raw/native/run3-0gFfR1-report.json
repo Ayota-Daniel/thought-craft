@@ -1,0 +1,164 @@
+{
+  "start": "2026-12-03T20:09:18.503Z",
+  "phase": "templates",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-0gFfR1",
+  "cases": {
+    "templates-historical-v1": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-7dd5cd16-420",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-0gFfR1/native-1796328558503/historical-v1/profile",
+      "name": "historical-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1034
+    },
+    "templates-historical-mixed": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-97c93e12-4b9",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-0gFfR1/native-1796328558503/historical-mixed/profile",
+      "name": "historical-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1046
+    },
+    "templates-portable-v1": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-93f165bb-0df",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-0gFfR1/native-1796328558503/portable-v1/profile",
+      "name": "portable-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1032
+    },
+    "templates-portable-mixed": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-9bd6fe00-afc",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-0gFfR1/native-1796328558503/portable-mixed/profile",
+      "name": "portable-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1098
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "start": "2026-12-03T21:41:03.853Z",
+  "phase": "volume",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-AuwHs6",
+  "cases": {
+    "volume": {
+      "status": "passed",
+      "result": {
+        "counts": {
+          "notes": 25000,
+          "scenes": 500,
+          "threads": 100
+        },
+        "rebuildMs": [
+          2536,
+          2472,
+          2522
+        ],
+        "openPlotMs": 124,
+        "openThreadsMs": 79,
+        "searchesMs": [
+          50,
+          59,
+          60
+        ],
+        "filtersMs": [
+          109,
+          91,
+          93
+        ]
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AuwHs6/native-1796334063852/volume/profile",
+      "name": "volume",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 5195
+    },
+    "historical-mixed-gestures": {
+      "status": "passed",
+      "result": {
+        "gestures": [
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          }
+        ],
+        "sceneUnchanged": true
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AuwHs6/native-1796334063852/historical-mixed-gestures/profile",
+      "name": "historical-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1219
+    },
+    "portable-mixed-gestures": {
+      "status": "passed",
+      "result": {
+        "gestures": [
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "card drag",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          },
+          {
+            "name": "zoom",
+            "observedEvents": [
+              "CLOSE_WRITE,CLOSE"
+            ]
+          }
+        ],
+        "sceneUnchanged": true
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-AuwHs6/native-1796334063852/portable-mixed-gestures/profile",
+      "name": "portable-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1128
+    }
+  }
+}

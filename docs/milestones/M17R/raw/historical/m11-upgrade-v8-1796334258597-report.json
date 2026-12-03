@@ -1,0 +1,15 @@
+{
+  "result": "passed",
+  "kind": "v8",
+  "checks": [
+    "Uses the actual retained pre-M11 M10 native vault snapshot: /home/lordaction/Projects/thought-craft-m17c-audit/.artifacts/m16r-historical-v8. It contains 500 Scenes, 100 Threads, bs_story ranks, custom definitions and Brainstorm state; it is a development test snapshot, not a published release.",
+    "Candidate install and restart preserve exact bytes of all 604 Markdown files. Configuration migration is idempotent; Workspace definitions, enabled experiences, custom schema, generic relations, unknown fields and board layout stay intact. No note rewrite or automatic Story activation."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft-m17c-audit/.artifacts/m11-upgrade-v8-1796334258597/vault",
+  "distribution": "/home/lordaction/Projects/thought-craft-m17c-audit/.artifacts/m11-upgrade-package-1796334249825/thought-craft",
+  "screenshots": [
+    "upgraded-state-dark.png"
+  ],
+  "pluginErrors": []
+}

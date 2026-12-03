@@ -1,0 +1,37 @@
+{
+  "start": "2026-12-03T21:25:47.914Z",
+  "phase": "interop",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-xLU1sh",
+  "cases": {
+    "interop": {
+      "status": "passed",
+      "result": {
+        "fields": {
+          "annotationResult": "Possible YAML comment or anchor requires syntax-preserving conversion.",
+          "explicitZero": 0,
+          "invalid": [
+            "Invalid schema value pace: Enter a finite number."
+          ],
+          "missingExplicit": true
+        },
+        "links": {
+          "targetPath": "West/M16R Moved Shared.md",
+          "linkResolver": "East/Shared.md",
+          "relatedAfterRename": true,
+          "uuidRelationsUnchanged": true,
+          "dataviewInstalled": false
+        },
+        "v1HostWriter": {
+          "keepsComment": false,
+          "keepsNamedAnchor": false,
+          "keepsBody": true
+        }
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-xLU1sh/native-1796333147913/interop/profile",
+      "name": "interop",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1230
+    }
+  }
+}

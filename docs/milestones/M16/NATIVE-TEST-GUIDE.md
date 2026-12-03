@@ -63,8 +63,8 @@ Utiliser une fixture neuve et le scénario de [pannes aux points de reprise M15]
 Voici les suites prioritaires pour un hôte Linux autorisé disposant d’une session graphique et d’un runtime de test approuvé. Les lanceurs M6, M6-5, M7, M10 et M11 n’imposent plus la désactivation du sandbox. Si le préflight échoue, garder la trace et poursuivre la recette dans l’installation locale habituelle lorsqu’elle démarre. M11-fresh exécute le parcours M10 sur la distribution emballée. Utiliser l’archive historique livrée, qui contient les 604 notes et le `data.json` authentique du coffre de test M10. Les tests d’upgrade copient les fichiers dans leurs propres coffres.
 
 ```bash
-unzip -q ../Thoughtcraft-M16-historical-v8.zip -d .artifacts/m16-historical-v8
-export THOUGHTCRAFT_V8_FIXTURE="$PWD/.artifacts/m16-historical-v8"
+unzip -q ../Thoughtcraft-M16-historical-v8.zip -d .artifacts/m16r-historical-v8
+export THOUGHTCRAFT_V8_FIXTURE="$PWD/.artifacts/m16r-historical-v8"
 export THOUGHTCRAFT_TEST_RUNTIME_ASAR=/chemin/vers/obsidian-1.14.5.asar
 npm run prepare:m11:historical
 npm run test:obsidian:m6

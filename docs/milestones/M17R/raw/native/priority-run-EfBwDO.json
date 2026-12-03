@@ -1,0 +1,53 @@
+{
+  "start": "2026-12-03T21:25:28.433Z",
+  "phase": "priority",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-EfBwDO",
+  "cases": {
+    "location": {
+      "status": "passed",
+      "result": {
+        "enter": "Brainstorm/Locations/M16R Location Enter.md",
+        "button": "Brainstorm/Locations/M16R Location Button.md",
+        "createFrom": "Brainstorm/Locations/M16R Related Location.md",
+        "previousTitle": "The pursuit",
+        "emptyTitle": "passed",
+        "escape": "passed",
+        "heldEnter": "passed",
+        "multiline": "passed",
+        "modalOpenings": [
+          "click",
+          "click",
+          "click"
+        ]
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-EfBwDO/native-1796333128432/location/profile",
+      "name": "historical-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1232
+    },
+    "first-workspace": {
+      "status": "passed",
+      "initial": {
+        "result": {
+          "activeWorkspaceId": "m16r-narrative",
+          "selectors": 2,
+          "created": 2
+        },
+        "profile": "/home/lordaction/Projects/evidence/run-EfBwDO/native-1796333128432/first-workspace/profile",
+        "name": "first-workspace",
+        "title": "New tab - vault - Obsidian 1.15.1",
+        "startToReadyMs": 1133
+      },
+      "restarted": {
+        "result": {
+          "active": "M16R Narrative Renamed"
+        },
+        "profile": "/home/lordaction/Projects/evidence/run-EfBwDO/native-1796333128432/first-workspace/profile",
+        "name": "first-workspace",
+        "title": "Thoughtcraft inbox - vault - Obsidian 1.15.1",
+        "startToReadyMs": 863
+      }
+    }
+  }
+}

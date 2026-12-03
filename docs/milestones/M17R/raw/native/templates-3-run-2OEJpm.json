@@ -1,0 +1,512 @@
+{
+  "start": "2026-12-03T21:24:23.115Z",
+  "phase": "templates",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-2OEJpm",
+  "cases": {
+    "templates-historical-v1": {
+      "status": "passed",
+      "result": {
+        "steps": {
+          "advancedClosedByDefault": true,
+          "official": {
+            "free-thinking": {
+              "workspace": "m17r-free-thinking-8c6c147e-513",
+              "types": [
+                "idea"
+              ],
+              "collections": [
+                "Ideas"
+              ],
+              "capabilities": []
+            },
+            "game-design": {
+              "workspace": "m17r-game-design-420fd08e-5ec",
+              "types": [
+                "idea",
+                "mechanic",
+                "item",
+                "skill",
+                "quest"
+              ],
+              "collections": [
+                "Ideas",
+                "Mechanics",
+                "Items",
+                "Skills",
+                "Quests"
+              ],
+              "capabilities": []
+            },
+            "scientific-research": {
+              "workspace": "m17r-research-ed59a7c7-cbc",
+              "types": [
+                "idea",
+                "research-question",
+                "hypothesis",
+                "experiment",
+                "result",
+                "reference"
+              ],
+              "collections": [
+                "Ideas",
+                "Research Questions",
+                "Hypotheses",
+                "Experiments",
+                "Results",
+                "References"
+              ],
+              "capabilities": []
+            },
+            "project-design": {
+              "workspace": "m17r-project-48840cc8-f50",
+              "types": [
+                "idea",
+                "objective",
+                "requirement",
+                "decision",
+                "task",
+                "milestone"
+              ],
+              "collections": [
+                "Ideas",
+                "Objectives",
+                "Requirements",
+                "Decisions",
+                "Tasks",
+                "Milestones"
+              ],
+              "capabilities": []
+            },
+            "story": {
+              "workspace": "m17r-story-b9e88796-e5a",
+              "types": [
+                "idea",
+                "character",
+                "scene",
+                "location",
+                "plot-thread",
+                "story-section"
+              ],
+              "collections": [],
+              "capabilities": [
+                "story"
+              ]
+            }
+          },
+          "openWorkspace": {
+            "active": true,
+            "modalClosed": true
+          },
+          "panelsFollowSelection": true,
+          "stalePreviewBlocked": true,
+          "variantName": "Hypothesis — Scientific Research",
+          "sharedType": {
+            "usage": "Shared definition. Changes here apply to 2 active Workspaces (M17R Game Design, M17R Opened) and to every note of this type, including notes in retired Workspaces. To change only one Workspace, create a separate type for it.",
+            "focused": "Cancel",
+            "labelBefore": "Item",
+            "labelAfter": "M17R Loot"
+          },
+          "sixthTemplate": {
+            "collections": [
+              "Regions",
+              "Factions"
+            ],
+            "relations": [
+              "controls"
+            ]
+          },
+          "removalFocus": "Cancel",
+          "removal": {
+            "workspaceKept": true,
+            "inVaultTrash": true
+          }
+        },
+        "created": "Brainstorm/Items/M17R Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-2OEJpm/native-1796333063114/historical-v1/profile",
+      "name": "historical-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1234
+    },
+    "templates-historical-mixed": {
+      "status": "passed",
+      "result": {
+        "steps": {
+          "advancedClosedByDefault": true,
+          "official": {
+            "free-thinking": {
+              "workspace": "m17r-free-thinking-fe76de18-e09",
+              "types": [
+                "idea"
+              ],
+              "collections": [
+                "Ideas"
+              ],
+              "capabilities": []
+            },
+            "game-design": {
+              "workspace": "m17r-game-design-f2ba456c-4ad",
+              "types": [
+                "idea",
+                "mechanic",
+                "item",
+                "skill",
+                "quest"
+              ],
+              "collections": [
+                "Ideas",
+                "Mechanics",
+                "Items",
+                "Skills",
+                "Quests"
+              ],
+              "capabilities": []
+            },
+            "scientific-research": {
+              "workspace": "m17r-research-dda8ae9f-391",
+              "types": [
+                "idea",
+                "research-question",
+                "hypothesis",
+                "experiment",
+                "result",
+                "reference"
+              ],
+              "collections": [
+                "Ideas",
+                "Research Questions",
+                "Hypotheses",
+                "Experiments",
+                "Results",
+                "References"
+              ],
+              "capabilities": []
+            },
+            "project-design": {
+              "workspace": "m17r-project-b37f163f-e2c",
+              "types": [
+                "idea",
+                "objective",
+                "requirement",
+                "decision",
+                "task",
+                "milestone"
+              ],
+              "collections": [
+                "Ideas",
+                "Objectives",
+                "Requirements",
+                "Decisions",
+                "Tasks",
+                "Milestones"
+              ],
+              "capabilities": []
+            },
+            "story": {
+              "workspace": "m17r-story-227fa30d-601",
+              "types": [
+                "idea",
+                "character",
+                "scene",
+                "location",
+                "plot-thread",
+                "story-section"
+              ],
+              "collections": [],
+              "capabilities": [
+                "story"
+              ]
+            }
+          },
+          "openWorkspace": {
+            "active": true,
+            "modalClosed": true
+          },
+          "panelsFollowSelection": true,
+          "stalePreviewBlocked": true,
+          "variantName": "Hypothesis — Scientific Research",
+          "sharedType": {
+            "usage": "Shared definition. Changes here apply to 2 active Workspaces (M17R Game Design, M17R Opened) and to every note of this type, including notes in retired Workspaces. To change only one Workspace, create a separate type for it.",
+            "focused": "Cancel",
+            "labelBefore": "Item",
+            "labelAfter": "M17R Loot"
+          },
+          "sixthTemplate": {
+            "collections": [
+              "Regions",
+              "Factions"
+            ],
+            "relations": [
+              "controls"
+            ]
+          },
+          "removalFocus": "Cancel",
+          "removal": {
+            "workspaceKept": true,
+            "inVaultTrash": true
+          }
+        },
+        "created": "Brainstorm/Items/M17R Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-2OEJpm/native-1796333063114/historical-mixed/profile",
+      "name": "historical-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1165
+    },
+    "templates-portable-v1": {
+      "status": "passed",
+      "result": {
+        "steps": {
+          "advancedClosedByDefault": true,
+          "official": {
+            "free-thinking": {
+              "workspace": "m17r-free-thinking-daac0ff8-a83",
+              "types": [
+                "idea"
+              ],
+              "collections": [
+                "Ideas"
+              ],
+              "capabilities": []
+            },
+            "game-design": {
+              "workspace": "m17r-game-design-11b1724c-10d",
+              "types": [
+                "idea",
+                "mechanic",
+                "item",
+                "skill",
+                "quest"
+              ],
+              "collections": [
+                "Ideas",
+                "Mechanics",
+                "Items",
+                "Skills",
+                "Quests"
+              ],
+              "capabilities": []
+            },
+            "scientific-research": {
+              "workspace": "m17r-research-cfe135d8-fba",
+              "types": [
+                "idea",
+                "research-question",
+                "hypothesis",
+                "experiment",
+                "result",
+                "reference"
+              ],
+              "collections": [
+                "Ideas",
+                "Research Questions",
+                "Hypotheses",
+                "Experiments",
+                "Results",
+                "References"
+              ],
+              "capabilities": []
+            },
+            "project-design": {
+              "workspace": "m17r-project-214fbcb2-e51",
+              "types": [
+                "idea",
+                "objective",
+                "requirement",
+                "decision",
+                "task",
+                "milestone"
+              ],
+              "collections": [
+                "Ideas",
+                "Objectives",
+                "Requirements",
+                "Decisions",
+                "Tasks",
+                "Milestones"
+              ],
+              "capabilities": []
+            },
+            "story": {
+              "workspace": "m17r-story-93f5712a-f5c",
+              "types": [
+                "idea",
+                "character",
+                "scene",
+                "location",
+                "plot-thread",
+                "story-section"
+              ],
+              "collections": [],
+              "capabilities": [
+                "story"
+              ]
+            }
+          },
+          "openWorkspace": {
+            "active": true,
+            "modalClosed": true
+          },
+          "panelsFollowSelection": true,
+          "stalePreviewBlocked": true,
+          "variantName": "Hypothesis — Scientific Research",
+          "sharedType": {
+            "usage": "Shared definition. Changes here apply to 2 active Workspaces (M17R Game Design, M17R Opened) and to every note of this type, including notes in retired Workspaces. To change only one Workspace, create a separate type for it.",
+            "focused": "Cancel",
+            "labelBefore": "Item",
+            "labelAfter": "M17R Loot"
+          },
+          "sixthTemplate": {
+            "collections": [
+              "Regions",
+              "Factions"
+            ],
+            "relations": [
+              "controls"
+            ]
+          },
+          "removalFocus": "Cancel",
+          "removal": {
+            "workspaceKept": true,
+            "inVaultTrash": true
+          }
+        },
+        "created": "Brainstorm/Items/M17R Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-2OEJpm/native-1796333063114/portable-v1/profile",
+      "name": "portable-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1142
+    },
+    "templates-portable-mixed": {
+      "status": "passed",
+      "result": {
+        "steps": {
+          "advancedClosedByDefault": true,
+          "official": {
+            "free-thinking": {
+              "workspace": "m17r-free-thinking-fe0e4953-337",
+              "types": [
+                "idea"
+              ],
+              "collections": [
+                "Ideas"
+              ],
+              "capabilities": []
+            },
+            "game-design": {
+              "workspace": "m17r-game-design-f2d9c418-dd0",
+              "types": [
+                "idea",
+                "mechanic",
+                "item",
+                "skill",
+                "quest"
+              ],
+              "collections": [
+                "Ideas",
+                "Mechanics",
+                "Items",
+                "Skills",
+                "Quests"
+              ],
+              "capabilities": []
+            },
+            "scientific-research": {
+              "workspace": "m17r-research-e903185f-177",
+              "types": [
+                "idea",
+                "research-question",
+                "hypothesis",
+                "experiment",
+                "result",
+                "reference"
+              ],
+              "collections": [
+                "Ideas",
+                "Research Questions",
+                "Hypotheses",
+                "Experiments",
+                "Results",
+                "References"
+              ],
+              "capabilities": []
+            },
+            "project-design": {
+              "workspace": "m17r-project-cd9d66bb-b17",
+              "types": [
+                "idea",
+                "objective",
+                "requirement",
+                "decision",
+                "task",
+                "milestone"
+              ],
+              "collections": [
+                "Ideas",
+                "Objectives",
+                "Requirements",
+                "Decisions",
+                "Tasks",
+                "Milestones"
+              ],
+              "capabilities": []
+            },
+            "story": {
+              "workspace": "m17r-story-732180a1-b1f",
+              "types": [
+                "idea",
+                "character",
+                "scene",
+                "location",
+                "plot-thread",
+                "story-section"
+              ],
+              "collections": [],
+              "capabilities": [
+                "story"
+              ]
+            }
+          },
+          "openWorkspace": {
+            "active": true,
+            "modalClosed": true
+          },
+          "panelsFollowSelection": true,
+          "stalePreviewBlocked": true,
+          "variantName": "Hypothesis — Scientific Research",
+          "sharedType": {
+            "usage": "Shared definition. Changes here apply to 2 active Workspaces (M17R Game Design, M17R Opened) and to every note of this type, including notes in retired Workspaces. To change only one Workspace, create a separate type for it.",
+            "focused": "Cancel",
+            "labelBefore": "Item",
+            "labelAfter": "M17R Loot"
+          },
+          "sixthTemplate": {
+            "collections": [
+              "Regions",
+              "Factions"
+            ],
+            "relations": [
+              "controls"
+            ]
+          },
+          "removalFocus": "Cancel",
+          "removal": {
+            "workspaceKept": true,
+            "inVaultTrash": true
+          }
+        },
+        "created": "Brainstorm/Items/M17R Test Item.md",
+        "unchangedNotes": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-2OEJpm/native-1796333063114/portable-mixed/profile",
+      "name": "portable-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1178
+    }
+  }
+}

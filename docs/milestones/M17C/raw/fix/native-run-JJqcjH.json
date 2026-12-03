@@ -1,0 +1,144 @@
+{
+  "start": "2026-12-03T20:19:38.651Z",
+  "phase": "templates",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-JJqcjH",
+  "cases": {
+    "templates-historical-v1": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-d2113a55-26c",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8,
+        "shared": {
+          "usage": "Shared definition. Changes here apply to 2 Workspaces: M17B Game Design, M17C Shared Game. To change only one Workspace, create a separate type for it.",
+          "labelBefore": "Item",
+          "labelAfter": "M17C Loot"
+        }
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-JJqcjH/native-1796329178650/historical-v1/profile",
+      "name": "historical-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1018
+    },
+    "templates-historical-mixed": {
+      "status": "failed",
+      "message": "locator.selectOption: Timeout 8000ms exceeded.\nCall log:\n  - waiting for getByLabel('Choose template')\n\n    at templateAcceptance (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m17b-native.mjs:32:44)\n    at async withVault (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:178:20)\n    at async record (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:207:50)\n    at async file:///home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:266:5"
+    },
+    "templates-portable-v1": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-5f88adf4-fce",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8,
+        "shared": {
+          "usage": "Shared definition. Changes here apply to 2 Workspaces: M17B Game Design, M17C Shared Game. To change only one Workspace, create a separate type for it.",
+          "labelBefore": "Item",
+          "labelAfter": "M17C Loot"
+        }
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-JJqcjH/native-1796329178650/portable-v1/profile",
+      "name": "portable-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1013
+    },
+    "templates-portable-mixed": {
+      "status": "passed",
+      "result": {
+        "workspace": "m17b-game-design-d3741044-220",
+        "collections": [
+          {
+            "id": "ideas",
+            "typeId": "idea",
+            "label": "Ideas"
+          },
+          {
+            "id": "mechanic",
+            "typeId": "mechanic",
+            "label": "Mechanics"
+          },
+          {
+            "id": "item",
+            "typeId": "item",
+            "label": "Items"
+          },
+          {
+            "id": "skill",
+            "typeId": "skill",
+            "label": "Skills"
+          },
+          {
+            "id": "quest",
+            "typeId": "quest",
+            "label": "Quests"
+          }
+        ],
+        "created": "Brainstorm/Items/M17B Test Item.md",
+        "unchangedNotes": 8,
+        "shared": {
+          "usage": "Shared definition. Changes here apply to 2 Workspaces: M17B Game Design, M17C Shared Game. To change only one Workspace, create a separate type for it.",
+          "labelBefore": "Item",
+          "labelAfter": "M17C Loot"
+        }
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-JJqcjH/native-1796329178650/portable-mixed/profile",
+      "name": "portable-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1076
+    }
+  }
+}

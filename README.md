@@ -12,7 +12,7 @@ Thoughtcraft is a creative environment for Obsidian. Capture ideas as Markdown n
 
 ## Development status
 
-Thoughtcraft is in pre-release development. The M16R acceptance run covered Story V1 on Linux with Obsidian Desktop 1.15.1. The [M17B template foundations](docs/milestones/M17B/REPORT.md) passed automated checks and await native acceptance. The plugin manifest requires Obsidian Desktop 1.14.5 or later.
+Thoughtcraft is in pre-release development. The M16R acceptance run covered Story V1 on Linux with Obsidian Desktop 1.15.1. Workspace templates were refined and accepted natively in [M17R](docs/milestones/M17R/REPORT.md); a short human review remains. The plugin manifest requires Obsidian Desktop 1.14.5 or later.
 
 The standard build creates V1 notes and supports mixed V1/V2 vaults. Creating V2 notes, migrating note formats, and migrating to portable project storage remain pilot features for isolated vaults. Automatic publishing of `tc_related_notes` is disabled. See the [M16R acceptance report](docs/milestones/M16R/NATIVE-ACCEPTANCE-REPORT.md) and [open issues](docs/milestones/M16R/OPEN-ISSUES.md).
 
@@ -26,7 +26,9 @@ npm run check
 npm run install:dev -- /absolute/path/to/isolated-test-vault
 ```
 
-Enable **Thought Craft** in **Settings → Community plugins** inside the test vault. Run **Thought Craft: Capture idea** from the Command Palette. For a test ZIP, run `npm run package:candidate` with the system `zip` utility installed. The command prints the output path.
+`install:dev` refuses a pilot build (V2 or portable storage enabled); run `npm run build` first, or pass `--allow-pilot` for an isolated fixture vault only. Enable **Thought Craft** in **Settings → Community plugins** inside the test vault. Run **Thought Craft: Capture idea** from the Command Palette. For a test ZIP, run `npm run package:candidate` with the system `zip` utility installed. The command prints the output path. `node scripts/package-editions.mjs M17R` builds the standard and pilot test archives and leaves a standard build in place.
+
+Pull requests run the [CI workflow](.github/workflows/ci.yml): install, typecheck, lint, tests and a standard build. CI does not replace the native recipe in Obsidian; agents must follow the launch protocol in [AGENTS.md](AGENTS.md#launching-obsidian-safely).
 
 See the [development instructions](AGENTS.md), [architecture decisions](docs/architecture/ARCHITECTURE-DECISIONS.md), [native test guide](docs/milestones/M16/NATIVE-TEST-GUIDE.md), [visual backlog](docs/design/VISUAL-BACKLOG.md), and [historical README](docs/history/README-before-mpl-2.0.md).
 

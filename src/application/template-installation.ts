@@ -20,6 +20,8 @@ export type TypeChoice =
   | {
       mode: 'create';
       id?: string;
+      /** Display name of the variant. Defaults to the template label. */
+      label?: string;
       folderName?: string;
       bindings?: Readonly<Record<string, string>>;
     };
@@ -56,27 +58,50 @@ function collisionPath(path: string): string {
   return path.normalize('NFC').toLowerCase();
 }
 
+type CustomTemplateType = Exclude<TemplateType, { useBuiltin: true }>;
+type VariantChoice = Extract<TypeChoice, { mode: 'create' }>;
+
+function bindingOverride(choice: VariantChoice | undefined, key: string): string | undefined {
+  const bindings = choice?.bindings;
+  if (!bindings || !Object.prototype.hasOwnProperty.call(bindings, key)) return undefined;
+  return bindings[key];
+}
+
 function newDefinition(
-  source: Exclude<TemplateType, { useBuiltin: true }>,
-  choice: Extract<TypeChoice, { mode: 'create' }> | undefined,
+  source: CustomTemplateType,
+  choice: VariantChoice | undefined,
 ): EntityTypeDefinition {
   const id = choice?.id ?? source.id;
+  const label = (choice?.label ?? source.label).trim();
   const folderName = templateFolder(choice?.folderName ?? source.folderName);
-  const keys = new Set<string>();
+  const usedBindings = new Set<string>();
   const properties = source.properties.map((property) => {
-    const override =
-      choice?.bindings && Object.prototype.hasOwnProperty.call(choice.bindings, property.key)
-        ? choice.bindings[property.key]
-        : undefined;
+    const override = bindingOverride(choice, property.key);
     const binding = override ?? propertyBinding(property);
-    if (!markdownKeyIsAllowed(binding) || keys.has(binding))
+    if (!markdownKeyIsAllowed(binding) || usedBindings.has(binding)) {
       throw new Error(`${id}: invalid or duplicate Markdown key ${binding}.`);
-    keys.add(binding);
+    }
+    usedBindings.add(binding);
     return override === undefined ? property : { ...property, markdownKey: override };
   });
-  const type = { ...source, id, folderName, properties, builtIn: builtinType(id), retired: false };
+  const type = {
+    ...source,
+    id,
+    label,
+    folderName,
+    properties,
+    builtIn: builtinType(id),
+    retired: false,
+  };
   validateDefinition(type);
   return type;
+}
+
+/** A reused definition must already exist, be active and, unless built in, match exactly. */
+function canReuse(existing: EntityTypeDefinition, source: TemplateType): boolean {
+  if (existing.retired) return false;
+  if ('useBuiltin' in source) return true;
+  return sameDefinition(existing, newDefinition(source, undefined));
 }
 
 export class TemplateInstallation {
@@ -157,33 +182,24 @@ export class TemplateInstallation {
       const choice = choices.get(source.id);
       const existing = this.types.get(source.id);
       if ('useBuiltin' in source || choice?.mode === 'reuse') {
-        if (
-          !existing ||
-          existing.retired ||
-          (!('useBuiltin' in source) && !sameDefinition(existing, newDefinition(source, undefined)))
-        ) {
+        if (!existing || !canReuse(existing, source)) {
           throw new Error(`${source.id}: the existing definition cannot be reused.`);
         }
         reused.push(existing);
         mapping.set(source.id, existing.id);
         continue;
       }
-      if (existing && choice?.mode !== 'create')
+      if (existing && choice?.mode !== 'create') {
         throw new Error(
           `${source.id} already exists. Choose explicit reuse or an independent variant.`,
         );
+      }
       const next = newDefinition(source, choice);
       if (protectedIds.has(source.id) && next.id !== source.id)
         throw new Error(`${source.id} is reserved by capture or Story and cannot be remapped.`);
-      if (
-        !isEntityType(next.id) ||
-        next.id.length > 72 ||
-        builtinType(next.id) ||
-        this.types.get(next.id) ||
-        occupiedTypes.has(next.id) ||
-        additions.some((type) => type.id === next.id)
-      )
+      if (!this.isFreeTypeId(next.id, occupiedTypes, additions)) {
         throw new Error(`New type ID ${next.id} is reserved or already in use.`);
+      }
       this.verifyBindings(next, [...this.types.getAll(), ...additions]);
       additions.push(next);
       mapping.set(source.id, next.id);
@@ -211,6 +227,18 @@ export class TemplateInstallation {
     };
     validateWorkspace(workspace);
     return { workspace, additions, reused };
+  }
+
+  /** A new type needs a safe ID that no definition, note or other addition already claims. */
+  private isFreeTypeId(
+    id: string,
+    claimedByNotes: ReadonlySet<string>,
+    additions: readonly EntityTypeDefinition[],
+  ): boolean {
+    const safe = isEntityType(id) && id.length <= 72 && !builtinType(id);
+    const unclaimed =
+      !this.types.get(id) && !claimedByNotes.has(id) && !additions.some((type) => type.id === id);
+    return safe && unclaimed;
   }
 
   private verifyBindings(
