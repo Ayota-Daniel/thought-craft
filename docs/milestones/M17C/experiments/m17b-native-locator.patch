@@ -1,0 +1,17 @@
+diff --git i/scripts/m17b-native.mjs w/scripts/m17b-native.mjs
+index 2be75c9..06f96a6 100644
+--- i/scripts/m17b-native.mjs
++++ w/scripts/m17b-native.mjs
+@@ -78,10 +78,10 @@ export async function templateAcceptance(page, vault) {
+   await collection.getByRole('button', { name: '+ Item', exact: true }).click();
+   await page.getByLabel('Title', { exact: true }).fill('M17B Test Item');
+   await page.getByLabel('Title', { exact: true }).press('Enter');
+-  await collection.getByRole('button', { name: /M17B Test Item/ }).waitFor();
++  await collection.getByRole('button', { name: /^M17B Test Item/ }).waitFor();
+   await collection.getByRole('searchbox').fill('no matching results');
+   await collection.getByRole('button', { name: 'Clear search' }).click();
+-  await collection.getByRole('button', { name: /M17B Test Item/ }).click();
++  await collection.getByRole('button', { name: /^M17B Test Item/ }).click();
+ 
+   const after = await noteBytes(vault);
+   assert.equal(after.size, existing.size + 1);
