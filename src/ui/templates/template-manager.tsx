@@ -4,9 +4,11 @@ import { Modal, Notice, type App } from 'obsidian';
 import { createRoot, type Root } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import { typeIdForLabel, type EntityTypeRegistry } from '../../application/entity-type-registry';
-import { templateFromWorkspace } from '../../application/template-export';
+import { customizedBuiltinTypes, templateFromWorkspace } from '../../application/template-export';
 import type { TemplateInstallation, TypeChoice } from '../../application/template-installation';
 import { propertyBinding } from '../../application/template-validation';
+import type { WorkspaceRegistry } from '../../application/workspace-registry';
+import { ENTITY_TYPES, type EntityTypeDefinition } from '../../domain/entity-type';
 import type { TemplateDefinition } from '../../domain/template';
 import type { WorkspaceDefinition } from '../../domain/workspace';
 import type { TemplateCatalog, TemplateEntry } from '../../infrastructure/template-catalog';
@@ -16,6 +18,7 @@ interface Services {
   catalogue: TemplateCatalog;
   installation: TemplateInstallation;
   types: EntityTypeRegistry;
+  workspaces: WorkspaceRegistry;
   workspace: WorkspaceDefinition;
 }
 
@@ -54,16 +57,29 @@ function download(template: TemplateDefinition): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function templateTypeLabel(type: TemplateDefinition['types'][number]): string {
+  if ('label' in type) {
+    return type.label;
+  }
+  // Built-in references carry no label; the destination vault keeps its own.
+  return ENTITY_TYPES[type.id]?.label ?? type.id;
+}
+
+/** Describes one reused global type and the Workspaces that already share it. */
+function reusedTypeSummary(type: EntityTypeDefinition, workspaces: WorkspaceRegistry): string {
+  const sharedWith = workspaces.usingType(type.id).map(({ label }) => label);
+  if (sharedWith.length === 0) {
+    return `${type.label} (${type.id})`;
+  }
+  return `${type.label} (${type.id}), shared with ${sharedWith.join(', ')}`;
+}
+
 function Structure({ template }: { template: TemplateDefinition }) {
   return (
     <details>
       <summary>Template structure</summary>
       <ul>
-        <li>
-          Types:{' '}
-          {template.types.map((type) => ('label' in type ? type.label : type.id)).join(', ') ||
-            'None'}
-        </li>
+        <li>Types: {template.types.map(templateTypeLabel).join(', ') || 'None'}</li>
         <li>
           Relations:{' '}
           {template.relations.map((relation) => relation.label).join(', ') || 'Universal only'}
@@ -90,6 +106,8 @@ function TemplateManager({ services }: { services: Services }) {
   const [draft, setDraft] = useState<{
     template: TemplateDefinition;
     previousVersion?: number;
+    /** Built-in types whose local label or schema the saved template does not carry. */
+    localCustomizations: readonly string[];
     confirm: () => Promise<void>;
   }>();
   const selected = entries.find(({ template }) => template.id === selectedId);
@@ -119,10 +137,21 @@ function TemplateManager({ services }: { services: Services }) {
   async function prepare(
     template: TemplateDefinition,
     source: 'Community' | 'Personal',
+    localCustomizations: readonly string[] = [],
   ): Promise<void> {
     setDraft(undefined);
     const plan = await services.catalogue.prepare(template, source);
-    setDraft({ template, ...plan });
+    setDraft({ template, localCustomizations, ...plan });
+  }
+
+  async function prepareSavedWorkspace(): Promise<void> {
+    const template = templateFromWorkspace(services.workspace, services.types, {
+      id: typeIdForLabel(personalName),
+      name: personalName.trim(),
+      version: Number(personalVersion),
+    });
+    const localCustomizations = customizedBuiltinTypes(services.workspace, services.types);
+    await prepare(template, 'Personal', localCustomizations);
   }
 
   return (
@@ -196,18 +225,7 @@ function TemplateManager({ services }: { services: Services }) {
       <button
         type="button"
         disabled={pending || !personalName.trim()}
-        onClick={() =>
-          void run(() =>
-            prepare(
-              templateFromWorkspace(services.workspace, services.types, {
-                id: typeIdForLabel(personalName),
-                name: personalName.trim(),
-                version: Number(personalVersion),
-              }),
-              'Personal',
-            ),
-          )
-        }
+        onClick={() => void run(prepareSavedWorkspace)}
       >
         Preview saved template
       </button>
@@ -222,6 +240,12 @@ function TemplateManager({ services }: { services: Services }) {
               : `Replace catalogue version ${draft.previousVersion}. Existing Workspaces keep their structure.`}
           </p>
           <p>Review labels, descriptions, folders and property defaults before sharing.</p>
+          {draft.localCustomizations.length > 0 && (
+            <p className="tc-type-shared" role="note">
+              Built-in types are saved as references so the template installs in any vault. Their
+              local names and properties stay in this vault: {draft.localCustomizations.join(', ')}.
+            </p>
+          )}
           <Structure template={draft.template} />
           <button
             type="button"
@@ -411,8 +435,16 @@ function InstallForm({ template, services }: { template: TemplateDefinition; ser
         <section aria-label="Installation preview">
           <h3>{plan.workspace.label}</h3>
           <p>
-            Reuse: {plan.reused.map(({ label, id }) => `${label} (${id})`).join(', ') || 'None'}
+            Reuse:{' '}
+            {plan.reused.map((type) => reusedTypeSummary(type, services.workspaces)).join('; ') ||
+              'None'}
           </p>
+          {plan.reused.length > 0 && (
+            <p className="tc-type-shared" role="note">
+              Reused types stay global. Editing them later in Manage entity types changes every
+              Workspace that uses them. Choose an independent variant to keep a type separate.
+            </p>
+          )}
           <p>
             New types:{' '}
             {plan.additions.map(({ id, folderName }) => `${id} → ${folderName}`).join(', ') ||
