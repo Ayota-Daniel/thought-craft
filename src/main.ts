@@ -572,6 +572,7 @@ export default class ThoughtCraftPlugin extends Plugin {
         catalogue: this.templates,
         installation: this.templateInstallation,
         types: this.registry,
+        workspaces: this.workspaces,
         workspace,
       },
       () => {
@@ -623,9 +624,15 @@ export default class ThoughtCraftPlugin extends Plugin {
     if (this.typeManager) {
       return;
     }
-    this.typeManager = new TypeManagerModal(this.app, this.registry, typeId, () => {
-      this.typeManager = null;
-    });
+    this.typeManager = new TypeManagerModal(
+      this.app,
+      this.registry,
+      this.workspaces,
+      typeId,
+      () => {
+        this.typeManager = null;
+      },
+    );
     this.typeManager.open();
   }
 

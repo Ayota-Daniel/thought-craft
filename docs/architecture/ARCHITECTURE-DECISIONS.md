@@ -763,6 +763,7 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - Stocker les templates locaux dans `Thoughtcraft/templates`. Les Workspaces reçoivent une copie effective avec des champs facultatifs. Comparer schéma et destination avant réemploi. Autoriser un remappage explicite sauf pour les identités que l'expérience active interprète directement.
 - La confirmation utilise une file commune aux deux registres et une écriture créative vérifiée. Reporter le choix actif à une action distincte pour conserver une seule destination d'écriture en mode portable. Deux créations séparées laisseraient des définitions orphelines en cas d'échec. Un catalogue inclus dans le projet lierait inutilement mise à jour et transfert.
 - Les contrôles portent sur le plan, les octets et les références lisibles. Ils ne remplacent ni un verrou multi-appareils ni un inventaire exhaustif des valeurs V2 au moment de créer une liaison. Réexaminer après les tests natifs et les exigences réelles de collaboration. Un hôte autonome pourrait remplacer l'adaptateur de fichiers et conserver le protocole de confirmation.
+- **Révision M17C (2026-12-03, correctif technique, à valider par le propriétaire).** L'export d'un Workspace référence les types natifs par `useBuiltin` au lieu de les copier. Sinon, un dossier de capture différent ou une Idea personnalisée rendait le template impossible à installer, car les identités natives ne peuvent pas devenir des variantes. Coût : les personnalisations natives ne voyagent pas, et l'aperçu le dit. Les modifications d'un type actif dans plusieurs Workspaces sont annoncées et confirmées dans *Manage entity types*. [Revue M17C](../milestones/M17C/REPORT.md) · [tests](../../tests/m17c-template-fixes.test.ts)
 - [Écritures](../milestones/M17B/INSTALLATION-AND-CONFLICTS.md) · [Stockage](../milestones/M17B/STORAGE.md) · [Tests](../../tests/m17b-templates.test.ts)
 
 <a id="adr-055"></a>
@@ -817,3 +818,5 @@ Les approbations attribuées aux échanges non archivés restent identifiées co
 - 2026-11-29 · Après M16R. ADR-020 précise les trois niveaux validés par le propriétaire. ADR-040 référence le commit d'intégration de la licence et l'archive du README.
 
 - 2026-11-29 · M17B. Confirmation des décisions M17A dans ADR-053 et documentation des compromis de persistance et de navigation dans ADR-054 et ADR-055.
+
+- 2026-12-03 · M17C. Révision de l'ADR-054 : export des types natifs par référence et confirmation des modifications de types partagés.

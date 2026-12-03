@@ -148,6 +148,16 @@ button.tc-inbox-row:focus-visible {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+/* A global type edit reaches several Workspaces; keep the notice visible in every theme. */
+.tc-type-shared {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--text-warning);
+  background: var(--background-secondary);
+  font-size: var(--font-ui-small);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 .tc-visually-hidden {
   position: absolute;
   width: 1px;
