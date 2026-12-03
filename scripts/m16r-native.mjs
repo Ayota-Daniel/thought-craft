@@ -9,7 +9,12 @@ import { chromium } from 'playwright-core';
 import { storyMatrix, portableMigration } from './m16r-matrix.mjs';
 import { volume, boardGestures } from './m16r-performance.mjs';
 import { legacyYamlWrite, noteInterop } from './m16r-interop.mjs';
-import { templateAcceptance, unfocusedModalRecovery } from './m17b-native.mjs';
+import {
+  exportFromFirstVault,
+  importIntoSecondVault,
+  templateAcceptance,
+  unfocusedModalRecovery,
+} from './m17r-native.mjs';
 import { location, workspaces } from './m16r-priority.mjs';
 import { assertIsolatedLaunch, runtimeVersion } from './obsidian-launch-guard.mjs';
 
@@ -20,6 +25,7 @@ assert.ok(
   [
     'templates',
     'modal-focus',
+    'portability',
     'priority',
     'all',
     'matrix',
@@ -274,6 +280,21 @@ if (phase === 'modal-focus') {
   await record('modal-focus', 'historical-v1', () =>
     withVault('historical-v1', {}, unfocusedModalRecovery),
   );
+}
+if (phase === 'portability') {
+  await record('portability-export', 'historical-v1', () =>
+    withVault('historical-v1', { caseName: 'portability-export' }, exportFromFirstVault),
+  );
+  const exported = report.cases['portability-export'].result?.downloaded;
+  if (exported) {
+    await record('portability-import', 'historical-mixed', () =>
+      withVault(
+        'historical-mixed',
+        { caseName: 'portability-import' },
+        importIntoSecondVault(exported),
+      ),
+    );
+  }
 }
 if (phase === 'templates') {
   for (const name of ['historical-v1', 'historical-mixed', 'portable-v1', 'portable-mixed']) {
