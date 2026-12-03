@@ -3,6 +3,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { useEffect, useState, type FormEvent } from 'react';
 import { EntityTypeRegistry, typeIdForLabel } from '../../application/entity-type-registry';
 import type { WorkspaceRegistry } from '../../application/workspace-registry';
+import {
+  sharedChangeContext,
+  sharedChangeIsCurrent,
+  type SharedChangeContext,
+} from '../../application/shared-type-change';
 import { useWorkspaceRevision } from '../workspaces/use-workspace-revision';
 import {
   propertyKeyForLabel,
@@ -41,7 +46,7 @@ export class TypeManagerModal extends Modal {
   }
 }
 
-function TypeManager({
+export function TypeManager({
   registry,
   workspaces,
   initialId,
@@ -57,12 +62,17 @@ function TypeManager({
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   // A change to a definition shared by several Workspaces waits here for explicit approval.
-  const [sharedChange, setSharedChange] = useState<(() => Promise<void>) | null>(null);
+  const [sharedChange, setSharedChange] = useState<{
+    operation: () => Promise<void>;
+    context: SharedChangeContext;
+  } | null>(null);
   useEffect(() => registry.subscribe(() => refresh((version) => version + 1)), [registry]);
   useWorkspaceRevision(workspaces);
   const selected = registry.get(selectedId);
   const usedBy = selected ? workspaces.usingType(selected.id) : [];
   const shared = usedBy.length > 1;
+  const sharedChangeStale =
+    sharedChange !== null && !sharedChangeIsCurrent(sharedChange.context, registry, workspaces);
 
   function selectType(id: string): void {
     setSelectedId(id);
@@ -74,18 +84,25 @@ function TypeManager({
 
   /** Saves a definition change, after confirmation when other Workspaces also use it. */
   async function saveDefinition(operation: () => Promise<void>): Promise<void> {
-    if (shared) {
-      setSharedChange(() => operation);
+    if (shared && selected) {
+      setSharedChange({
+        operation,
+        context: sharedChangeContext(registry, workspaces, selected.id),
+      });
       return;
     }
     await save(operation);
   }
 
   async function applySharedChange(): Promise<void> {
-    if (!sharedChange) {
+    if (!sharedChange || pending) {
       return;
     }
-    const operation = sharedChange;
+    // Re-check at click time: the approval must match what is saved.
+    if (!sharedChangeIsCurrent(sharedChange.context, registry, workspaces)) {
+      return;
+    }
+    const { operation } = sharedChange;
     setSharedChange(null);
     await save(operation);
   }
@@ -114,7 +131,7 @@ function TypeManager({
             aria-current={!creating && selectedId === type.id ? 'page' : undefined}
             onClick={() => selectType(type.id)}
           >
-            {type.label}
+            {registry.distinctLabel(type.id)}
             {type.retired ? ' · Retired' : ''}
           </button>
         ))}
@@ -258,6 +275,7 @@ function TypeManager({
         {sharedChange && (
           <SharedChangeConfirmation
             usedBy={usedBy.map(({ label }) => label)}
+            stale={sharedChangeStale}
             pending={pending}
             confirm={() => void applySharedChange()}
             cancel={() => setSharedChange(null)}
@@ -283,14 +301,16 @@ function TypeManager({
 /** Types are global: say which Workspaces see this definition before anyone edits it. */
 function TypeUsage({ usedBy }: { usedBy: readonly string[] }) {
   if (usedBy.length === 0) {
-    return <p className="tc-inspector-hint">Not enabled in any Workspace.</p>;
+    return <p className="tc-inspector-hint">Not enabled in any active Workspace.</p>;
   }
   if (usedBy.length === 1) {
-    return <p className="tc-inspector-hint">Used by the Workspace {usedBy[0]}.</p>;
+    return <p className="tc-inspector-hint">Enabled in the Workspace {usedBy[0]}.</p>;
   }
+  // The list names active Workspaces only. Notes in retired Workspaces also follow the change.
   return (
     <p className="tc-type-shared" role="note">
-      Shared definition. Changes here apply to {usedBy.length} Workspaces: {usedBy.join(', ')}. To
+      Shared definition. Changes here apply to {usedBy.length} active Workspaces (
+      {usedBy.join(', ')}) and to every note of this type, including notes in retired Workspaces. To
       change only one Workspace, create a separate type for it.
     </p>
   );
@@ -298,30 +318,37 @@ function TypeUsage({ usedBy }: { usedBy: readonly string[] }) {
 
 function SharedChangeConfirmation({
   usedBy,
+  stale,
   pending,
   confirm,
   cancel,
 }: {
   usedBy: readonly string[];
+  stale: boolean;
   pending: boolean;
   confirm: () => void;
   cancel: () => void;
 }) {
+  // Focus starts on Cancel, so pressing Enter never approves a shared change by accident.
   return (
     <section className="tc-type-shared" role="alertdialog" aria-label="Confirm shared change">
-      <p>This change will apply to every Workspace that uses this type: {usedBy.join(', ')}.</p>
+      {stale ? (
+        <p>
+          This type or the Workspaces using it changed while this confirmation was open. Cancel,
+          then save your change again to review it.
+        </p>
+      ) : (
+        <p>
+          This change applies to every active Workspace using this type ({usedBy.join(', ')}) and to
+          all notes of this type.
+        </p>
+      )}
       <div className="tc-property-form-footer">
-        <button
-          className="mod-warning"
-          type="button"
-          disabled={pending}
-          autoFocus
-          onClick={confirm}
-        >
-          Apply to {usedBy.length} Workspaces
-        </button>
-        <button type="button" disabled={pending} onClick={cancel}>
+        <button type="button" disabled={pending} autoFocus onClick={cancel}>
           Cancel
+        </button>
+        <button className="mod-warning" type="button" disabled={pending || stale} onClick={confirm}>
+          Apply to {usedBy.length} Workspaces
         </button>
       </div>
     </section>

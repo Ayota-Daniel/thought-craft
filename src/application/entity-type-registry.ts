@@ -2,6 +2,7 @@ import { RegistryWrites } from './registry-writes';
 import { ENTITY_TYPES, isEntityType, type EntityTypeDefinition } from '../domain/entity-type';
 import { validateSchema, type PropertySchema } from '../domain/property-schema';
 import { validateFolderPath } from '../shared/note-path';
+import { isReservedTypeFolder } from '../shared/reserved-folders';
 import { isRecord } from '../shared/record';
 
 export function typeIdForLabel(label: string): string {
@@ -12,6 +13,15 @@ export function typeIdForLabel(label: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
   return /^[a-z]/.test(id) ? id : `type-${id || 'entity'}`;
+}
+
+/** Validates a folder the user is choosing now, which must avoid technical folders. */
+function newTypeFolder(input: string): string {
+  const folder = validateFolderPath(input);
+  if (isReservedTypeFolder(folder)) {
+    throw new Error('The Thoughtcraft/templates folder is reserved for the template catalogue.');
+  }
+  return folder;
 }
 
 export function validateDefinition(definition: EntityTypeDefinition): void {
@@ -127,6 +137,16 @@ export class EntityTypeRegistry {
   label(id: string): string {
     return this.get(id)?.label ?? `Unknown Entity Type: ${id}`;
   }
+
+  /**
+   * The label to show where types are chosen. Independent variants may share a label with
+   * their original, so a duplicated label is followed by the stable type ID.
+   */
+  distinctLabel(id: string): string {
+    const label = this.label(id);
+    const duplicated = this.getActive().some((type) => type.id !== id && type.label === label);
+    return duplicated ? `${label} · ${id}` : label;
+  }
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -142,7 +162,7 @@ export class EntityTypeRegistry {
         ...input,
         id,
         label: input.label.trim(),
-        folderName: validateFolderPath(input.folderName),
+        folderName: newTypeFolder(input.folderName),
         builtIn: false,
         retired: false,
         properties: [],
@@ -157,11 +177,16 @@ export class EntityTypeRegistry {
   ): Promise<void> {
     return this.change(() => {
       const current = this.require(id);
+      const folderChanged =
+        changes.folderName !== undefined && changes.folderName !== current.folderName;
       return {
         ...current,
         ...changes,
         label: (changes.label ?? current.label).trim(),
-        folderName: validateFolderPath(changes.folderName ?? current.folderName),
+        // A folder already saved stays readable; only a new choice must avoid reserved folders.
+        folderName: folderChanged
+          ? newTypeFolder(changes.folderName!)
+          : validateFolderPath(current.folderName),
       };
     }, persist);
   }

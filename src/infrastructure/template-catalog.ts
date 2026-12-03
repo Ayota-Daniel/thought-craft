@@ -13,6 +13,8 @@ const officialTemplates = official.map((value) => readTemplate(JSON.stringify(va
 export interface TemplateEntry {
   template: TemplateDefinition;
   source: 'Official' | 'Personal' | 'Community';
+  /** Local entries only: the file and the exact text that was listed. */
+  file?: { path: string; raw: string };
 }
 
 function filename(id: string, source: 'Personal' | 'Community'): string {
@@ -25,6 +27,8 @@ export class TemplateCatalog {
   constructor(
     private io: Pick<ConfigIO, 'read' | 'create' | 'replace'>,
     private listPaths: () => Iterable<string>,
+    /** Moves a catalogue file to the vault trash, following the user's trash setting. */
+    private trash?: (path: string) => Promise<void>,
   ) {}
 
   async list(): Promise<{ entries: TemplateEntry[]; issues: string[] }> {
@@ -96,6 +100,33 @@ export class TemplateCatalog {
     };
   }
 
+  /**
+   * Prepares removing one local entry. Confirmation moves only that file to the trash,
+   * and only if it still holds the text that was listed. Workspaces and notes are untouched.
+   */
+  prepareRemoval(entry: TemplateEntry): { path: string; confirm: () => Promise<void> } {
+    const listed = entry.file;
+    if (entry.source === 'Official' || !listed) {
+      throw new Error('Official templates are part of Thoughtcraft and cannot be removed.');
+    }
+    const trash = this.trash;
+    if (!trash) throw new Error('This vault cannot move catalogue files to the trash.');
+    return {
+      path: listed.path,
+      confirm: () =>
+        this.writes.run(async () => {
+          const current = await this.io.read(listed.path);
+          if (current !== listed.raw) {
+            throw new Error('The template file changed or disappeared. Review the catalogue again.');
+          }
+          await trash(listed.path);
+          if ((await this.io.read(listed.path)) !== null) {
+            throw new Error('The template file could not be moved to the trash.');
+          }
+        }),
+    };
+  }
+
   private async readLocal(
     path: string,
   ): Promise<{ raw: string; entry: TemplateEntry } | undefined> {
@@ -110,6 +141,6 @@ export class TemplateCatalog {
       throw new Error('The file name must match the template ID and cannot claim an official ID.');
     }
     // Files are self-contained templates. Origin is optional and never trusted as official.
-    return { raw, entry: { template, source } };
+    return { raw, entry: { template, source, file: { path, raw } } };
   }
 }

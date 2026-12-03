@@ -69,7 +69,7 @@ function TypeChoices({
               );
             }}
           />
-          {types.label(id)}
+          {types.distinctLabel(id)}
           {types.get(id)?.retired ? ' · Retired globally' : ''}
         </label>
       ))}
@@ -96,19 +96,26 @@ function WorkspaceManager({
   useEffect(() => types.subscribe(() => refresh((version) => version + 1)), [types]);
   const workspace = workspaces.get(selectedId);
 
-  async function save(operation: () => Promise<void>): Promise<void> {
+  /** Runs one write at a time and reports whether it was saved. */
+  async function saveAndReport(operation: () => Promise<void>): Promise<boolean> {
     if (pending) {
-      return;
+      return false;
     }
     setPending(true);
     setError('');
     try {
       await operation();
+      return true;
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not save workspace.');
+      return false;
     } finally {
       setPending(false);
     }
+  }
+
+  async function save(operation: () => Promise<void>): Promise<void> {
+    await saveAndReport(operation);
   }
 
   return (
@@ -194,12 +201,12 @@ function WorkspaceManager({
                 </button>
               )}
               <CollectionEditor
-                key={JSON.stringify(workspace)}
+                key={workspace.id}
                 workspace={workspace}
                 types={types}
                 pending={pending}
-                submit={(collections) =>
-                  save(() => workspaces.setCollections(workspace, collections))
+                submit={(edited, collections) =>
+                  saveAndReport(() => workspaces.setCollections(edited, collections))
                 }
               />
               <h3>Workspace relations</h3>

@@ -9,8 +9,9 @@ import { chromium } from 'playwright-core';
 import { storyMatrix, portableMigration } from './m16r-matrix.mjs';
 import { volume, boardGestures } from './m16r-performance.mjs';
 import { legacyYamlWrite, noteInterop } from './m16r-interop.mjs';
-import { templateAcceptance } from './m17b-native.mjs';
+import { templateAcceptance, unfocusedModalRecovery } from './m17b-native.mjs';
 import { location, workspaces } from './m16r-priority.mjs';
+import { assertIsolatedLaunch, runtimeVersion } from './obsidian-launch-guard.mjs';
 
 const [run, phase = 'priority'] = process.argv.slice(2);
 const runRemaining = ['all', 'remaining', 'resume'].includes(phase);
@@ -18,6 +19,7 @@ assert.match(run ?? '', /^run-[A-Za-z0-9]{6}$/);
 assert.ok(
   [
     'templates',
+    'modal-focus',
     'priority',
     'all',
     'matrix',
@@ -56,6 +58,8 @@ assert.doesNotMatch(
 );
 assert.match(runtime, /\/obsidian-\d+\.\d+\.\d+\.asar$/);
 const runtimeName = runtime.split('/').at(-1);
+// Read from the file name: starting the Obsidian binary would open the personal profile.
+console.log('Obsidian runtime ' + runtimeVersion(runtime));
 await mkdir(evidence, { recursive: true });
 
 async function checkFixture(name) {
@@ -106,16 +110,21 @@ async function withVault(name, options, test) {
   await rm(join(profile, 'DevToolsActivePort'), { force: true });
   const output = [];
   const renderer = [];
+  const args = [
+    '--user-data-dir=' + profile,
+    '--remote-debugging-address=127.0.0.1',
+    '--remote-debugging-port=0',
+  ];
+  // Refuse to start unless the profile and the vault are proven to be disposable fixtures.
+  await assertIsolatedLaunch({
+    profile,
+    vault,
+    allowedRoots: [fixtureRoot, evidence],
+    args,
+    markerFile: '.thoughtcraft-m15-fixture.json',
+  });
   const startedAt = performance.now();
-  const child = spawn(
-    launcher,
-    [
-      '--user-data-dir=' + profile,
-      '--remote-debugging-address=127.0.0.1',
-      '--remote-debugging-port=0',
-    ],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
-  );
+  const child = spawn(launcher, args, { stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.on('data', (data) => output.push(String(data)));
   child.stderr.on('data', (data) => output.push(String(data)));
   let childError;
@@ -260,6 +269,11 @@ if (!bootFailed && (phase === 'matrix' || runRemaining)) {
     await record('portable-migration', 'portable-migration', () =>
       withVault('portable-migration', {}, portableMigration),
     );
+}
+if (phase === 'modal-focus') {
+  await record('modal-focus', 'historical-v1', () =>
+    withVault('historical-v1', {}, unfocusedModalRecovery),
+  );
 }
 if (phase === 'templates') {
   for (const name of ['historical-v1', 'historical-mixed', 'portable-v1', 'portable-mixed']) {

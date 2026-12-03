@@ -158,6 +158,26 @@ button.tc-inbox-row:focus-visible {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+/* Template installation: plain summary first, technical options folded away. */
+.tc-template-summary ul,
+.tc-template-manager section[aria-label='Installation preview'] ul {
+  margin: 4px 0 8px;
+  padding-inline-start: 20px;
+}
+.tc-template-manager details > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.tc-advanced-options,
+.tc-template-conflict,
+.tc-template-created {
+  margin: 8px 0;
+}
+.tc-template-created {
+  padding: 8px 12px;
+  border-left: 3px solid var(--interactive-accent);
+  background: var(--background-secondary);
+}
 .tc-visually-hidden {
   position: absolute;
   width: 1px;

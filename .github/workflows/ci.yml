@@ -1,0 +1,55 @@
+# Automated checks for pull requests. They do not replace the native Obsidian recipe:
+# Obsidian behaviour, real vault files, themes and focus are only verified there.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only token; no secrets are used.
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the previous, now outdated, run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Standard build
+        run: npm run build
+
+      - name: Standard edition check
+        run: >
+          node --input-type=module -e "import { readFileSync } from 'node:fs';
+          import { readBuildEdition } from './scripts/build-edition.mjs';
+          const edition = readBuildEdition(readFileSync('main.js', 'utf8'));
+          if (edition.pilot) throw new Error('The standard build enables a pilot.');
+          console.log(edition);"

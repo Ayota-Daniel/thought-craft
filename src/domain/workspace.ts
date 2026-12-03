@@ -1,5 +1,3 @@
-import type { CollectionDefinition } from './template';
-
 export type WorkspaceId = string;
 export type WorkspaceExperienceId = 'story';
 
@@ -9,6 +7,14 @@ export interface WorkspaceRelationTypeDefinition {
   readonly sourceEntityTypeIds: readonly string[];
   readonly targetEntityTypeIds: readonly string[];
   readonly retired: boolean;
+}
+
+/** A navigation entry listing the notes of one type inside a Workspace. */
+export interface CollectionDefinition {
+  readonly id: string;
+  readonly typeId: string;
+  readonly label: string;
+  readonly hint?: string;
 }
 
 export interface WorkspaceDefinition {

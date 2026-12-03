@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 
+import { BUILD_EDITION } from './build-edition';
+import { MODAL_NOT_SHOWN, openModal } from './ui/shared/open-modal';
 import { RegistryWrites } from './application/registry-writes';
 import { TemplateInstallation } from './application/template-installation';
 import { TemplateCatalog } from './infrastructure/template-catalog';
@@ -10,7 +12,7 @@ import { PlotService } from './application/plot-service';
 import { projectPlot } from './application/plot-query';
 import { PlotDialog } from './ui/plot/plot-dialog';
 import { StoryView, STORY_VIEW_TYPE } from './ui/story/story-view';
-import { StoryCreateDialog } from './ui/story/story-create-dialog';
+import { EntityCreateDialog } from './ui/shared/entity-create-dialog';
 import {
   STORY_COLLECTIONS,
   storyEnabled,
@@ -60,6 +62,8 @@ import { PortableConfigurationModal } from './ui/portable-configuration-modal';
 
 export default class ThoughtCraftPlugin extends Plugin {
   settings: BrainstormSettings = { ...DEFAULT_SETTINGS };
+  /** Which pilot features this binary enables; read by the packaging and install scripts. */
+  readonly buildEdition = BUILD_EDITION;
   readonly entityIndex = new EntityIndex();
   registry!: EntityTypeRegistry;
   workspaces!: WorkspaceRegistry;
@@ -76,7 +80,7 @@ export default class ThoughtCraftPlugin extends Plugin {
   private typeManager: TypeManagerModal | null = null;
   private repository!: ObsidianEntityRepository;
   private disposed = false;
-  private storyDialog: StoryCreateDialog | null = null;
+  private storyDialog: EntityCreateDialog | null = null;
   private storyTrash: TrashEntitiesModal | null = null;
   private captureModal: QuickCaptureModal | null = null;
 
@@ -133,7 +137,16 @@ export default class ThoughtCraftPlugin extends Plugin {
       },
       registryWrites,
     );
-    this.templates = new TemplateCatalog(io, () => vault.getFiles().map(({ path }) => path));
+    this.templates = new TemplateCatalog(
+      io,
+      () => vault.getFiles().map(({ path }) => path),
+      async (path) => {
+        const file = vault.getAbstractFileByPath(path);
+        if (!(file instanceof TFile)) throw new Error('The template file no longer exists.');
+        // Respects the user's trash preference (system or vault .trash).
+        await this.app.fileManager.trashFile(file);
+      },
+    );
     this.templateInstallation = new TemplateInstallation(
       this.registry,
       this.workspaces,
@@ -560,7 +573,10 @@ export default class ThoughtCraftPlugin extends Plugin {
       },
       (workspace) => this.openTemplates(workspace),
     );
-    this.workspaceManager.open();
+    if (!openModal(this.workspaceManager)) {
+      this.workspaceManager = null;
+      new Notice(MODAL_NOT_SHOWN);
+    }
   }
 
   private openTemplates(workspace = this.workspaces.getActive()): void {
@@ -574,12 +590,33 @@ export default class ThoughtCraftPlugin extends Plugin {
         types: this.registry,
         workspaces: this.workspaces,
         workspace,
+        openWorkspace: (id) => this.openCreatedWorkspace(id),
       },
       () => {
         this.templateManager = undefined;
       },
     );
-    this.templateManager.open();
+    if (!openModal(this.templateManager)) {
+      this.templateManager = undefined;
+      new Notice(MODAL_NOT_SHOWN);
+    }
+  }
+
+  /**
+   * Selects a Workspace created from a template and shows its main view. Selection is a
+   * separate write from the installation, so a failure here leaves the Workspace created.
+   */
+  private async openCreatedWorkspace(id: string): Promise<void> {
+    await this.workspaces.setActive(id);
+    this.templateManager?.close();
+    const workspace = this.workspaces.get(id);
+    if (workspace?.collections?.length) {
+      await this.showCollections();
+    } else if (workspace?.enabledExperiences.includes('story')) {
+      await this.showStory();
+    } else {
+      await this.showInbox();
+    }
   }
 
   private async showCollections(): Promise<void> {
@@ -600,7 +637,7 @@ export default class ThoughtCraftPlugin extends Plugin {
     const workspace: WorkspaceDefinition | undefined = this.workspaces.get(workspaceId);
     const collection = workspace?.collections?.find(({ id }) => id === collectionId);
     if (!workspace || !collection) return;
-    this.storyDialog = new StoryCreateDialog(
+    this.storyDialog = new EntityCreateDialog(
       this.app,
       collection.typeId,
       this.registry.label(collection.typeId),
@@ -617,7 +654,10 @@ export default class ThoughtCraftPlugin extends Plugin {
       },
       false,
     );
-    this.storyDialog.open();
+    if (!openModal(this.storyDialog)) {
+      this.storyDialog = null;
+      new Notice(MODAL_NOT_SHOWN);
+    }
   }
 
   openTypeManager(typeId?: string): void {
@@ -633,7 +673,10 @@ export default class ThoughtCraftPlugin extends Plugin {
         this.typeManager = null;
       },
     );
-    this.typeManager.open();
+    if (!openModal(this.typeManager)) {
+      this.typeManager = null;
+      new Notice(MODAL_NOT_SHOWN);
+    }
   }
 
   private async persistTypes(
@@ -688,7 +731,10 @@ export default class ThoughtCraftPlugin extends Plugin {
             technicalPath,
             (work) => (this.configuration ? this.configuration.transition(work) : work()),
           );
-          this.portableDialog.open();
+          if (!openModal(this.portableDialog)) {
+            this.portableDialog = undefined;
+            new Notice(MODAL_NOT_SHOWN);
+          }
         },
       });
     }
@@ -711,7 +757,10 @@ export default class ThoughtCraftPlugin extends Plugin {
         this.captureModal = null;
       },
     );
-    this.captureModal.open();
+    if (!openModal(this.captureModal)) {
+      this.captureModal = null;
+      new Notice(MODAL_NOT_SHOWN);
+    }
   }
 
   private async brainstormAround(entityId: string): Promise<void> {
@@ -799,7 +848,7 @@ export default class ThoughtCraftPlugin extends Plugin {
       type === 'story-section'
         ? 'Story Section'
         : STORY_COLLECTIONS.find((item) => item.id === type)!.singular;
-    this.storyDialog = new StoryCreateDialog(
+    this.storyDialog = new EntityCreateDialog(
       this.app,
       type,
       label,
@@ -825,7 +874,10 @@ export default class ThoughtCraftPlugin extends Plugin {
         this.storyDialog = null;
       },
     );
-    this.storyDialog.open();
+    if (!openModal(this.storyDialog)) {
+      this.storyDialog = null;
+      new Notice(MODAL_NOT_SHOWN);
+    }
   }
 
   private openPlotDialog(entityId: string, moveScene: boolean): void {
@@ -848,7 +900,10 @@ export default class ThoughtCraftPlugin extends Plugin {
       },
       moveScene ? sections : undefined,
     );
-    this.plotDialog.open();
+    if (!openModal(this.plotDialog)) {
+      this.plotDialog = null;
+      new Notice(MODAL_NOT_SHOWN);
+    }
   }
 
   private trashStoryEntity(id: string): void {
@@ -866,7 +921,10 @@ export default class ThoughtCraftPlugin extends Plugin {
         this.storyTrash = null;
       },
     );
-    this.storyTrash.open();
+    if (!openModal(this.storyTrash)) {
+      this.storyTrash = null;
+      new Notice(MODAL_NOT_SHOWN);
+    }
   }
 
   private async showBrainstorm(): Promise<void> {

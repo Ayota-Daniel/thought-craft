@@ -1,10 +1,13 @@
-import { bindFormEnter } from '../shared/form-enter';
+import { bindFormEnter } from './form-enter';
 import { PlotCreationPlacementError } from '../../application/plot-service';
 import { Modal, type App } from 'obsidian';
 import type { CreateFromInput } from '../../application/create-entity';
 
-/** Only orchestrates generic creation; no Story content or properties are stored here. */
-export class StoryCreateDialog extends Modal {
+/**
+ * Creates one note of a given type, for Story and for generic collections.
+ * Only orchestrates generic creation; no Story content or properties are stored here.
+ */
+export class EntityCreateDialog extends Modal {
   private pending = false;
   private releaseEnter?: () => void;
   private created = false;
@@ -15,7 +18,8 @@ export class StoryCreateDialog extends Modal {
     private workspaceLabel: string,
     private create: (input: CreateFromInput) => Promise<void>,
     private closed: () => void,
-    private narrative = true,
+    /** Story wording: "Name" for characters and sections, "Create & write" for scenes. */
+    private storyWording = true,
   ) {
     super(app);
   }
@@ -24,7 +28,7 @@ export class StoryCreateDialog extends Modal {
     this.modalEl.addClass('thoughtcraft-modal', 'tc-story-create-modal');
     const form = this.contentEl.createEl('form', { cls: 'tc-property-form' });
     const titleLabel = form.createEl('label', {
-      text: this.narrative && ['character', 'story-section'].includes(this.type) ? 'Name' : 'Title',
+      text: this.storyWording && ['character', 'story-section'].includes(this.type) ? 'Name' : 'Title',
     });
     const title = titleLabel.createEl('input', { type: 'text', attr: { required: 'true' } });
     const notesLabel = form.createEl('label', { text: 'Initial notes (optional)' });
@@ -34,7 +38,7 @@ export class StoryCreateDialog extends Modal {
     const footer = form.createDiv({ cls: 'tc-property-form-footer' });
     footer.createEl('button', { text: 'Cancel', type: 'button' }).onclick = () => this.close();
     const submit = footer.createEl('button', {
-      text: this.narrative && this.type === 'scene' ? 'Create & write' : 'Create',
+      text: this.storyWording && this.type === 'scene' ? 'Create & write' : 'Create',
       type: 'submit',
       cls: 'mod-cta',
     });

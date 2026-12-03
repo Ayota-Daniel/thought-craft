@@ -6,62 +6,124 @@ import type { TemplateDefinition } from '../domain/template';
 import type { WorkspaceRelationTypeDefinition } from '../domain/workspace';
 import { validateFolderPath } from '../shared/note-path';
 import { isRecord } from '../shared/record';
+import { isReservedTypeFolder } from '../shared/reserved-folders';
 import { markdownKeyIsAllowed } from '../infrastructure/data-model-v2/properties';
 import { STORY_RECOMMENDED_TYPES } from './story-query';
 import { validateRelationDefinition } from './workspace-registry';
+
+const MAX_TEXT_LENGTH = 2000;
+const MAX_LIST_LENGTH = 100;
+const MAX_IDENTIFIER_LENGTH = 72;
+
+const TEMPLATE_FIELDS = [
+  'kind',
+  'formatVersion',
+  'id',
+  'version',
+  'name',
+  'description',
+  'provenance',
+  'types',
+  'relations',
+  'collections',
+  'capabilities',
+  'introduction',
+];
+const TYPE_FIELDS = ['id', 'label', 'folderName', 'properties', 'useBuiltin'];
+const BUILTIN_REFERENCE_FIELDS = ['id', 'useBuiltin'];
+const PROPERTY_FIELDS = [
+  'key',
+  'label',
+  'type',
+  'retired',
+  'markdownKey',
+  'defaultValue',
+  'max',
+  'options',
+];
+const RELATION_FIELDS = ['id', 'label', 'retired', 'sourceEntityTypeIds', 'targetEntityTypeIds'];
+const COLLECTION_FIELDS = ['id', 'typeId', 'label', 'hint'];
+
+/*
+ * Shared templates come from other people. Invisible controls could make a label read
+ * differently from its stored text, so they are refused. Ordinary right-to-left text
+ * needs none of them; the left-to-right and right-to-left marks stay allowed.
+ */
+// eslint-disable-next-line no-control-regex -- These control characters are what the check refuses.
+const SINGLE_LINE_CONTROLS = /[\u0000-\u001f\u007f-\u009f]/;
+// eslint-disable-next-line no-control-regex -- Same as above, but descriptions may contain line breaks and tabs.
+const MULTILINE_CONTROLS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
+const BIDIRECTIONAL_OVERRIDES = /[‪-‮⁦-⁩]/;
 
 export function builtinType(id: string): boolean {
   return Object.prototype.hasOwnProperty.call(ENTITY_TYPES, id);
 }
 
-function fields(value: unknown, keys: string, context: string): Record<string, unknown> {
+/** Returns the object when it only has the allowed fields. */
+function requireKnownFields(
+  value: unknown,
+  allowed: readonly string[],
+  context: string,
+): Record<string, unknown> {
   if (!isRecord(value)) throw new Error(`${context} must be an object.`);
-  const allowed = new Set(keys.split(' '));
-  const unexpected = Object.keys(value).find((key) => !allowed.has(key));
+  const unexpected = Object.keys(value).find((key) => !allowed.includes(key));
   if (unexpected !== undefined) throw new Error(`${context}: unsupported field ${unexpected}.`);
   return value;
 }
 
-function text(value: unknown, field: string, required = true): void {
-  if (typeof value !== 'string' || (required && !value.trim()) || value.length > 2000) {
-    throw new Error(
-      `${field} must be ${required ? 'non-empty ' : ''}text (up to 2,000 characters).`,
-    );
+function requireText(
+  value: unknown,
+  field: string,
+  { required = true, multiline = false } = {},
+): void {
+  const hasText = typeof value === 'string' && (!required || value.trim() !== '');
+  if (!hasText || value.length > MAX_TEXT_LENGTH) {
+    const qualifier = required ? 'non-empty ' : '';
+    throw new Error(`${field} must be ${qualifier}text (up to 2,000 characters).`);
+  }
+  const controls = multiline ? MULTILINE_CONTROLS : SINGLE_LINE_CONTROLS;
+  if (controls.test(value) || BIDIRECTIONAL_OVERRIDES.test(value)) {
+    throw new Error(`${field} contains invisible control or text-direction characters.`);
   }
 }
 
-function id(value: unknown, context: string): asserts value is string {
-  if (!isEntityType(value) || value.length > 72) throw new Error(`${context}: invalid identifier.`);
+function requireIdentifier(value: unknown, context: string): asserts value is string {
+  if (!isEntityType(value) || value.length > MAX_IDENTIFIER_LENGTH) {
+    throw new Error(`${context}: invalid identifier.`);
+  }
 }
 
-function list(value: unknown, context: string): unknown[] {
-  if (!Array.isArray(value) || value.length > 100)
+function requireList(value: unknown, context: string): unknown[] {
+  if (!Array.isArray(value) || value.length > MAX_LIST_LENGTH) {
     throw new Error(`${context} must be a list of at most 100 entries.`);
+  }
   return value;
 }
 
-function addIdentity(value: unknown, used: Set<string>, context: string): void {
-  id(value, context);
+function addUniqueIdentifier(value: unknown, used: Set<string>, context: string): void {
+  requireIdentifier(value, context);
   if (used.has(value)) throw new Error(`${context}: duplicate identifier ${value}.`);
   used.add(value);
 }
 
+function isVisiblePortableSegment(part: string): boolean {
+  const visible = !part.startsWith('.') && part === part.trim();
+  const shortEnough = new TextEncoder().encode(part).length <= 240;
+  return visible && shortEnough;
+}
+
 export function templateFolder(value: unknown): string {
-  if (
-    typeof value !== 'string' ||
-    value.length > 160 ||
-    validateFolderPath(value) !== value ||
-    value
-      .split('/')
-      .some(
-        (part) =>
-          part.startsWith('.') ||
-          part !== part.trim() ||
-          new TextEncoder().encode(part).length > 240,
-      ) ||
-    value.includes(String.fromCharCode(127))
-  ) {
+  const portable =
+    typeof value === 'string' &&
+    value.length <= 160 &&
+    validateFolderPath(value) === value &&
+    value.split('/').every(isVisiblePortableSegment) &&
+    !value.includes(String.fromCharCode(127));
+  if (!portable) {
     throw new Error('Use a visible, portable relative folder name.');
+  }
+  if (isReservedTypeFolder(value)) {
+    throw new Error('The Thoughtcraft/templates folder is reserved for the template catalogue.');
   }
   return value;
 }
@@ -70,109 +132,124 @@ export function propertyBinding(property: PropertySchema): string {
   return property.markdownKey ?? property.key;
 }
 
-function schema(value: unknown, used: Set<string>, native: Set<string>): void {
-  const field = fields(
-    value,
-    'key label type retired markdownKey defaultValue max options',
-    'Property',
-  );
-  addIdentity(field.key, used, 'Property');
-  text(field.label, 'Property label');
-  if (field.options !== undefined) list(field.options, 'Property options');
-  if (
-    (field.type === 'select') !== (field.options !== undefined) ||
-    (field.type === 'rating') !== (field.max !== undefined)
-  ) {
+function validatePropertySchema(
+  value: unknown,
+  keys: Set<string>,
+  markdownKeys: Set<string>,
+): void {
+  const property = requireKnownFields(value, PROPERTY_FIELDS, 'Property');
+  addUniqueIdentifier(property.key, keys, 'Property');
+  requireText(property.label, 'Property label');
+  if (property.options !== undefined) {
+    const options = requireList(property.options, 'Property options');
+    for (const option of options) requireText(option, 'Property option');
+  }
+  const optionsMatchType = (property.type === 'select') === (property.options !== undefined);
+  const maximumMatchesType = (property.type === 'rating') === (property.max !== undefined);
+  if (!optionsMatchType || !maximumMatchesType) {
     throw new Error('Only Select has options and only Rating has a maximum.');
   }
-  validateSchema(field as unknown as PropertySchema);
-  const binding = propertyBinding(field as unknown as PropertySchema);
-  if (!markdownKeyIsAllowed(binding) || native.has(binding))
+  validateSchema(property as unknown as PropertySchema);
+  const binding = propertyBinding(property as unknown as PropertySchema);
+  if (!markdownKeyIsAllowed(binding) || markdownKeys.has(binding)) {
     throw new Error(`Reserved or duplicate native Markdown key: ${binding}.`);
-  native.add(binding);
+  }
+  markdownKeys.add(binding);
+}
+
+function validateTemplateType(value: unknown, typeIds: Set<string>): void {
+  const type = requireKnownFields(value, TYPE_FIELDS, 'Type');
+  addUniqueIdentifier(type.id, typeIds, 'Type');
+  if (type.useBuiltin !== undefined) {
+    requireKnownFields(type, BUILTIN_REFERENCE_FIELDS, 'Built-in type reference');
+    if (type.useBuiltin !== true || !builtinType(type.id as string)) {
+      throw new Error(`Unknown built-in type: ${String(type.id)}.`);
+    }
+    return;
+  }
+  requireText(type.label, 'Type label');
+  templateFolder(type.folderName);
+  if (type.id === 'idea' && (type.folderName as string).includes('/')) {
+    throw new Error('The Idea folder must have one segment.');
+  }
+  const keys = new Set<string>();
+  const markdownKeys = new Set<string>();
+  for (const property of requireList(type.properties, 'Properties')) {
+    validatePropertySchema(property, keys, markdownKeys);
+  }
+}
+
+function validateCapabilities(value: unknown, typeIds: Set<string>): void {
+  const capabilities = requireList(value, 'Capabilities');
+  const onlyKnown = capabilities.every((item) => item === 'story');
+  const distinct = new Set(capabilities).size === capabilities.length;
+  if (!onlyKnown || !distinct) throw new Error('Unavailable or duplicate capability.');
+  const storyTypesMissing = STORY_RECOMMENDED_TYPES.some((type) => !typeIds.has(type.id));
+  if (capabilities.includes('story') && storyTypesMissing) {
+    throw new Error('Story needs Idea, Scene, Character, Location, Plot Thread and Story Section.');
+  }
+}
+
+function validateRelation(value: unknown, relationIds: Set<string>, typeIds: Set<string>): void {
+  const relation = requireKnownFields(value, RELATION_FIELDS, 'Relation');
+  addUniqueIdentifier(relation.id, relationIds, 'Relation');
+  requireText(relation.label, 'Relation label');
+  for (const field of ['sourceEntityTypeIds', 'targetEntityTypeIds']) {
+    for (const target of requireList(relation[field], field)) {
+      if (typeof target !== 'string' || !typeIds.has(target)) {
+        throw new Error(`Relation ${relation.id} references an unknown type.`);
+      }
+    }
+  }
+  validateRelationDefinition(relation as unknown as WorkspaceRelationTypeDefinition);
+}
+
+function validateCollection(
+  value: unknown,
+  collectionIds: Set<string>,
+  typeIds: Set<string>,
+): void {
+  const collection = requireKnownFields(value, COLLECTION_FIELDS, 'Collection');
+  addUniqueIdentifier(collection.id, collectionIds, 'Collection');
+  requireText(collection.label, 'Collection label');
+  if (collection.hint !== undefined) {
+    requireText(collection.hint, 'Collection hint', { required: false });
+  }
+  if (typeof collection.typeId !== 'string' || !typeIds.has(collection.typeId)) {
+    throw new Error(`Collection ${collection.id} references an unknown type.`);
+  }
 }
 
 export function validateTemplate(value: unknown): TemplateDefinition {
-  const template = fields(
-    value,
-    'kind formatVersion id version name description provenance types relations collections capabilities introduction',
-    'Template',
-  );
+  const template = requireKnownFields(value, TEMPLATE_FIELDS, 'Template');
   if (template.kind !== 'thoughtcraft-template' || template.formatVersion !== 1) {
     throw new Error('Unsupported Thoughtcraft template format version.');
   }
-  id(template.id, 'Template');
-  if (
-    typeof template.version !== 'number' ||
-    !Number.isSafeInteger(template.version) ||
-    template.version < 1
-  ) {
+  requireIdentifier(template.id, 'Template');
+  const version = template.version;
+  if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1) {
     throw new Error('Content version must be a positive integer.');
   }
-  text(template.name, 'Name');
-  text(template.description, 'Description', false);
-  if (template.introduction !== undefined) text(template.introduction, 'Introduction', false);
+  requireText(template.name, 'Name');
+  requireText(template.description, 'Description', { required: false, multiline: true });
+  if (template.introduction !== undefined) {
+    requireText(template.introduction, 'Introduction', { required: false, multiline: true });
+  }
   if (template.provenance !== undefined) {
-    const provenance = fields(template.provenance, 'author', 'Provenance');
-    if (provenance.author !== undefined) text(provenance.author, 'Author');
+    const provenance = requireKnownFields(template.provenance, ['author'], 'Provenance');
+    if (provenance.author !== undefined) requireText(provenance.author, 'Author');
   }
-  const types = new Set<string>();
-  for (const value of list(template.types, 'Types')) {
-    const type = fields(value, 'id label folderName properties useBuiltin', 'Type');
-    addIdentity(type.id, types, 'Type');
-    if (type.useBuiltin !== undefined) {
-      fields(type, 'id useBuiltin', 'Built-in type reference');
-      if (type.useBuiltin !== true || !builtinType(type.id as string))
-        throw new Error(`Unknown built-in type: ${String(type.id)}.`);
-      continue;
-    }
-    text(type.label, 'Type label');
-    templateFolder(type.folderName);
-    if (type.id === 'idea' && (type.folderName as string).includes('/')) {
-      throw new Error('The Idea folder must have one segment.');
-    }
-    const keys = new Set<string>();
-    const native = new Set<string>();
-    for (const property of list(type.properties, 'Properties')) schema(property, keys, native);
+
+  const typeIds = new Set<string>();
+  for (const type of requireList(template.types, 'Types')) validateTemplateType(type, typeIds);
+  validateCapabilities(template.capabilities, typeIds);
+  const relationIds = new Set<string>();
+  for (const relation of requireList(template.relations, 'Relations')) {
+    validateRelation(relation, relationIds, typeIds);
   }
-  const capabilities = list(template.capabilities, 'Capabilities');
-  if (
-    capabilities.some((item) => item !== 'story') ||
-    new Set(capabilities).size !== capabilities.length
-  ) {
-    throw new Error('Unavailable or duplicate capability.');
-  }
-  if (
-    capabilities.includes('story') &&
-    STORY_RECOMMENDED_TYPES.some((type) => !types.has(type.id))
-  ) {
-    throw new Error('Story needs Idea, Scene, Character, Location, Plot Thread and Story Section.');
-  }
-  const relations = new Set<string>();
-  for (const value of list(template.relations, 'Relations')) {
-    const relation = fields(
-      value,
-      'id label retired sourceEntityTypeIds targetEntityTypeIds',
-      'Relation',
-    );
-    addIdentity(relation.id, relations, 'Relation');
-    text(relation.label, 'Relation label');
-    for (const field of ['sourceEntityTypeIds', 'targetEntityTypeIds']) {
-      for (const target of list(relation[field], field)) {
-        if (typeof target !== 'string' || !types.has(target))
-          throw new Error(`Relation ${relation.id} references an unknown type.`);
-      }
-    }
-    validateRelationDefinition(relation as unknown as WorkspaceRelationTypeDefinition);
-  }
-  const collections = new Set<string>();
-  for (const value of list(template.collections, 'Collections')) {
-    const collection = fields(value, 'id typeId label hint', 'Collection');
-    addIdentity(collection.id, collections, 'Collection');
-    text(collection.label, 'Collection label');
-    if (collection.hint !== undefined) text(collection.hint, 'Collection hint', false);
-    if (typeof collection.typeId !== 'string' || !types.has(collection.typeId))
-      throw new Error(`Collection ${collection.id} references an unknown type.`);
+  const collectionIds = new Set<string>();
+  for (const collection of requireList(template.collections, 'Collections')) {
+    validateCollection(collection, collectionIds, typeIds);
   }
   return template as unknown as TemplateDefinition;
 }

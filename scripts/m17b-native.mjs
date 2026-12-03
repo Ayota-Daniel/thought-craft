@@ -18,6 +18,66 @@ async function noteBytes(vault, directory = '') {
   return notes;
 }
 
+/**
+ * Obsidian 1.15 does not attach a modal while its window is unfocused (M17R, P2-2).
+ * A window the compositor never focuses is a host condition, reported as such.
+ */
+export async function requireWindowFocus(page) {
+  await page.bringToFront();
+  const focused = await page
+    .waitForFunction(() => document.body.classList.contains('is-focused'), undefined, {
+      timeout: 10000,
+    })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!focused) {
+    throw new Error(
+      'HOST: the Obsidian window is not focused by the compositor, so Obsidian shows no modal.',
+    );
+  }
+}
+
+async function openTemplateManager(page) {
+  await requireWindowFocus(page);
+  await page.evaluate(() =>
+    globalThis.app.commands.executeCommandById('thought-craft:manage-templates'),
+  );
+  await page.getByLabel('Choose template').waitFor();
+}
+
+/** M17R P2-2 regression: a modal Obsidian refuses to show must not block the command. */
+export async function unfocusedModalRecovery(page) {
+  return page.evaluate(async () => {
+    const app = globalThis.app;
+    const plugin = app.plugins.plugins['thought-craft'];
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const state = () => ({
+      focused: document.body.classList.contains('is-focused'),
+      shown: Boolean(document.querySelector('.tc-template-manager')),
+      remembered: plugin.templateManager !== undefined,
+      notice: [...document.querySelectorAll('.notice')].some((notice) =>
+        notice.textContent.includes('Bring Obsidian to the front'),
+      ),
+    });
+    // Obsidian derives its focus state from window events; a synthetic blur reproduces it.
+    window.dispatchEvent(new window.FocusEvent('blur'));
+    await wait(200);
+    app.commands.executeCommandById('thought-craft:manage-templates');
+    await wait(300);
+    const first = state();
+    app.commands.executeCommandById('thought-craft:manage-templates');
+    await wait(300);
+    const second = state();
+    if (first.focused || first.shown) throw new Error('The blur did not reproduce P2-2.');
+    if (first.remembered || second.remembered || !first.notice) {
+      throw new Error('An unshown template manager blocked the command: ' + JSON.stringify(second));
+    }
+    return { first, second };
+  });
+}
+
 export async function templateAcceptance(page, vault) {
   const label = 'M17B Game Design';
   const existing = await noteBytes(vault);
@@ -27,8 +87,8 @@ export async function templateAcceptance(page, vault) {
     await inbox.setViewState({ type: 'thought-craft-inbox', active: true });
     const board = app.workspace.getLeaf('split', 'vertical');
     await board.setViewState({ type: 'thought-craft-brainstorm', active: true });
-    app.commands.executeCommandById('thought-craft:manage-templates');
   });
+  await openTemplateManager(page);
   await page.getByLabel('Choose template').selectOption('game-design');
   await page.getByLabel('Workspace name').fill(label);
   await page.getByRole('button', { name: 'Preview Workspace', exact: true }).click();

@@ -1,7 +1,11 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 
 import type { PropertySchema } from './property-schema';
-import type { WorkspaceExperienceId, WorkspaceRelationTypeDefinition } from './workspace';
+import type {
+  CollectionDefinition,
+  WorkspaceExperienceId,
+  WorkspaceRelationTypeDefinition,
+} from './workspace';
 
 export type TemplateType =
   | { readonly id: string; readonly useBuiltin: true }
@@ -11,13 +15,6 @@ export type TemplateType =
       readonly folderName: string;
       readonly properties: readonly PropertySchema[];
     };
-
-export interface CollectionDefinition {
-  readonly id: string;
-  readonly typeId: string;
-  readonly label: string;
-  readonly hint?: string;
-}
 
 export interface TemplateDefinition {
   readonly kind: 'thoughtcraft-template';

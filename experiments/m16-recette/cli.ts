@@ -24,7 +24,7 @@ const [action, arg, oneCase] = process.argv.slice(2);
 
 function verifyArchive(location: string, edition: string) {
   const prefix = process.env.THOUGHTCRAFT_RECIPE_ARCHIVES ?? 'Thoughtcraft-M16';
-  if (!['Thoughtcraft-M16', 'Thoughtcraft-M17B'].includes(prefix)) {
+  if (!['Thoughtcraft-M16', 'Thoughtcraft-M17B', 'Thoughtcraft-M17R'].includes(prefix)) {
     throw new Error('Unsupported recipe archive prefix.');
   }
   const filename = join(location, `${prefix}-${edition}.zip`);
