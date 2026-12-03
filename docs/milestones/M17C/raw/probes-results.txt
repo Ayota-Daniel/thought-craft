@@ -1,0 +1,35 @@
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > genericity: a sixth template needs no source change > GUARD validates, installs, projects collections and round-trips an unseen domain 4ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects malformed JSON 1ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects duplicate top-level key 1ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects unknown format version 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects unknown top-level field 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects __proto__ at top level 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects constructor as a type id 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects __proto__ inside a property 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects unavailable capability 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects reserved universal relation id 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects relation to missing type 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects collection of missing type 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects reserved Markdown key tc_id 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects reserved Markdown key tags 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects absolute folder 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects parent traversal 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects hidden config folder 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects Windows drive path 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects oversized file 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD rejects custom definition for a built-in id 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > GUARD keeps active HTML as inert text in the validated definition 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > OBSERVATION accepts bidirectional control characters in labels 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > hostile imports are rejected before any write > OBSERVATION accepts a type folder inside the template catalogue directory 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > portability of Save as template > GUARD exports structure only 2ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > portability of Save as template > DEFECT an exported template cannot be installed where the Idea folder differs 2ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > portability of Save as template > DEFECT adding one property to Idea in the source vault makes every export uninstallable elsewhere 1ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > portability of Save as template > GUARD the same official template installs fine in that destination because it uses useBuiltin 1ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > shared definitions between Workspaces > OBSERVATION a reused type edited for one Workspace changes the other one 2ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > shared definitions between Workspaces > OBSERVATION a variant may carry the same label as the original type 2ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > confirmation protocol > GUARD a double click on Create writes once 1ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > confirmation protocol > GUARD two previews of different templates cannot both commit on a stale snapshot 1ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > confirmation protocol > GUARD the plan is a detached copy of the template object 0ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > confirmation protocol > GUARD the catalogue never installs: import and creation are separate 1ms
+ ✓ docs/milestones/M17C/experiments/m17c-probes.test.ts > confirmation protocol > GUARD official identities cannot be shadowed by a community file 1ms
+      Tests  34 passed (34)

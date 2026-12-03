@@ -1,0 +1,54 @@
+{
+  "notes": 25000,
+  "samples": [
+    {
+      "catalogue": 0.698,
+      "validation": 0.381,
+      "installInMemory": 0.883,
+      "countSearchPage": 1.734,
+      "collectionSSR": 13.835
+    },
+    {
+      "catalogue": 0.827,
+      "validation": 0.95,
+      "installInMemory": 0.886,
+      "countSearchPage": 1.112,
+      "collectionSSR": 11.876
+    },
+    {
+      "catalogue": 0.602,
+      "validation": 0.33,
+      "installInMemory": 1.072,
+      "countSearchPage": 1.136,
+      "collectionSSR": 11.354
+    },
+    {
+      "catalogue": 0.567,
+      "validation": 0.314,
+      "installInMemory": 0.944,
+      "countSearchPage": 1.124,
+      "collectionSSR": 11.146
+    },
+    {
+      "catalogue": 0.532,
+      "validation": 0.328,
+      "installInMemory": 0.803,
+      "countSearchPage": 1.309,
+      "collectionSSR": 11.414
+    },
+    {
+      "catalogue": 0.497,
+      "validation": 0.313,
+      "installInMemory": 0.776,
+      "countSearchPage": 1.224,
+      "collectionSSR": 11.7
+    },
+    {
+      "catalogue": 0.551,
+      "validation": 0.329,
+      "installInMemory": 0.769,
+      "countSearchPage": 1.105,
+      "collectionSSR": 11.398
+    }
+  ]
+}

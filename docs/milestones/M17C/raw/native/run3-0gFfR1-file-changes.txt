@@ -1,0 +1,20 @@
+historical-mixed {
+  added: [ 'Brainstorm/Items/M17B Test Item.md' ],
+  removed: [],
+  modified: []
+}
+historical-v1 {
+  added: [ 'Brainstorm/Items/M17B Test Item.md' ],
+  removed: [],
+  modified: []
+}
+portable-mixed {
+  added: [ 'Brainstorm/Items/M17B Test Item.md' ],
+  removed: [],
+  modified: []
+}
+portable-v1 {
+  added: [ 'Brainstorm/Items/M17B Test Item.md' ],
+  removed: [],
+  modified: []
+}

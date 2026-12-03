@@ -1,0 +1,24 @@
+{
+  "start": "2026-12-03T20:08:20.807Z",
+  "phase": "templates",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-Hjw6DO",
+  "cases": {
+    "templates-historical-v1": {
+      "status": "failed",
+      "message": "locator.waitFor: Error: strict mode violation: getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) resolved to 2 elements:\n    1) <button type=\"button\" class=\"tc-story-card-main\">…</button> aka getByRole('button', { name: 'M17B Test Item Item Updated' })\n    2) <button type=\"button\" class=\"tc-row-menu tc-icon-button\" aria-label=\"Actions for M17B Test Item\">…</button> aka getByRole('region', { name: 'Items' }).getByRole('button', { name: 'Actions for M17B Test Item' })\n\nCall log:\n  - waiting for getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) to be visible\n\n    at templateAcceptance (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m17b-native.mjs:81:68)\n    at async withVault (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:178:20)\n    at async record (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:207:50)\n    at async file:///home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:266:5"
+    },
+    "templates-historical-mixed": {
+      "status": "failed",
+      "message": "locator.waitFor: Error: strict mode violation: getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) resolved to 2 elements:\n    1) <button type=\"button\" class=\"tc-story-card-main\">…</button> aka getByRole('button', { name: 'M17B Test Item Item Updated' })\n    2) <button type=\"button\" class=\"tc-row-menu tc-icon-button\" aria-label=\"Actions for M17B Test Item\">…</button> aka getByRole('region', { name: 'Items' }).getByRole('button', { name: 'Actions for M17B Test Item' })\n\nCall log:\n  - waiting for getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) to be visible\n\n    at templateAcceptance (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m17b-native.mjs:81:68)\n    at async withVault (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:178:20)\n    at async record (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:207:50)\n    at async file:///home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:266:5"
+    },
+    "templates-portable-v1": {
+      "status": "failed",
+      "message": "locator.waitFor: Error: strict mode violation: getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) resolved to 2 elements:\n    1) <button type=\"button\" class=\"tc-story-card-main\">…</button> aka getByRole('button', { name: 'M17B Test Item Item Updated' })\n    2) <button type=\"button\" class=\"tc-row-menu tc-icon-button\" aria-label=\"Actions for M17B Test Item\">…</button> aka getByRole('region', { name: 'Items' }).getByRole('button', { name: 'Actions for M17B Test Item' })\n\nCall log:\n  - waiting for getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) to be visible\n\n    at templateAcceptance (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m17b-native.mjs:81:68)\n    at async withVault (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:178:20)\n    at async record (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:207:50)\n    at async file:///home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:266:5"
+    },
+    "templates-portable-mixed": {
+      "status": "failed",
+      "message": "locator.waitFor: Error: strict mode violation: getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) resolved to 2 elements:\n    1) <button type=\"button\" class=\"tc-story-card-main\">…</button> aka getByRole('button', { name: 'M17B Test Item Item Updated' })\n    2) <button type=\"button\" class=\"tc-row-menu tc-icon-button\" aria-label=\"Actions for M17B Test Item\">…</button> aka getByRole('region', { name: 'Items' }).getByRole('button', { name: 'Actions for M17B Test Item' })\n\nCall log:\n  - waiting for getByRole('region', { name: 'Items', exact: true }).getByRole('button', { name: /M17B Test Item/ }) to be visible\n\n    at templateAcceptance (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m17b-native.mjs:81:68)\n    at async withVault (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:178:20)\n    at async record (/home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:207:50)\n    at async file:///home/lordaction/Projects/thought-craft-m17c-audit/scripts/m16r-native.mjs:266:5"
+    }
+  }
+}
