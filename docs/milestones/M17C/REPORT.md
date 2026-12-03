@@ -1,5 +1,7 @@
 # M17C — Revue indépendante de M17B
 
+> **Suite donnée (M17R, 3 décembre 2026).** Le rapport ci-dessous est conservé tel que remis. P1-1 et P1-2 sont corrigés (PR #1), P2-1 à P2-8 et les P3 retenus sont traités, et P2-2 a une cause établie. Voir le [rapport M17R](../M17R/REPORT.md).
+
 **3 décembre 2026 · Revue réalisée par Claude (Opus 5.5) sur demande du propriétaire.**
 
 | | |

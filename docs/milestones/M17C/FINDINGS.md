@@ -47,7 +47,7 @@ Aucun constat P0 : aucune corruption, perte de note ou vulnérabilité grave n'a
 ## P2-1 — Le scénario natif automatisé livré ne pouvait pas réussir
 
 - **Nature.** Défaut confirmé d'**outillage** (pas du produit). Preuve dans Obsidian natif.
-- **Fichier.** [`scripts/m17b-native.mjs:81,84`](../../../scripts/m17b-native.mjs).
+- **Fichier.** [`scripts/m17b-native.mjs:81,84`](https://github.com/Ayota-Daniel/thought-craft/blob/f129371494fef294c80236d4c7c1ba2ab4417ca8/scripts/m17b-native.mjs).
 - **Observé.** `getByRole('button', { name: /M17B Test Item/ })` correspond à la fois à la carte et au bouton « Actions for M17B Test Item ». Playwright échoue en mode strict, dans les 4 modes (premier passage, `raw/native/run1-Hjw6DO-report.json`). Les étapes précédentes, création du Workspace comprise, ont réussi.
 - **Correction.** Ancrer l'expression : `/^M17B Test Item/`. Correctif appliqué **temporairement et localement** pour les passages 2 et 3, puis retiré. Le patch est consigné dans [experiments/m17b-native-locator.patch](experiments/m17b-native-locator.patch). Il n'est pas committé dans le script de Codex.
 - **Confiance.** Élevée.

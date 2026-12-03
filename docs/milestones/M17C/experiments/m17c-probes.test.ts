@@ -8,7 +8,7 @@
  *
  *   npx vitest run --config docs/milestones/M17C/experiments/vitest.config.ts
  *
- * A probe named "DEFECT" passes when the defect is reproduced. A probe named
+ * A probe named "FIXED" checks a defect reproduced at f129371 and corrected in M17R. A probe named
  * "GUARD" passes when an existing protection holds.
  */
 
@@ -307,18 +307,18 @@ describe('hostile imports are rejected before any write', () => {
     expect(template.name).toContain('<img');
   });
 
-  it('OBSERVATION accepts bidirectional control characters in labels', () => {
+  it('FIXED (M17R) refuses bidirectional control characters in labels', () => {
     const text = withField((t) => (t.name = 'Safe\u202Etxt.exe'));
-    expect(readTemplate(text).name).toContain('\u202E');
+    expect(() => readTemplate(text)).toThrow(/text-direction/);
   });
 
-  it('OBSERVATION accepts a type folder inside the template catalogue directory', () => {
+  it('FIXED (M17R) refuses a type folder inside the template catalogue directory', () => {
     const text = withField(
       (t) =>
         ((t.types as Array<Record<string, unknown>>)[1]!.folderName =
           'Thoughtcraft/templates/community'),
     );
-    expect(() => readTemplate(text)).not.toThrow();
+    expect(() => readTemplate(text)).toThrow(/reserved/);
   });
 });
 
@@ -341,31 +341,26 @@ describe('portability of Save as template', () => {
     );
   });
 
-  it('DEFECT an exported template cannot be installed where the Idea folder differs', async () => {
+  /*
+   * P1-1 was reproduced at f129371 by the two DEFECT probes recorded in
+   * ../raw/probes-results.txt. Since the M17R fix, the same scenarios must install.
+   */
+  it('FIXED (M17R) an exported template installs where the Idea folder differs', async () => {
     const source = vault();
     await source.installer.preview(request(worldbuilding, 'atlas')).confirm();
     const exported = templateFromWorkspace(source.workspaces.get('atlas')!, source.types, {
       id: 'atlas-copy',
       name: 'Atlas copy',
     });
-    // The exporter writes the built-in Idea as a full definition, not as { useBuiltin: true }.
-    expect(exported.types[0]).toMatchObject({ id: 'idea', folderName: 'Ideas' });
+    expect(exported.types[0]).toEqual({ id: 'idea', useBuiltin: true });
 
-    // Destination vault whose capture folder ends in "Inbox" (a common, supported setting).
     const destination = vault();
     await destination.types.updateType('idea', { folderName: 'Inbox' });
-
-    const reuse = new Map<string, TypeChoice>([['idea', { mode: 'reuse' }]]);
-    expect(() => destination.installer.preview(request(exported, 'atlas', reuse))).toThrow(
-      /cannot be reused/,
-    );
-    const variant = new Map<string, TypeChoice>([['idea', { mode: 'create', id: 'atlas-idea' }]]);
-    expect(() => destination.installer.preview(request(exported, 'atlas', variant))).toThrow(
-      /reserved/,
-    );
+    await destination.installer.preview(request(exported, 'atlas')).confirm();
+    expect(destination.types.get('idea')?.folderName).toBe('Inbox');
   });
 
-  it('DEFECT adding one property to Idea in the source vault makes every export uninstallable elsewhere', async () => {
+  it('FIXED (M17R) a customised source Idea no longer blocks installation elsewhere', async () => {
     const source = vault();
     await source.types.addProperty('idea', {
       key: 'mood',
@@ -379,10 +374,8 @@ describe('portability of Save as template', () => {
       name: 'Atlas copy',
     });
     const destination = vault();
-    const reuse = new Map<string, TypeChoice>([['idea', { mode: 'reuse' }]]);
-    expect(() => destination.installer.preview(request(exported, 'atlas', reuse))).toThrow(
-      /cannot be reused/,
-    );
+    await destination.installer.preview(request(exported, 'atlas')).confirm();
+    expect(destination.types.get('idea')?.properties).toEqual([]);
   });
 
   it('GUARD the same official template installs fine in that destination because it uses useBuiltin', async () => {

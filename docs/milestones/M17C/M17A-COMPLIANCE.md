@@ -1,5 +1,7 @@
 # M17C — Conformité aux décisions M17A
 
+> **État après M17R.** Les décisions 3, 13 et 14 sont conformes : P1-1 est corrigé, l'aller-retour entre deux coffres est vérifié en natif et le retrait du catalogue est disponible. Voir le [rapport M17R](../M17R/REPORT.md).
+
 Commit `f129371`. Preuves : C = code, S = sonde Node M17C, T = test M17B existant, N = Obsidian natif (passages M17C).
 
 | # | Décision validée | Verdict | Preuve et remarque |

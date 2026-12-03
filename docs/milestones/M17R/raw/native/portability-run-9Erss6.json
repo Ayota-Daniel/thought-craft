@@ -1,0 +1,83 @@
+{
+  "start": "2026-12-03T21:23:34.137Z",
+  "phase": "portability",
+  "runtime": "obsidian-1.15.1.asar",
+  "run": "run-9Erss6",
+  "cases": {
+    "portability-export": {
+      "status": "passed",
+      "result": {
+        "downloaded": "/home/lordaction/Projects/evidence/run-9Erss6/native-1796333014136/portability-export/template-portable-game.json",
+        "bytes": 3087,
+        "types": [
+          "idea (built-in)",
+          "mechanic",
+          "item",
+          "skill",
+          "quest"
+        ],
+        "relations": [
+          "requires",
+          "rewards",
+          "counters",
+          "crafted-from"
+        ],
+        "collections": [
+          "Ideas",
+          "Mechanics",
+          "Items",
+          "Skills",
+          "Quests"
+        ],
+        "checkedAbsent": 8
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-9Erss6/native-1796333014136/portability-export/profile",
+      "name": "historical-v1",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1181
+    },
+    "portability-import": {
+      "status": "passed",
+      "result": {
+        "destination": {
+          "ideaFolder": "Inbox",
+          "ideaProperties": 0
+        },
+        "structure": {
+          "types": [
+            "idea",
+            "mechanic",
+            "item",
+            "skill",
+            "quest"
+          ],
+          "relations": [
+            "requires",
+            "rewards",
+            "counters",
+            "crafted-from"
+          ],
+          "collections": [
+            "Ideas",
+            "Mechanics",
+            "Items",
+            "Skills",
+            "Quests"
+          ],
+          "itemProperties": [
+            "damage",
+            "cost",
+            "rarity",
+            "weight"
+          ],
+          "ideaFolder": "Inbox",
+          "ideaProperties": []
+        }
+      },
+      "profile": "/home/lordaction/Projects/evidence/run-9Erss6/native-1796333014136/portability-import/profile",
+      "name": "historical-mixed",
+      "title": "New tab - vault - Obsidian 1.15.1",
+      "startToReadyMs": 1159
+    }
+  }
+}

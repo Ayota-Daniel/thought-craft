@@ -1,0 +1,25 @@
+{
+  "result": "passed",
+  "checks": [
+    "Upgraded M6 layout is unchanged. A 35-entity Inbox searches titles/type labels case-insensitively, filters board/relation/type/recent state in combination, sorts and explains empty results. Hidden-by-search selections clear before batch actions.",
+    "Explicit visible selection bulk-adds without Markdown changes. Batch trash requires confirmation, Cancel preserves notes, confirmed notes are byte-identical in recoverable .trash. Board/group membership cleans while incoming source relations remain dangling and untouched.",
+    "Keyboard tabs switch native views while retaining Workspace. Add Existing provides a searchable custom checkbox list, supports multiple keyboard selections, excludes placed entities and shows no UUID text.",
+    "Native XYFlow rectangle selects two cards without a modifier. Dragging one moves the full selection, with zero writes during movement and one settled save. Restart restores both positions.",
+    "Focus renders only roots plus one-hop incoming/outgoing neighbors and relevant groups. Multi-root union, independent root removal and Show all preserve hidden nodes/groups exactly. Connected Idea becomes visible as a neighbor, inherits its root group and is not promoted to a root. Relation guide opens above the picker and returns to its intact draft.",
+    "Full Guide, both directions of keyboard tab navigation, retained Workspace, dark/light/narrow layout, reduced motion and temporary Focus after restart pass with no renderer errors."
+  ],
+  "appVersion": "1.15.1",
+  "vault": "/home/lordaction/Projects/thought-craft-m17c-audit/.artifacts/m6-5-1796334127788/vault",
+  "screenshots": [
+    "inbox-dark.png",
+    "inbox-batch.png",
+    "trash-confirmation.png",
+    "add-existing-multiple.png",
+    "focus-multiple-dark.png",
+    "relation-guide.png",
+    "inbox-light.png",
+    "inbox-narrow.png",
+    "focus-light.png"
+  ],
+  "pluginErrors": []
+}
